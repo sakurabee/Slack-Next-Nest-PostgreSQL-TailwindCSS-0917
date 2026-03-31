@@ -1,0 +1,224 @@
+"use client";
+
+// @author: jjs
+
+import Image from "next/image";
+import { Lato } from "next/font/google";
+import ChannelList from "./ChannelList";
+import "./Chatsidebar.css";
+import { useChannel } from "@/hooks/useChannel";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
+import { WorkspaceMenu } from "@/components/Layout/chat/WorkspaceMenu";
+import ChannelOptionsMenu from "@/components/ui/Channel/ChannelOptionsMenu";
+import { api } from "@/services/api";
+
+type Props = {
+  setOpen: () => void;
+};
+
+const lato = Lato({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
+
+type SidebarItem =
+  | { type: "item"; src: string; label: string }
+  | { type: "divider" };
+
+const items: SidebarItem[] = [
+  { type: "item", src: "/faMsgThread.svg", label: "Thread" },
+  { type: "item", src: "/faHeadphones.svg", label: "Huddle" },
+  { type: "item", src: "/faSent.svg", label: "Drafts & sent" },
+  { type: "item", src: "/faDirectories.svg", label: "Directories" },
+  { type: "divider" },
+  { type: "item", src: "/faStarred.svg", label: "Starred" },
+];
+
+const footerItems = [
+  { src: "/faApps.svg", label: "Apps" },
+  { src: "/slackbot.svg", label: "Slack bot", extraClass: "pl-4", rounded: true },
+];
+
+function useClickOutside(ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [ref, onClose]);
+}
+
+const ChatSidebar = ({ setOpen }: Props) => {
+  const router = useRouter();
+  const {
+    channels: allChannels,
+    refreshChannels,
+    setCurrentChannel,
+    peers,
+    refreshPeers,
+  } = useChannel();
+  const channels = allChannels.filter((item) => !item.isDM);
+  const dms = allChannels.filter((item) => item.isDM);
+
+  const [showWorkspace, setShowWorkspace] = useState(false);
+  const [showChannelOptions, setShowChannelOptions] = useState(false);
+  const [workspacePos, setWorkspacePos] = useState({ top: 0, left: 0 });
+  const [channelOptionsPos, setChannelOptionsPos] = useState({ top: 0, left: 0 });
+
+  const workspaceBtnRef = useRef<HTMLButtonElement>(null);
+  const cogBtnRef = useRef<HTMLButtonElement>(null);
+  const workspaceMenuRef = useRef<HTMLDivElement>(null);
+  const channelOptionsMenuRef = useRef<HTMLDivElement>(null);
+
+  const closeWorkspace = useCallback(() => setShowWorkspace(false), []);
+  const closeChannelOptions = useCallback(() => setShowChannelOptions(false), []);
+
+  const openDmWithPeer = useCallback(
+    async (peerId: number) => {
+      try {
+        const res = await api.post<{ ok?: boolean; channel?: { id: number }; error?: string }>(
+          "/channel/dm",
+          { peer_user_id: peerId },
+        );
+        if (res?.ok === false || !res?.channel?.id) return;
+        await refreshChannels();
+        await refreshPeers();
+        setCurrentChannel(res.channel.id);
+        router.push(`/chat/${res.channel.id}`);
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    [refreshChannels, refreshPeers, router, setCurrentChannel],
+  );
+
+  useClickOutside(workspaceMenuRef, closeWorkspace);
+  useClickOutside(channelOptionsMenuRef, closeChannelOptions);
+
+  const openWorkspace = () => {
+    if (workspaceBtnRef.current) {
+      const r = workspaceBtnRef.current.getBoundingClientRect();
+      setWorkspacePos({ top: r.bottom + 4, left: r.left });
+    }
+    setShowWorkspace((v) => !v);
+    setShowChannelOptions(false);
+  };
+
+  const openChannelOptions = () => {
+    if (cogBtnRef.current) {
+      const r = cogBtnRef.current.getBoundingClientRect();
+      setChannelOptionsPos({ top: r.bottom + 4, left: r.left });
+    }
+    setShowChannelOptions((v) => !v);
+    setShowWorkspace(false);
+  };
+
+  return (
+    <div
+      className={`${lato.className} text-[15px] h-[calc(100vh-36px)] w-full min-w-0 bg-(--bg-purple) rounded-l-md flex flex-col border-r-1 border-[#3f1a44]`}
+    >
+      {/* Topbar */}
+      <section className="flex justify-between px-2 py-2 relative ">
+        {/* Workspace name button */}
+        <div className="relative">
+          <button
+            ref={workspaceBtnRef}
+            className="v-center w-fit max-w-full px-2 item-hover cursor-pointer"
+            onClick={openWorkspace}
+          >
+            <span className="text-lg text-ellipsis overflow-hidden mr-1 w-auto text-[18px] text-background [text-shadow:0_0_1px_#ffffff]">
+              Midas
+            </span>
+            <Image width={8} height={8} className="w-8 h-8" src="/faAngleDown.svg" alt="Down" />
+          </button>
+        </div>
+
+        {/* Right icon buttons */}
+        <div className="v-center">
+          <button
+            ref={cogBtnRef}
+            className="w-9 h-9 p-2 flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg cursor-pointer"
+            onClick={openChannelOptions}
+          >
+            <Image width={9} height={9} className="w-9 h-9" src="/faCog.svg" alt="icon" />
+          </button>
+          <button className="w-9 h-9 p-2 flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg">
+            <Image width={9} height={9} className="w-9 h-9" src="/faEdit.svg" alt="icon" />
+          </button>
+        </div>
+      </section>
+
+      {/* Portaled menus — escape overflow clipping */}
+      {showWorkspace && typeof window !== "undefined" && createPortal(
+        <div
+          ref={workspaceMenuRef}
+          className="fixed z-[9999]"
+          style={{ top: workspacePos.top, left: workspacePos.left }}
+        >
+          <WorkspaceMenu />
+        </div>,
+        document.body
+      )}
+
+      {showChannelOptions && typeof window !== "undefined" && createPortal(
+        <div
+          ref={channelOptionsMenuRef}
+          className="fixed z-[9999]"
+          style={{ top: channelOptionsPos.top, left: channelOptionsPos.left }}
+        >
+          <ChannelOptionsMenu />
+        </div>,
+        document.body
+      )}
+
+      <div className="flex-1 min-h-0 overflow-y-auto px-2 text-[rgb(227,206,235,80%)]">
+        <section className="header mb-3">
+          {items.map((item, index) => (
+            <div key={index}>
+              {item.type === "divider" ? (
+                <div className="my-3 border-b border-white/50"></div>
+              ) : (
+                <div className="v-center cursor-pointer h-7 item-hover px-1">
+                  <Image
+                    width={8}
+                    height={8}
+                    className="fa-size mr-2 rounded-sm"
+                    src={item.src}
+                    alt={item.label}
+                  />
+                  <span>{item.label}</span>
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+        <ChannelList type={"Channel"} channels={channels} onPlusClick={setOpen} />
+        <ChannelList
+          type={"DirectMsg"}
+          channels={dms}
+          dmPeers={peers}
+          onOpenDmWithPeer={(id) => void openDmWithPeer(id)}
+        />
+        <section className="header">
+          {footerItems.map((item, index) => (
+            <div key={index} className={`v-center cursor-pointer h-7 item-hover px-1`}>
+              <Image
+                width={8}
+                height={8}
+                className="fa-size mr-2 rounded-sm"
+                src={item.src}
+                alt={item.label}
+              />
+              <span>{item.label}</span>
+            </div>
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default ChatSidebar;

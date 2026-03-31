@@ -1,0 +1,156 @@
+"use client";
+
+// RJC
+
+import Image from "next/image";
+import { useState, useRef, useCallback } from "react";
+import ChannelDirectMessage from "@/components/ui/Channel/ChannelDirectMessage";
+import MoreActionPannel from "@/components/ui/Menu/MoreActionPannel";
+import MenuItems from "@/components/ui/Menu/MenuItems";
+import SidebarCreateMenu from "@/components/ui/Menu/SidebarCreateMenu";
+import { useAuth } from "@/hooks/useAuth";
+import { resolveMediaUrl } from "@/lib/assetUrl";
+
+const menus = [
+  ["home", "Home", "/sidebar/home.svg", "/sidebar/click_home.svg"],
+  ["dm", "DMs", "/sidebar/dmmessage.svg", "/sidebar/click_dmmessage.svg"],
+  ["bell", "Activity", "/sidebar/bell.svg", "/sidebar/click_bell.svg"],
+  ["files", "Files", "/sidebar/files.svg", "/sidebar/click_files.svg"],
+  ["threedots", "More", "/sidebar/threedots.svg", "/sidebar/threedots.svg"],
+] as const;
+
+type MenuKey = (typeof menus)[number][0];
+
+type Props = {
+  onOpenProfile: () => void;
+};
+
+export default function Sidebar({ onOpenProfile }: Props) {
+  const { user } = useAuth();
+  const [activeMenu, setActiveMenu] = useState<MenuKey>("home");
+  const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
+  const [showMenuItems, setShowMenuItems] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleMouseEnter = (key: MenuKey) => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    setHoveredMenu(key);
+  };
+
+  const handleMouseLeave = () => {
+    hideTimer.current = setTimeout(() => setHoveredMenu(null), 100);
+  };
+
+  const renderPanel = (key: MenuKey) => {
+    if (key === "dm") return <ChannelDirectMessage variant="dm" />;
+    if (key === "bell") return <ChannelDirectMessage variant="activity" />;
+    if (key === "files") return <ChannelDirectMessage variant="files" />;
+    if (key === "threedots") return <MoreActionPannel />;
+    return null;
+  };
+
+  const handleAvatarClick = useCallback(() => {
+    setShowMenuItems((v) => !v);
+  }, []);
+
+  const handleProfileClick = useCallback(() => {
+    setShowMenuItems(false);
+    onOpenProfile();
+  }, [onOpenProfile]);
+
+  return (
+    <aside className="h-[calc(100vh-40px)] w-21 bg-[#3f0e40] flex flex-col items-center py-4 justify-between relative">
+      <div className="flex flex-col items-center">
+        <div className="w-10 h-10 rounded-lg bg-[#877688] flex items-center justify-center font-semibold">
+          M
+        </div>
+
+        <nav className="flex flex-col items-center gap-2 mt-4">
+          {menus.map(([key, label, icon, activeIcon]) => {
+            const isActive = activeMenu === key;
+            const panel = renderPanel(key);
+
+            return (
+              <div
+                key={key}
+                className="relative flex flex-col items-center text-white cursor-pointer group"
+                onMouseEnter={() => panel && handleMouseEnter(key)}
+                onMouseLeave={handleMouseLeave}
+                onClick={() => setActiveMenu(key)}
+              >
+                <div
+                  className={`w-10 h-10 p-2 flex items-center justify-center rounded-lg ${isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"
+                    }`}
+                >
+                  <Image
+                    src={isActive ? activeIcon : icon}
+                    alt={label}
+                    width={20}
+                    height={20}
+                    className="group-hover:size-6.75"
+                  />
+                </div>
+                <span className="text-xs mt-1 font-bold">{label}</span>
+
+                {hoveredMenu === key && panel && (
+                  <div
+                    className="absolute left-full top-0 ml-2 z-50"
+                    onMouseEnter={() => handleMouseEnter(key)}
+                    onMouseLeave={handleMouseLeave}
+                  >
+                    {panel}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="flex flex-col items-center gap-4">
+        <button
+          onClick={() => { setShowCreate((v) => !v); setShowMenuItems(false); }}
+          className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors ${showCreate ? "bg-white" : "bg-[#562d58] opacity-[.85] hover:opacity-100"}`}
+        >
+          {showCreate ? (
+            <span className="text-[#3f0e40] text-xl font-light leading-none">✕</span>
+          ) : (
+            <Image src="/sidebar/plus.svg" alt="plus" width={16} height={16} />
+          )}
+        </button>
+
+        {/* Avatar */}
+        <div className="w-10 h-10 relative flex items-center justify-center">
+          <Image
+            src={resolveMediaUrl(user?.avatar ?? undefined) ?? "/sidebar/init-avatar.png"}
+            alt="User avatar"
+            width={35}
+            height={35}
+            unoptimized
+            className="rounded-lg cursor-pointer"
+            onClick={handleAvatarClick}
+          />
+          <span className="absolute -bottom-1 -right-1 w-[14px] h-[14px] rounded-full bg-green-500 border-2 border-[#3f0e40] pointer-events-none" />
+        </div>
+      </div>
+
+      {/* SidebarCreateMenu — anchored to bottom of sidebar, left edge at sidebar right */}
+      {showCreate && (
+        <div className="absolute bottom-3 left-full  z-50">
+          <SidebarCreateMenu onClose={() => setShowCreate(false)} />
+        </div>
+      )}
+
+      {/* MenuItems — anchored above avatar, left-aligned to right edge of sidebar */}
+      {showMenuItems && (
+        <div className="absolute bottom-5 left-full z-50">
+          <MenuItems
+            onClose={() => setShowMenuItems(false)}
+            onProfile={handleProfileClick}
+          />
+        </div>
+      )}
+    </aside>
+  );
+}

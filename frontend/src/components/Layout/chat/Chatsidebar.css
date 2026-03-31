@@ -1,0 +1,33 @@
+
+
+/* @author: jjs */
+
+@import "tailwindcss";
+/* style for item hover action */
+.item-hover {
+  @apply hover:bg-[rgb(49,34,52)] hover:rounded-md;
+}
+
+/* style for vertical center */
+.v-center {
+  @apply flex items-center;
+}
+
+/* style for icon size */
+.fa-size {
+  @apply w-4 h-4;
+}
+
+/* style for status position */
+.status-position {
+  @apply absolute top-0.75 right-px;
+}
+
+/* style for active item selected */
+.selected {
+  @apply bg-[rgb(125,57,134)] rounded-md hover:bg-[rgb(125,57,134)]
+}
+
+.channel-action {
+  @apply hover:bg-[rgb(59,50,61)] hover:rounded-sm p-0.5
+}

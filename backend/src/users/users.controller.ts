@@ -1,0 +1,77 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Patch,
+  Param,
+  Post,
+  Req,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { UsersService } from './users.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { LoginUserDto } from './dto/login-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import * as multer from 'multer';
+
+@Controller('users')
+export class UsersController {
+  constructor(private readonly usersService: UsersService) {}
+
+  @Post()
+  @UseInterceptors(
+    FileInterceptor('avatar', {
+      storage: multer.memoryStorage(),
+      // Keep uploads reasonable for base64-in-DB storage.
+      limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+    }),
+  )
+  create(
+    @Body() createUserDto: CreateUserDto,
+    // Multer's file type isn't included in this starter's express typings,
+    // so we keep it loosely typed.
+    @UploadedFile() avatarFile?: any,
+  ) {
+    // This POST is treated as "register" for the frontend auth page.
+    return this.usersService.create(createUserDto, avatarFile);
+  }
+
+  @Post('login')
+  login(@Body() loginDto: LoginUserDto) {
+    return this.usersService.login(loginDto);
+  }
+
+  /** Above `@Get(':id')` so `peers` is not parsed as an id. */
+  @Get('peers')
+  peers(@Req() req: Request) {
+    const userId = Number((req as any)?.user?.sub);
+    if (!Number.isFinite(userId)) {
+      return { ok: false as const, error: 'not_authed' };
+    }
+    return this.usersService.listPeersForChat(userId);
+  }
+
+  @Get()
+  findAll() {
+    return this.usersService.findAll();
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.usersService.findOne(id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    return this.usersService.update(id, updateUserDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.usersService.remove(id);
+  }
+}

@@ -1,0 +1,274 @@
+"use client";
+
+import { createContext, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useChannel } from "@/hooks/useChannel";
+import { useSocket } from "@/providers/socketProvider";
+import { ChannelMessage, MessageCreatePayload } from "@/types/message";
+
+export type MessageContextType = {
+  messagesByChannel: Record<number, ChannelMessage[]>;
+  threadMessagesByParent: Record<number, ChannelMessage[]>;
+  unreadByChannel: Record<number, number>;
+  activeThreadParent: ChannelMessage | null;
+  createMessage: (input: { content: string; parent_id?: number | null; channel_id?: number }) => void;
+  editMessage: (input: { id: number; content: string; channel_id?: number }) => void;
+  toggleEmoticon: (input: { message_id: number; code: number; channel_id?: number }) => void;
+  requestMessages: (channelId?: number | null) => void;
+  requestThreadMessages: (parentId: number, channelId?: number | null) => void;
+  openThread: (message: ChannelMessage) => void;
+  closeThread: () => void;
+  clearUnread: (channelId: number) => void;
+};
+
+export const MessageContext = createContext<MessageContextType | undefined>(undefined);
+
+const EVENT = {
+  MESSAGE_CREATE: "MESSAGE_CREATE",
+  MESSAGE_CREATED: "MESSAGE_CREATED",
+  MESSAGE_GET: "MESSAGE_GET",
+  MESSAGE_THREAD_GET: "MESSAGE_THREAD_GET",
+  MESSAGE_SEND: "MESSAGE_SEND",
+  SEND_MESSAGE: "SEND_MESSAGE",
+  MESSAGE_UPDATE: "MESSAGE_UPDATE",
+  MESSAGE_UPDATED: "MESSAGE_UPDATED",
+  /** Backend uses EMOTICON_* (see messages.gateway.ts) */
+  EMOTICON_TOGGLE: "EMOTICON_TOGGLE",
+  EMOTICON_TOGGLED: "EMOTICON_TOGGLED",
+  EMOTICON_CREATED: "EMOTICON_CREATED",
+} as const;
+
+export const MessageProvider = ({ children }: { children: React.ReactNode }) => {
+  const { socket } = useSocket();
+  const { user } = useAuth();
+  const { currentChannel } = useChannel();
+  const [messagesByChannel, setMessagesByChannel] = useState<Record<number, ChannelMessage[]>>({});
+  const [threadMessagesByParent, setThreadMessagesByParent] = useState<Record<number, ChannelMessage[]>>({});
+  const [unreadByChannel, setUnreadByChannel] = useState<Record<number, number>>({});
+  const [activeThreadParent, setActiveThreadParent] = useState<ChannelMessage | null>(null);
+
+  const senderId = useMemo(() => {
+    const rawId = user?.id;
+    if (!rawId) return null;
+    const numericId = Number(rawId);
+    return Number.isNaN(numericId) ? null : numericId;
+  }, [user?.id]);
+
+  const upsertIncomingMessage = (message: ChannelMessage) => {
+    setMessagesByChannel((prev) => {
+      const channelMessages = prev[message.channel_id] ?? [];
+      const exists = channelMessages.some((item) => item.id === message.id);
+      const nextChannelMessages = exists
+        ? channelMessages.map((item) => (item.id === message.id ? message : item))
+        : [...channelMessages, message];
+      return { ...prev, [message.channel_id]: nextChannelMessages };
+    });
+
+    if (currentChannel !== message.channel_id) {
+      setUnreadByChannel((prev) => ({
+        ...prev,
+        [message.channel_id]: (prev[message.channel_id] ?? 0) + 1,
+      }));
+    }
+  };
+
+  const requestMessages = (channelId?: number | null) => {
+    if (!socket) return;
+    const id = channelId ?? currentChannel;
+    if (!id) return;
+    socket.emit(EVENT.MESSAGE_GET, { channel_id: id });
+  };
+
+  const requestThreadMessages = (parentId: number, channelId?: number | null) => {
+    if (!socket) return;
+    const id = channelId ?? currentChannel;
+    if (!id) return;
+    socket.emit(EVENT.MESSAGE_THREAD_GET, { parent_id: parentId, channel_id: id });
+  };
+
+  const createMessage = ({
+    content,
+    parent_id = null,
+    channel_id,
+  }: {
+    content: string;
+    parent_id?: number | null;
+    channel_id?: number;
+  }) => {
+    if (!socket || !senderId) return;
+    const channelId = channel_id ?? currentChannel;
+    if (!channelId) return;
+
+    const payload: MessageCreatePayload = {
+      content,
+      sender_id: senderId,
+      channel_id: channelId,
+      parent_id,
+    };
+
+    socket.emit(EVENT.MESSAGE_CREATE, payload);
+  };
+
+  const editMessage = ({
+    id,
+    content,
+    channel_id,
+  }: {
+    id: number;
+    content: string;
+    channel_id?: number;
+  }) => {
+    if (!socket) return;
+    socket.emit(EVENT.MESSAGE_UPDATE, {
+      id,
+      content,
+      channel_id: channel_id ?? currentChannel,
+    });
+  };
+
+  const toggleEmoticon = ({
+    message_id,
+    code,
+    channel_id,
+  }: {
+    message_id: number;
+    code: number;
+    channel_id?: number;
+  }) => {
+    if (!socket || !senderId) return;
+    const ch = channel_id ?? currentChannel;
+    socket.emit(EVENT.EMOTICON_TOGGLE, {
+      message_id,
+      code,
+      creator_id: senderId,
+      ...(ch != null ? { channel_id: ch } : {}),
+    });
+  };
+
+  const clearUnread = (channelId: number) => {
+    setUnreadByChannel((prev) => ({ ...prev, [channelId]: 0 }));
+  };
+
+  const openThread = (message: ChannelMessage) => {
+    setActiveThreadParent(message);
+    requestThreadMessages(message.id, message.channel_id);
+  };
+
+  const closeThread = () => {
+    setActiveThreadParent(null);
+  };
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleMessageCreated = (payload: { channel_id?: number; parent_id?: number | null }) => {
+      if (payload?.channel_id) {
+        requestMessages(payload.channel_id);
+        if (payload.parent_id) {
+          requestThreadMessages(payload.parent_id, payload.channel_id);
+        }
+        return;
+      }
+      requestMessages();
+      if (activeThreadParent) {
+        requestThreadMessages(activeThreadParent.id, activeThreadParent.channel_id);
+      }
+    };
+
+    const handleMessageUpdated = (payload: { channel_id?: number }) => {
+      if (payload?.channel_id) {
+        requestMessages(payload.channel_id);
+        return;
+      }
+      requestMessages();
+    };
+
+    const handleEmoticonToggled = (payload: { channel_id?: number }) => {
+      if (payload?.channel_id) {
+        requestMessages(payload.channel_id);
+        if (activeThreadParent) {
+          requestThreadMessages(activeThreadParent.id, payload.channel_id);
+        }
+        return;
+      }
+      requestMessages();
+      if (activeThreadParent) {
+        requestThreadMessages(activeThreadParent.id, activeThreadParent.channel_id);
+      }
+    };
+
+    const handleMessageSend = (payload: ChannelMessage[] | { channel_id?: number; messages?: ChannelMessage[] }) => {
+      const resolvedMessages = Array.isArray(payload) ? payload : payload?.messages ?? [];
+      if (resolvedMessages.length > 0 && activeThreadParent) {
+        const isThreadPayload = resolvedMessages.every(
+          (item) => item.parent_id === activeThreadParent.id,
+        );
+        if (isThreadPayload) {
+          setThreadMessagesByParent((prev) => ({
+            ...prev,
+            [activeThreadParent.id]: resolvedMessages,
+          }));
+          return;
+        }
+      }
+
+      if (Array.isArray(payload)) {
+        const channelId = payload[0]?.channel_id;
+        if (!channelId) return;
+        setMessagesByChannel((prev) => ({ ...prev, [channelId]: payload }));
+        return;
+      }
+
+      const channelId = payload?.channel_id;
+      const messages = payload?.messages ?? [];
+      if (!channelId) return;
+      setMessagesByChannel((prev) => ({ ...prev, [channelId]: messages }));
+    };
+
+    const handleBroadcastMessage = (payload: ChannelMessage) => {
+      if (!payload?.channel_id || !payload?.id) return;
+      upsertIncomingMessage(payload);
+    };
+
+    socket.on(EVENT.MESSAGE_CREATED, handleMessageCreated);
+    socket.on(EVENT.MESSAGE_UPDATED, handleMessageUpdated);
+    socket.on(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
+    socket.on(EVENT.MESSAGE_SEND, handleMessageSend);
+    socket.on(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+
+    return () => {
+      socket.off(EVENT.MESSAGE_CREATED, handleMessageCreated);
+      socket.off(EVENT.MESSAGE_UPDATED, handleMessageUpdated);
+      socket.off(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
+      socket.off(EVENT.MESSAGE_SEND, handleMessageSend);
+      socket.off(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+    };
+  }, [socket, currentChannel, activeThreadParent]);
+
+  useEffect(() => {
+    if (!currentChannel) return;
+    requestMessages(currentChannel);
+    clearUnread(currentChannel);
+  }, [currentChannel, socket]);
+
+  return (
+    <MessageContext.Provider
+      value={{
+        messagesByChannel,
+        threadMessagesByParent,
+        unreadByChannel,
+        activeThreadParent,
+        createMessage,
+        editMessage,
+        toggleEmoticon,
+        requestMessages,
+        requestThreadMessages,
+        openThread,
+        closeThread,
+        clearUnread,
+      }}
+    >
+      {children}
+    </MessageContext.Provider>
+  );
+};

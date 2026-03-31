@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --dark-background: #eeeeee;
+  --foreground: #1e1f22;
+  --purple: #3f0e40;
+  --bg-purple: #512652;
+}
+
+@font-face {
+  font-family: 'Slack-Lato';
+  src: 
+  url('/fonts/Slack.woff') format('woff'),
+  url('/fonts/Sans Fractions Plain.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-purple: #201124;
+    --background: #1e1f22;
+    --dark-background: #3f3f3f;
+    --foreground: #ededed;
+    --purple :#ededed;
+  }
+}
+
+body {
+  color: var(--foreground);
+  font-family: "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.signUpWrapper,
+.signInWrapper {
+  @apply h-screen w-full flex justify-center items-center;
+}
+
+.formWrapper {
+  @apply flex items-center border shadow-md rounded-lg overflow-hidden justify-center  mx-6 my-4;
+}
+
+.signUpWrapper .left,
+.signInWrapper .left {
+  @apply hidden md:flex justify-center items-center flex-col;
+}
+
+.signUpWrapper .left .title,
+.signInWrapper .left .title {
+  @apply text-2xl font-semibold;
+}
+
+.signUpWrapper .left p,
+.signInWrapper .left p {
+  @apply text-sm max-w-[90%] text-center mb-3;
+}
+
+.signInWrapper .right,
+.signUpWrapper .right {
+  @apply px-4 py-4 my-4 mx-4 md:w-1/2 w-[20rem] bg-white rounded-lg;
+}
+
+.socialFormBtn {
+  @apply rounded-full h-[2.5rem] w-[2.5rem] p-0 mx-2 border-zinc-400;
+}
+
+.socialSignUpOptions{
+  @apply my-3 flex justify-center items-center
+}
+
+.shadow {
+  box-shadow: 0px 1px 6px 3px #fffffff6;
+  border: none;
+}
+
+.signin-absolute{
+  border: none;
+  width: auto;
+  height: auto;
+}
+.clip-path{
+  clip-path: ellipse(65% 200% at 50% -110%);
+  width: 100%;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+/* Thumb (the draggable part) */
+::-webkit-scrollbar-thumb {
+  background: #8888888a;
+  border-radius: 6px;
+}
+
+/* Thumb on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

@@ -1,0 +1,14 @@
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 20 20"
+            data-pef="true"
+            data-qa="channel-section-collapse"
+            aria-hidden="true"
+            className="is-inline w-4 h-4"
+            style="--s:16px; color:rgb(227 206 235 / 80%); width:16px; height:16px"
+          >
+            <path
+              fill="currentColor"
+              d="M13.22 9.423a.75.75 0 0 1 .001 1.151l-4.49 3.755a.75.75 0 0 1-1.231-.575V6.25a.75.75 0 0 1 1.23-.575z"
+            ></path>
+          </svg>

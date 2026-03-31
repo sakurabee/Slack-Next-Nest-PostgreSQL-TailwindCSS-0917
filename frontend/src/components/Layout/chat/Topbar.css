@@ -1,0 +1,12 @@
+.slackbot:hover{
+    animation-name: bot;
+    animation-timing-function:ease-in;
+    animation-duration: 1s;
+    position: absolute;
+    animation-fill-mode: both;
+    top: 0;
+}
+@keyframes bot {
+    0% {left: 0;}
+    100% { left: -100px;}
+}

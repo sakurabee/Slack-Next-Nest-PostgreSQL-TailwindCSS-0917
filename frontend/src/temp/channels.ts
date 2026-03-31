@@ -1,0 +1,381 @@
+import Channel from "@/types/channel";
+
+const channels: Channel[] = [
+  // Channels
+  {
+    name: "all-midas",
+    creator: {
+      displayName: "3-RIG",
+      fullName: "RabbyDoe",
+      username: "rabbydoe",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-RIG",
+        fullName: "RabbyDoe",
+        username: "rabbydoe",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+    ],
+    isDM: false,
+  },
+  {
+    name: "backend-team",
+    creator: {
+      displayName: "3-RIG",
+      fullName: "RabbyDoe",
+      username: "rabbydoe",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-RIG",
+        fullName: "RabbyDoe",
+        username: "rabbydoe",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+    ],
+    isDM: false,
+  },
+  {
+    name: "frontend-teamfrontend-teamfrontend-teamfrontend-team",
+    creator: {
+      displayName: "3-RIG",
+      fullName: "RabbyDoe",
+      username: "rabbydoe",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-RIG",
+        fullName: "RabbyDoe",
+        username: "rabbydoe",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+    ],
+    isDM: false,
+  },
+  {
+    name: "general",
+    creator: {
+      displayName: "3-RIG",
+      fullName: "RabbyDoe",
+      username: "rabbydoe",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-RIG",
+        fullName: "RabbyDoe",
+        username: "rabbydoe",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+    ],
+    isDM: false,
+  },
+  {
+    name: "social",
+    creator: {
+      displayName: "3-RIG",
+      fullName: "RabbyDoe",
+      username: "rabbydoe",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-RIG",
+        fullName: "RabbyDoe",
+        username: "rabbydoe",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+    ],
+    isDM: false,
+  },
+  {
+    name: "notification-check",
+    creator: {
+      displayName: "3-RIG",
+      fullName: "RabbyDoe",
+      username: "rabbydoe",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-RIG",
+        fullName: "RabbyDoe",
+        username: "rabbydoe",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+    ],
+    isDM: false,
+  },
+  {
+    name: "support-hub",
+    creator: {
+      displayName: "3-RIG",
+      fullName: "RabbyDoe",
+      username: "rabbydoe",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-RIG",
+        fullName: "RabbyDoe",
+        username: "rabbydoe",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+    ],
+    isDM: false,
+  },
+  // Direct messages
+  {
+    name: "",
+    creator: {
+      displayName: "3-RIG",
+      fullName: "RabbyDoe",
+      username: "rabbydoe",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-RIG",
+        fullName: "RabbyDoe",
+        username: "rabbydoe",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+    ],
+    isDM: true,
+  },
+  {
+    name: "",
+    creator: {
+      displayName: "MIDAS",
+      fullName: "MIDAS",
+      username: "midas",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "MIDAS",
+        fullName: "MIDAS",
+        username: "midas",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+    ],
+    isDM: true,
+  },
+  {
+    name: "",
+    creator: {
+      displayName: "3-PSCH",
+      fullName: "0xtensia",
+      username: "0xtensia",
+      status: "idle",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-PSCH",
+        fullName: "0xtensia",
+        username: "0xtensia",
+        status: "idle",
+        role: "user",
+      },
+      {
+        displayName: "3-JJS",
+        fullName: "DanielRockpello",
+        username: "deshark33",
+        status: "normal",
+        role: "user",
+      },
+    ],
+    isDM: true,
+  },
+  {
+    name: "",
+    creator: {
+      displayName: "3-JJS",
+      fullName: "DanielRockpello",
+      username: "deshark33",
+      status: "normal",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-JJS",
+        fullName: "DanielRockpello",
+        username: "deshark33",
+        status: "normal",
+        role: "user",
+      },
+      {
+        displayName: "3-DKH",
+        fullName: "Mombad",
+        username: "mombad",
+        status: "offline",
+        role: "user",
+      },
+    ],
+    isDM: true,
+  },
+  {
+    name: "",
+    creator: {
+      displayName: "3-DKH",
+      fullName: "Mombad",
+      username: "mombad",
+      status: "offline",
+      role: "user",
+    },
+    channelMembers: [
+      {
+        displayName: "3-DKH",
+        fullName: "Mombad",
+        username: "mombad",
+        status: "offline",
+        role: "user",
+      },
+      {
+        displayName: "3-KCJ",
+        fullName: "Monster",
+        username: "monster",
+        status: "normal",
+        role: "user",
+      },
+    ],
+    isDM: true,
+  },
+];
+
+export default channels;
