@@ -30,11 +30,13 @@ function stringToColor(str: string) {
 export type EmoticonSelectorProps = {
   messageId?: number;
   onSelected?: () => void;
+  /** When provided, clicking an emoji inserts it into the input instead of reacting */
+  onInsert?: (code: string) => void;
 };
 
 const CATALOG_TYPES = new Set(["face", "person", "animal"]);
 
-export default function EmoticonSelector({ messageId, onSelected }: EmoticonSelectorProps) {
+export default function EmoticonSelector({ messageId, onSelected, onInsert }: EmoticonSelectorProps) {
   const [activeTab, setActiveTab] = useState<string>("face");
   const [hovered, setHovered] = useState<EmoticonEntry | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -59,6 +61,12 @@ export default function EmoticonSelector({ messageId, onSelected }: EmoticonSele
   if (!activeTabData) return null;
 
   const pickEmoticon = (entry: EmoticonEntry) => {
+    if (onInsert) {
+      // Insert mode: put :code: shortcode into the message input
+      onInsert(`:${entry.code}:`);
+      onSelected?.();
+      return;
+    }
     if (!messageId) return;
     toggleEmoticon({ message_id: messageId, code: entry.numericCode });
     onSelected?.();
@@ -72,9 +80,8 @@ export default function EmoticonSelector({ messageId, onSelected }: EmoticonSele
             key={tab.type}
             type="button"
             onClick={() => setActiveTab(tab.type)}
-            className={`flex h-10 w-9 items-center justify-center transition ${
-              activeTab === tab.type ? "border-b-2 border-pink-900" : "opacity-60 hover:opacity-100"
-            }`}
+            className={`flex h-10 w-9 items-center justify-center transition ${activeTab === tab.type ? "border-b-2 border-pink-900" : "opacity-60 hover:opacity-100"
+              }`}
           >
             <Image
               src={`/Emoticon/header/${tab.label}`}

@@ -8,6 +8,7 @@ import { useMessage } from "@/hooks/useMessage";
 import { emoticonByNumericCode, emoticonImagePath } from "@/temp/emoticonCatalog";
 import { resolveMediaUrl } from "@/lib/assetUrl";
 import { getApiBaseUrl } from "@/config/publicBackend";
+import { renderMentions } from "@/lib/renderMentions";
 
 /** Fetch the file with the JWT token and trigger a browser download via blob URL. */
 async function downloadFileWithAuth(storedFilename: string, originalName: string) {
@@ -199,7 +200,7 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
             </div>
           </div>
           <div>
-            <p className="font-medium px-1 rounded whitespace-pre-wrap">{message.content}</p>
+            <p className="font-medium px-1 rounded whitespace-pre-wrap">{renderMentions(message.content)}</p>
             {/* Attached files */}
             {message.files && message.files.length > 0 && (
               <div className="flex flex-col gap-2 mt-2">

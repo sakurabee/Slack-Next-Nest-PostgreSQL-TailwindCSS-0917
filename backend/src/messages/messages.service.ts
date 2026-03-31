@@ -4,6 +4,7 @@ import { IsNull, Repository } from 'typeorm';
 import { Message } from './entities/message.entity';
 import { Emoticon } from './entities/emoticon.entity';
 import { FileEntity } from './entities/file.entity';
+import { Mention, MentionType } from './entities/mention.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { User } from '../users/entities/user.entity';
 
@@ -32,6 +33,8 @@ export class MessagesService {
     private readonly emoticonRepository: Repository<Emoticon>,
     @InjectRepository(FileEntity)
     private readonly fileRepository: Repository<FileEntity>,
+    @InjectRepository(Mention)
+    private readonly mentionRepository: Repository<Mention>,
     @InjectRepository(Channel)
     private readonly channelRepository: Repository<Channel>,
   ) { }
@@ -177,5 +180,97 @@ export class MessagesService {
     });
     if (!channel) return [];
     return (channel.members ?? []).map((member) => member.id);
+  }
+
+  /** Parse @mentions from content and persist Mention rows. Returns notification targets. */
+  async processMentions(
+    messageId: number,
+    channelId: number,
+    content: string,
+  ): Promise<{ type: MentionType; userIds: number[] }[]> {
+    const results: { type: MentionType; userIds: number[] }[] = [];
+
+    // @everyone
+    if (/@everyone\b/.test(content)) {
+      const allUsers = await this.channelRepository
+        .createQueryBuilder('c')
+        .relation('members')
+        .of(channelId)
+        .loadMany() as User[];
+      const ids = allUsers.map((u) => u.id);
+      await this.mentionRepository.save(
+        ids.map((uid) => this.mentionRepository.create({ message_id: messageId, mentioned_user_id: uid, type: 'everyone' })),
+      );
+      results.push({ type: 'everyone', userIds: ids });
+    }
+
+    // @channel
+    if (/@channel\b/.test(content)) {
+      const members = await this.getChannelMemberIds(channelId);
+      await this.mentionRepository.save(
+        members.map((uid) => this.mentionRepository.create({ message_id: messageId, mentioned_user_id: uid, type: 'channel' })),
+      );
+      results.push({ type: 'channel', userIds: members });
+    }
+
+    // @username / @display_name — match @word (not @channel or @everyone)
+    const userMentionRegex = /@([\w.-]+)/g;
+    const names = new Set<string>();
+    let m: RegExpExecArray | null;
+    while ((m = userMentionRegex.exec(content)) !== null) {
+      const tag = m[1].toLowerCase();
+      if (tag === 'channel' || tag === 'everyone') continue;
+      names.add(tag);
+    }
+
+    if (names.size > 0) {
+      const members = await this.channelRepository.findOne({
+        where: { id: channelId },
+        relations: { members: true },
+      });
+      const channelMembers = members?.members ?? [];
+      const matched: number[] = [];
+      for (const member of channelMembers) {
+        const memberName = (member.display_name ?? member.name ?? '').toLowerCase().replace(/\s+/g, '');
+        const memberNameRaw = (member.display_name ?? member.name ?? '').toLowerCase();
+        if (names.has(memberName) || names.has(memberNameRaw)) {
+          matched.push(member.id);
+          await this.mentionRepository.save(
+            this.mentionRepository.create({ message_id: messageId, mentioned_user_id: member.id, type: 'user' }),
+          );
+        }
+      }
+      if (matched.length > 0) results.push({ type: 'user', userIds: matched });
+    }
+
+    return results;
+  }
+
+  async getUnreadMentions(userId: number) {
+    return this.mentionRepository.find({
+      where: { mentioned_user_id: userId, is_read: false },
+      relations: { message: true },
+      order: { created_at: 'DESC' },
+    });
+  }
+
+  async markMentionsRead(userId: number, messageId?: number) {
+    const where: any = { mentioned_user_id: userId, is_read: false };
+    if (messageId) where.message_id = messageId;
+    await this.mentionRepository.update(where, { is_read: true });
+  }
+
+  async getChannelMembers(channelId: number) {
+    const channel = await this.channelRepository.findOne({
+      where: { id: channelId },
+      relations: { members: true },
+    });
+    return (channel?.members ?? []).map((u) => ({
+      id: u.id,
+      name: u.name,
+      display_name: u.display_name,
+      avatar: u.avatar,
+      status: u.status,
+    }));
   }
 }

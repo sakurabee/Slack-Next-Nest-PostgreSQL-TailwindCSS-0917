@@ -11,6 +11,7 @@ export type MessageContextType = {
   messagesByChannel: Record<number, ChannelMessage[]>;
   threadMessagesByParent: Record<number, ChannelMessage[]>;
   unreadByChannel: Record<number, number>;
+  mentionCount: number;
   activeThreadParent: ChannelMessage | null;
   createMessage: (input: { content: string; parent_id?: number | null; channel_id?: number }) => void;
   createMessageWithFiles: (input: { content: string; files: File[]; parent_id?: number | null; channel_id?: number }) => Promise<void>;
@@ -21,6 +22,7 @@ export type MessageContextType = {
   openThread: (message: ChannelMessage) => void;
   closeThread: () => void;
   clearUnread: (channelId: number) => void;
+  clearMentions: () => void;
 };
 
 export const MessageContext = createContext<MessageContextType | undefined>(undefined);
@@ -48,6 +50,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
   const [threadMessagesByParent, setThreadMessagesByParent] = useState<Record<number, ChannelMessage[]>>({});
   const [unreadByChannel, setUnreadByChannel] = useState<Record<number, number>>({});
   const [activeThreadParent, setActiveThreadParent] = useState<ChannelMessage | null>(null);
+  const [mentionCount, setMentionCount] = useState(0);
 
   const senderId = useMemo(() => {
     const rawId = user?.id;
@@ -197,6 +200,8 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     setUnreadByChannel((prev) => ({ ...prev, [channelId]: 0 }));
   };
 
+  const clearMentions = () => setMentionCount(0);
+
   const openThread = (message: ChannelMessage) => {
     setActiveThreadParent(message);
     requestThreadMessages(message.id, message.channel_id);
@@ -283,6 +288,9 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     socket.on(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
     socket.on(EVENT.MESSAGE_SEND, handleMessageSend);
     socket.on(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+    socket.on('MENTION_NOTIFY', () => {
+      setMentionCount((c) => c + 1);
+    });
     socket.on('ERROR', (err: { event?: string; message?: string }) => {
       console.error('[socket error]', err);
       if (err?.message?.toLowerCase().includes('unauthorized')) {
@@ -298,6 +306,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       socket.off(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
       socket.off(EVENT.MESSAGE_SEND, handleMessageSend);
       socket.off(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+      socket.off('MENTION_NOTIFY');
       socket.off('ERROR');
     };
   }, [socket, currentChannel, activeThreadParent]);
@@ -314,6 +323,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
         messagesByChannel,
         threadMessagesByParent,
         unreadByChannel,
+        mentionCount,
         activeThreadParent,
         createMessage,
         createMessageWithFiles,
@@ -324,6 +334,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
         openThread,
         closeThread,
         clearUnread,
+        clearMentions,
       }}
     >
       {children}

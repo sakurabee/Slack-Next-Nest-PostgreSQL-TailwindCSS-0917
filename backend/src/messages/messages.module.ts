@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { Message } from './entities/message.entity';
 import { Emoticon } from './entities/emoticon.entity';
 import { FileEntity } from './entities/file.entity';
+import { Mention } from './entities/mention.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { MessagesService } from './messages.service';
 import { MessagesGateway } from './messages.gateway';
@@ -11,7 +12,7 @@ import { MessagesController } from './messages.controller';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Message, Emoticon, FileEntity, Channel]),
+    TypeOrmModule.forFeature([Message, Emoticon, FileEntity, Mention, Channel]),
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'dev_secret_change_me',
     }),
