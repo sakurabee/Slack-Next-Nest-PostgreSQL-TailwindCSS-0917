@@ -18,6 +18,12 @@ export class FileEntity {
   @Column({ type: 'text' })
   path!: string;
 
+  @Column({ type: 'text', nullable: true })
+  original_name!: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  mimetype!: string | null;
+
   @Column({ type: 'int' })
   message_id!: number;
 

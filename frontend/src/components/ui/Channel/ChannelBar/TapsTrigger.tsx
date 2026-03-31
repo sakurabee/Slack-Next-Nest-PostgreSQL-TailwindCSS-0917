@@ -15,14 +15,7 @@ export function TabsTrigger({ value, children }: Props) {
   return (
     <button
       onClick={() => setValue(value)}
-      className="
-        relative flex items-center
-        px-1  text-sm transition
-          hover:bg-[var(--dark-background)]
-          cursor-pointer
-          pl-2.5 pr-2.5 rounded-t-[10px]
-          text-[var(--foreground)]
-      "
+      className="relative flex items-center px-1 pl-2.5 pr-2.5 text-sm transition hover:bg-[var(--dark-background)] cursor-pointer rounded-t-[10px] text-[var(--foreground)]"
     >
       {children}
 

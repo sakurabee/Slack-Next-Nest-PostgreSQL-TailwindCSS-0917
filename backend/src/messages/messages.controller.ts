@@ -1,0 +1,56 @@
+import {
+    Controller,
+    Post,
+    Get,
+    Param,
+    Res,
+    UploadedFiles,
+    UseInterceptors,
+    BadRequestException,
+    NotFoundException,
+} from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname, join } from 'path';
+import type { Response } from 'express';
+import { existsSync } from 'fs';
+
+@Controller('messages')
+export class MessagesController {
+    @Post('upload')
+    @UseInterceptors(
+        FilesInterceptor('files', 20, {
+            storage: diskStorage({
+                destination: 'public/image/files',
+                filename: (_req: any, file: any, cb: any) => {
+                    const safeExt = extname(file.originalname || '').toLowerCase() || '';
+                    const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+                    cb(null, `file-${unique}${safeExt}`);
+                },
+            }),
+            // No fileSize limit
+        }),
+    )
+    uploadFiles(@UploadedFiles() files: any[]) {
+        if (!files || files.length === 0) {
+            throw new BadRequestException('No files uploaded');
+        }
+        return files.map((f) => ({
+            originalName: f.originalname,
+            path: `/image/files/${f.filename}`,
+            mimetype: f.mimetype,
+            size: f.size,
+        }));
+    }
+
+    @Get('download/:filename')
+    downloadFile(@Param('filename') filename: string, @Res() res: Response) {
+        // Prevent path traversal
+        const safe = filename.replace(/[^a-zA-Z0-9._-]/g, '');
+        const filePath = join(process.cwd(), 'public', 'image', 'files', safe);
+        if (!existsSync(filePath)) {
+            throw new NotFoundException('File not found');
+        }
+        res.download(filePath, safe);
+    }
+}

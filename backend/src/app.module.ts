@@ -16,7 +16,7 @@ import { MessagesModule } from './messages/messages.module';
       host: process.env.DB_HOST ?? 'localhost',
       port: Number(process.env.DB_PORT ?? 5432),
       username: process.env.DB_USER ?? 'postgres',
-      password: process.env.DB_PASSWORD ?? '1',
+      password: process.env.DB_PASSWORD ?? '1234',
       database: process.env.DB_NAME ?? 'postgres',
       // During early development we auto-sync to keep the project "drop-in".
       // In production you should use migrations instead.
@@ -50,6 +50,9 @@ export class AppModule implements NestModule {
         { path: 'api/auth', method: RequestMethod.POST },
         { path: 'auth/login', method: RequestMethod.POST },
         { path: 'api/auth/login', method: RequestMethod.POST },
+        // File download must be accessible via browser navigation (no auth header possible)
+        { path: 'api/messages/download/(.*)', method: RequestMethod.GET },
+        { path: 'messages/download/(.*)', method: RequestMethod.GET },
       )
       .forRoutes('*');
   }

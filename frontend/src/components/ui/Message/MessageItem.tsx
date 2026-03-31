@@ -1,12 +1,94 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import MessageActionToolbar from "@/components/ui/Message/MessageActionToolbar";
 import { MdOutlineAddReaction } from "react-icons/md";
-import { ChannelMessage } from "@/types/message";
+import { ChannelMessage, MessageFile } from "@/types/message";
 import { useMessage } from "@/hooks/useMessage";
 import { emoticonByNumericCode, emoticonImagePath } from "@/temp/emoticonCatalog";
 import { resolveMediaUrl } from "@/lib/assetUrl";
+import { getApiBaseUrl } from "@/config/publicBackend";
+
+/** Fetch the file with the JWT token and trigger a browser download via blob URL. */
+async function downloadFileWithAuth(storedFilename: string, originalName: string) {
+  const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+  const url = `${getApiBaseUrl()}/messages/download/${encodeURIComponent(storedFilename)}`;
+  const res = await fetch(url, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    console.error("Download failed:", res.status);
+    return;
+  }
+  const blob = await res.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = blobUrl;
+  a.download = originalName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(blobUrl);
+}
+
+function FileAttachment({ file }: { file: MessageFile }) {
+  const [downloading, setDownloading] = useState(false);
+  const fileName = file.name ?? "file";
+  const storedFilename = file.url?.split("/").pop() ?? fileName;
+  const fileUrl = file.url ? resolveMediaUrl(file.url) : undefined;
+  const isImage = file.mime_type?.startsWith("image/");
+
+  const handleDownload = useCallback(async () => {
+    setDownloading(true);
+    await downloadFileWithAuth(storedFilename, fileName);
+    setDownloading(false);
+  }, [storedFilename, fileName]);
+
+  if (isImage && fileUrl) {
+    return (
+      <div className="border border-gray-200 rounded-lg overflow-hidden max-w-[360px] bg-[#f8f8f8]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={fileUrl}
+          alt={fileName}
+          className="max-w-full max-h-64 object-contain block cursor-pointer"
+          onClick={handleDownload}
+        />
+        <div className="flex items-center justify-between px-3 py-1.5 border-t border-gray-200">
+          <span className="text-xs text-gray-600 truncate max-w-[260px]">{fileName}</span>
+          <button
+            onClick={handleDownload}
+            disabled={downloading}
+            className="ml-2 text-xs text-[#1264a3] hover:underline disabled:opacity-50 shrink-0"
+          >
+            {downloading ? "…" : "Download"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Generic file card (Slack-style)
+  const ext = fileName.includes(".") ? fileName.split(".").pop()?.toUpperCase() ?? "FILE" : "FILE";
+  return (
+    <div className="flex items-center gap-3 border border-gray-200 rounded-lg px-3 py-2.5 bg-[#f8f8f8] max-w-[360px]">
+      <div className="flex items-center justify-center w-10 h-10 rounded bg-[#e8e8e8] text-[11px] font-bold text-gray-500 shrink-0">
+        {ext}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-[#1d1c1d] truncate">{fileName}</p>
+        <p className="text-xs text-gray-500">{file.mime_type ?? "file"}</p>
+      </div>
+      <button
+        onClick={handleDownload}
+        disabled={downloading}
+        className="text-xs text-[#1264a3] hover:underline disabled:opacity-50 shrink-0"
+      >
+        {downloading ? "…" : "Download"}
+      </button>
+    </div>
+  );
+}
 
 type MessageItemProps = {
   message: ChannelMessage;
@@ -120,31 +202,10 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
             <p className="font-medium px-1 rounded whitespace-pre-wrap">{message.content}</p>
             {/* Attached files */}
             {message.files && message.files.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-1">
-                {message.files.map((file) => {
-                  const isImage = file.mime_type?.startsWith("image/");
-                  return (
-                    <div key={file.id} className="border border-gray-200 rounded-lg overflow-hidden max-w-[240px]">
-                      {isImage && file.url ? (
-                        <img
-                          src={file.url}
-                          alt={file.name ?? "attachment"}
-                          className="max-w-full max-h-48 object-contain"
-                        />
-                      ) : (
-                        <a
-                          href={file.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-3 py-2 text-sm text-[#1264a3] hover:underline bg-[#f8f8f8]"
-                        >
-                          <span>📎</span>
-                          <span className="truncate max-w-[180px]">{file.name ?? "file"}</span>
-                        </a>
-                      )}
-                    </div>
-                  );
-                })}
+              <div className="flex flex-col gap-2 mt-2">
+                {message.files.map((file) => (
+                  <FileAttachment key={file.id} file={file} />
+                ))}
               </div>
             )}
             <div className="flex gap-1">

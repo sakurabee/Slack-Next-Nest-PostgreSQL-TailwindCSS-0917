@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useChannel } from "@/hooks/useChannel";
 import { useSocket } from "@/providers/socketProvider";
 import { ChannelMessage, MessageCreatePayload } from "@/types/message";
+import { getApiBaseUrl } from "@/config/publicBackend";
 
 export type MessageContextType = {
   messagesByChannel: Record<number, ChannelMessage[]>;
@@ -12,6 +13,7 @@ export type MessageContextType = {
   unreadByChannel: Record<number, number>;
   activeThreadParent: ChannelMessage | null;
   createMessage: (input: { content: string; parent_id?: number | null; channel_id?: number }) => void;
+  createMessageWithFiles: (input: { content: string; files: File[]; parent_id?: number | null; channel_id?: number }) => Promise<void>;
   editMessage: (input: { id: number; content: string; channel_id?: number }) => void;
   toggleEmoticon: (input: { message_id: number; code: number; channel_id?: number }) => void;
   requestMessages: (channelId?: number | null) => void;
@@ -104,6 +106,52 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       sender_id: senderId,
       channel_id: channelId,
       parent_id,
+    };
+
+    socket.emit(EVENT.MESSAGE_CREATE, payload);
+  };
+
+  const createMessageWithFiles = async ({
+    content,
+    files,
+    parent_id = null,
+    channel_id,
+  }: {
+    content: string;
+    files: File[];
+    parent_id?: number | null;
+    channel_id?: number;
+  }) => {
+    if (!socket || !senderId) return;
+    const channelId = channel_id ?? currentChannel;
+    if (!channelId) return;
+
+    let uploadedFiles: { path: string; originalName: string; mimetype: string }[] = [];
+
+    if (files.length > 0) {
+      const formData = new FormData();
+      files.forEach((f) => formData.append("files", f));
+
+      // JWT is stored in localStorage — must send as Bearer token (middleware reads header only)
+      const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+      const res = await fetch(`${getApiBaseUrl()}/messages/upload`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      });
+      if (res.ok) {
+        uploadedFiles = await res.json();
+      } else {
+        console.error("File upload failed:", res.status, await res.text());
+      }
+    }
+
+    const payload = {
+      content,
+      sender_id: senderId,
+      channel_id: channelId,
+      parent_id,
+      files: uploadedFiles,
     };
 
     socket.emit(EVENT.MESSAGE_CREATE, payload);
@@ -235,6 +283,14 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     socket.on(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
     socket.on(EVENT.MESSAGE_SEND, handleMessageSend);
     socket.on(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+    socket.on('ERROR', (err: { event?: string; message?: string }) => {
+      console.error('[socket error]', err);
+      if (err?.message?.toLowerCase().includes('unauthorized')) {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('user');
+        window.location.href = '/auth/login';
+      }
+    });
 
     return () => {
       socket.off(EVENT.MESSAGE_CREATED, handleMessageCreated);
@@ -242,6 +298,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       socket.off(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
       socket.off(EVENT.MESSAGE_SEND, handleMessageSend);
       socket.off(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+      socket.off('ERROR');
     };
   }, [socket, currentChannel, activeThreadParent]);
 
@@ -259,6 +316,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
         unreadByChannel,
         activeThreadParent,
         createMessage,
+        createMessageWithFiles,
         editMessage,
         toggleEmoticon,
         requestMessages,

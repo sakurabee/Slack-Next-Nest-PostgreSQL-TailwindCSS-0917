@@ -103,13 +103,14 @@ export default function MessageInput({
 
     if (onSend) {
       onSend(message, attachedFiles);
+    } else if (attachedFiles.length > 0) {
+      messageContext?.createMessageWithFiles({
+        content: message,
+        files: attachedFiles,
+        parent_id: parentId,
+      });
     } else {
-      // Build content: if there are files, append their names to the message
-      const fileNames = attachedFiles.map((f) => f.name).join(", ");
-      const content = attachedFiles.length > 0
-        ? `${message}${message ? "\n" : ""}[Files: ${fileNames}]`
-        : message;
-      messageContext?.createMessage({ content, parent_id: parentId });
+      messageContext?.createMessage({ content: message, parent_id: parentId });
     }
 
     setMessage("");

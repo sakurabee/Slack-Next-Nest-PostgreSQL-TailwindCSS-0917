@@ -34,7 +34,7 @@ export class MessagesService {
     private readonly fileRepository: Repository<FileEntity>,
     @InjectRepository(Channel)
     private readonly channelRepository: Repository<Channel>,
-  ) {}
+  ) { }
 
   private publicUser(user: User | null | undefined) {
     if (!user) return undefined;
@@ -67,7 +67,13 @@ export class MessagesService {
         updated_at: e.updated_at,
         creator: this.publicUser(e.creator),
       })),
-      files: m.files ?? [],
+      files: (m.files ?? []).map((f) => ({
+        id: f.id,
+        message_id: f.message_id,
+        url: f.path,
+        name: f.original_name ?? f.path.split('/').pop() ?? 'file',
+        mime_type: f.mimetype ?? 'application/octet-stream',
+      })),
     };
   }
 
@@ -143,8 +149,14 @@ export class MessagesService {
     return { action: 'added' as const, id: created.id, message_id: payload.message_id };
   }
 
-  async createFile(payload: { path: string; message_id: number; creator_id: number }) {
-    const file = this.fileRepository.create(payload);
+  async createFile(payload: { path: string; message_id: number; creator_id: number; original_name?: string; mimetype?: string }) {
+    const file = this.fileRepository.create({
+      path: payload.path,
+      message_id: payload.message_id,
+      creator_id: payload.creator_id,
+      original_name: payload.original_name ?? null,
+      mimetype: payload.mimetype ?? null,
+    });
     return this.fileRepository.save(file);
   }
 
