@@ -85,7 +85,7 @@ const Register = () => {
         localStorage.setItem("user", JSON.stringify(json.user));
 
         // Already authenticated — go straight to chat
-        router.push("/chat/1");
+        router.push("/auth");
     };
 
     return (
@@ -206,7 +206,7 @@ const Register = () => {
                     <p className="text-[18px] text-gray-900 mt-6">
                         Already using Slack?{" "}
                         <Link
-                            href="/auth/login"
+                            href="/auth"
                             className="text-blue-600 hover:underline cursor-pointer"
                         >
                             Sign in to an existing workspace
