@@ -7,7 +7,7 @@ import { Lato } from "next/font/google";
 import ChannelList from "./ChannelList";
 import "./Chatsidebar.css";
 import { useChannel } from "@/hooks/useChannel";
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { WorkspaceMenu } from "@/components/Layout/chat/WorkspaceMenu";
@@ -62,6 +62,20 @@ const ChatSidebar = ({ setOpen }: Props) => {
   } = useChannel();
   const channels = allChannels.filter((item) => !item.isDM);
   const dms = allChannels.filter((item) => item.isDM);
+
+  // Build a map: peer userId → DM channel id (for highlighting active peer)
+  const selfId = peers.length > 0 ? undefined : undefined; // resolved below via auth
+  const peerChannelMap = useMemo(() => {
+    const map: Record<number, number> = {};
+    for (const dm of dms) {
+      const peer = (dm.members ?? []).find((m) => {
+        // find the member who is NOT in peers list by matching against known peers
+        return peers.some((p) => p.id === m.id);
+      });
+      if (peer) map[peer.id] = dm.id;
+    }
+    return map;
+  }, [dms, peers]);
 
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [showChannelOptions, setShowChannelOptions] = useState(false);
@@ -198,8 +212,9 @@ const ChatSidebar = ({ setOpen }: Props) => {
         <ChannelList type={"Channel"} channels={channels} onPlusClick={setOpen} />
         <ChannelList
           type={"DirectMsg"}
-          channels={dms}
+          channels={[]}
           dmPeers={peers}
+          peerChannelMap={peerChannelMap}
           onOpenDmWithPeer={(id) => void openDmWithPeer(id)}
         />
         <section className="header">

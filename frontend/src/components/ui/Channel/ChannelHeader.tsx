@@ -4,63 +4,88 @@
 
 import React, { useState } from 'react'
 import { useChannel } from '@/hooks/useChannel';
+import { useAuth } from '@/hooks/useAuth';
 import IconButton from '../IconButton';
 import HuddleButton from '../HuddleButton';
 import { TooltipBottom } from '../TooltipBottom';
-import { Bell, Search, MoreVertical, Star, User } from 'lucide-react';
+import { Bell, Search, MoreVertical, Star } from 'lucide-react';
 import MoreActionPannel from '../Menu/MoreActionPannel';
 import Moreactions from '../Menu/MoreActions';
+import { resolveMediaUrl } from '@/lib/assetUrl';
+
+function peerStatusClass(status?: string) {
+    switch (status) {
+        case "away": return "bg-amber-400";
+        case "busy": return "bg-red-500";
+        case "offline": return "bg-gray-400";
+        default: return "bg-emerald-500";
+    }
+}
 
 const ChannelHeader = () => {
-
-    const [openMoreActionPanel, setOpenMoreActionPanel] = useState(false)
+    const [openMoreActionPanel, setOpenMoreActionPanel] = useState(false);
     const { currentChannelTitle, channels, currentChannel } = useChannel();
+    const { user } = useAuth();
+    const selfId = user?.id != null ? Number(user.id) : null;
+
     const title = currentChannelTitle ?? 'Channel';
-    const isDm = channels.find((c) => c.id === currentChannel)?.isDM ?? false;
+    const currentCh = channels.find((c) => c.id === currentChannel);
+    const isDm = currentCh?.isDM ?? false;
+
+    // For DMs, find the peer member (not the current user)
+    const dmPeer = isDm
+        ? (currentCh?.members ?? []).find((m) => m.id !== selfId)
+        : null;
+    const dmAvatar = resolveMediaUrl(dmPeer?.avatar ?? undefined) ?? "/sidebar/init-avatar.png";
 
     return (
         <div>
-            <div className="flex items-center justify-between px-4 p-2.5 h-12 bg-[var(--background)] text-[var(--foreground)] " style={{ padding: '10px 20px', }}>
+            <div className="flex items-center justify-between px-4 p-2.5 h-12 bg-[var(--background)] text-[var(--foreground)]" style={{ padding: '10px 20px' }}>
                 {/* LEFT */}
                 <div className="flex items-center gap-2">
                     <TooltipBottom text="Move channel">
                         <IconButton icon={<Star size={16} />} label="Favorite" />
                     </TooltipBottom>
-                    <TooltipBottom text='Get channel datails'>
-                        <h1 className="font-semibold text-sm cursor-pointer">{isDm ? title : `# ${title}`}</h1>
+                    <TooltipBottom text={isDm ? 'View profile' : 'Get channel details'}>
+                        {isDm ? (
+                            <div className="flex items-center gap-2 cursor-pointer">
+                                <div className="relative h-6 w-6 shrink-0">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img src={dmAvatar} alt="" className="h-6 w-6 rounded object-cover" />
+                                    <span
+                                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white ${peerStatusClass(dmPeer?.status)}`}
+                                    />
+                                </div>
+                                <h1 className="font-semibold text-sm">{title}</h1>
+                            </div>
+                        ) : (
+                            <h1 className="font-semibold text-sm cursor-pointer">{`# ${title}`}</h1>
+                        )}
                     </TooltipBottom>
                 </div>
                 {/* RIGHT */}
                 <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 px-2 rounded-md text-[var(--foreground)] text-sm hover:bg-[var(--dark-background)] hover:text-[var(--foreground)] cursor-pointer" style={{ border: "1px solid #444343" }}>
-                        <TooltipBottom text='View all nembers of this channel'>
-                            <User className='px-1' />
-                        </TooltipBottom>
-                        <span className="font-medium">12</span>
-                    </div>
-                    <div className="flex px-2 rounded-md  cursor-pointer" >
-                        <TooltipBottom text='Start huddle in channel'>
+                    <div className="flex px-2 rounded-md cursor-pointer">
+                        <TooltipBottom text='Start huddle'>
                             <HuddleButton />
                         </TooltipBottom>
                     </div>
                     <div className="flex items-center gap-2 relative">
-                    <TooltipBottom text="Edit notifications">
-                        <IconButton icon={<Bell size={16} />}
-                            label="Notifications" />
-                    </TooltipBottom>
-                    <TooltipBottom text="Search in channel Ctrl+F">
-                        <IconButton icon={<Search size={16} />}
-                            label="Search" />
-                    </TooltipBottom>
-                    <TooltipBottom text="More action">
-                        <IconButton onClick={()=>setOpenMoreActionPanel(!openMoreActionPanel)}  icon={<MoreVertical size={16} />} label="More" />
-                    </TooltipBottom>
-                    {openMoreActionPanel && <div className="absolute top-5 right-0"><Moreactions /></div>}
+                        <TooltipBottom text="Edit notifications">
+                            <IconButton icon={<Bell size={16} />} label="Notifications" />
+                        </TooltipBottom>
+                        <TooltipBottom text="Search Ctrl+F">
+                            <IconButton icon={<Search size={16} />} label="Search" />
+                        </TooltipBottom>
+                        <TooltipBottom text="More actions">
+                            <IconButton onClick={() => setOpenMoreActionPanel(!openMoreActionPanel)} icon={<MoreVertical size={16} />} label="More" />
+                        </TooltipBottom>
+                        {openMoreActionPanel && <div className="absolute top-5 right-0"><Moreactions /></div>}
                     </div>
                 </div>
             </div>
         </div>
-    )
-}
+    );
+};
 
-export default ChannelHeader
+export default ChannelHeader;

@@ -34,10 +34,15 @@ const Register = () => {
     });
 
     const router = useRouter();
+    const [serverError, setServerError] = React.useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     type RegisterFormData = z.infer<typeof schema>;
 
     const onSubmit = async (data: RegisterFormData) => {
+        setServerError(null);
+        setIsSubmitting(true);
+
         const formData = new FormData();
         formData.append("name", data.name);
         formData.append("email", data.email);
@@ -57,24 +62,30 @@ const Register = () => {
         let json: any;
         try {
             json = await api.post("/auth", formData);
-        } catch (err) {
-            console.error("Registration failed:", err);
+        } catch (err: any) {
+            const status = err?.response?.status;
+            if (status === 409) {
+                setServerError("This email is already registered. Please sign in instead.");
+            } else if (status === 400) {
+                setServerError(err?.response?.data?.message ?? "Invalid registration data.");
+            } else {
+                setServerError("Registration failed. Please try again.");
+            }
+            setIsSubmitting(false);
             return;
-        }
-
-        if (json.accessToken) {
-            localStorage.setItem("accessToken", json.accessToken);
-        }
-        if (json.user) {
-            localStorage.setItem("user", JSON.stringify(json.user));
         }
 
         if (!json.accessToken || !json.user) {
-            console.error("Registration response missing token/user:", json);
+            setServerError("Registration response missing token. Please try again.");
+            setIsSubmitting(false);
             return;
         }
 
-        router.push("/auth/login");
+        localStorage.setItem("accessToken", json.accessToken);
+        localStorage.setItem("user", JSON.stringify(json.user));
+
+        // Already authenticated — go straight to chat
+        router.push("/chat/1");
     };
 
     return (
@@ -101,6 +112,15 @@ const Register = () => {
                     onSubmit={handleSubmit(onSubmit)}
                     className="space-y-4 flex flex-col mx-25 items-center"
                 >
+                    {/* Server error banner */}
+                    {serverError && (
+                        <div className="w-full bg-red-50 border border-red-300 text-red-700 text-sm rounded-lg px-4 py-3">
+                            {serverError}
+                            {serverError.includes("already registered") && (
+                                <span> <Link href="/auth/login" className="underline font-semibold">Sign in here</Link></span>
+                            )}
+                        </div>
+                    )}
                     {/* Email */}
                     <input
                         type="email"
@@ -152,9 +172,10 @@ const Register = () => {
                     {/* Submit */}
                     <button
                         type="submit"
-                        className="w-full h-[40px] bg-[#611F69] text-white font-semibold rounded-[12px] hover:bg-[#4a154b] transition cursor-pointer"
+                        disabled={isSubmitting}
+                        className="w-full h-[40px] bg-[#611F69] text-white font-semibold rounded-[12px] hover:bg-[#4a154b] transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                        Sign Up
+                        {isSubmitting ? "Signing up…" : "Sign Up"}
                     </button>
                 </form>
 

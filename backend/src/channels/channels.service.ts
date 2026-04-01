@@ -17,7 +17,7 @@ export class ChannelsService {
     private readonly channelsRepository: Repository<Channel>,
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
-  ) {}
+  ) { }
 
   async createChannel(dto: CreateChannelDto, creatorIdFromToken: number) {
     const normalizedName = dto.name.trim();

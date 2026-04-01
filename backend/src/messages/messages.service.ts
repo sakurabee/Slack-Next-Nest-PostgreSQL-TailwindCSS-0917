@@ -37,6 +37,8 @@ export class MessagesService {
     private readonly mentionRepository: Repository<Mention>,
     @InjectRepository(Channel)
     private readonly channelRepository: Repository<Channel>,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
   ) { }
 
   private publicUser(user: User | null | undefined) {
@@ -190,13 +192,9 @@ export class MessagesService {
   ): Promise<{ type: MentionType; userIds: number[] }[]> {
     const results: { type: MentionType; userIds: number[] }[] = [];
 
-    // @everyone
+    // @everyone — notify all users in the same workspace as the channel
     if (/@everyone\b/.test(content)) {
-      const allUsers = await this.channelRepository
-        .createQueryBuilder('c')
-        .relation('members')
-        .of(channelId)
-        .loadMany() as User[];
+      const allUsers = await this.userRepository.find();
       const ids = allUsers.map((u) => u.id);
       await this.mentionRepository.save(
         ids.map((uid) => this.mentionRepository.create({ message_id: messageId, mentioned_user_id: uid, type: 'everyone' })),

@@ -7,6 +7,7 @@ import MessageInput from "@/components/ui/Message/MessageInput"
 import ChannelBarNavigation from "@/components/ui/Channel/ChannelBarNavigation"
 import CreateChannelModal from "@/components/ui/Modal/CreateChannelModal";
 import { useChannel } from "@/hooks/useChannel";
+import { useAuth } from "@/hooks/useAuth";
 import { useState, useCallback, useRef, useEffect } from "react";
 import ChatSidebar from '@/components/Layout/chat/ChatSidebar';
 import ChatShell from "@/components/Layout/chat/ChatShell";
@@ -53,6 +54,22 @@ function CreateChannelModalConnected({
       onChannelCreated={refreshChannels}
     />
   );
+}
+
+function MessageInputConnected() {
+  const { channels, currentChannel } = useChannel();
+  const { user } = useAuth();
+  const selfId = user?.id != null ? Number(user.id) : null;
+  const ch = channels.find((c) => c.id === currentChannel);
+  let placeholder = "Message #channel";
+  if (ch?.isDM) {
+    const peer = (ch.members ?? []).find((m) => m.id !== selfId);
+    const peerName = peer?.display_name || peer?.name || "them";
+    placeholder = `Message ${peerName}`;
+  } else if (ch) {
+    placeholder = `Message #${ch.displayName}`;
+  }
+  return <MessageInput placeholder={placeholder} />;
 }
 
 export default function RootLayout({
@@ -129,7 +146,7 @@ export default function RootLayout({
                       <ChannelHeader />
                       <ChannelBarNavigation />
                       {children}
-                      <MessageInput />
+                      <MessageInputConnected />
                     </div>
                   }
                   thread={<Thread />}

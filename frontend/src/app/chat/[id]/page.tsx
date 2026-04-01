@@ -3,7 +3,7 @@
 import MessageItem from "@/components/ui/Message/MessageItem";
 import { useChannel } from "@/hooks/useChannel";
 import { useMessage } from "@/hooks/useMessage";
-import { useEffect, useMemo } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { useParams } from "next/navigation";
 import ChannelOverview from "@/components/ui/Channel/ChannelOverview";
 import { ChannelMessage } from "@/types/message";
@@ -47,6 +47,8 @@ export default function Page() {
   const { messagesByChannel } = useMessage();
   const channelId = Number(params?.id);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!Number.isNaN(channelId) && currentChannel !== channelId) {
       setCurrentChannel(channelId);
@@ -55,11 +57,19 @@ export default function Page() {
 
   const messages = messagesByChannel[channelId] ?? [];
   const rootMessages = messages.filter((item) => item.parent_id === null);
-
   const dated = useMemo(() => groupMessagesByDate(rootMessages), [rootMessages]);
 
+  // Always scroll to bottom whenever messages change or channel switches
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [rootMessages.length, channelId]);
+
   return (
-    <div className="relative z-10 h-full overflow-y-auto">
+    <div
+      ref={scrollRef}
+      className="relative z-10 h-full overflow-y-auto"
+    >
       <ChannelOverview />
 
       {dated.map((group) => (

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import MessageActionToolbar from "@/components/ui/Message/MessageActionToolbar";
 import { MdOutlineAddReaction } from "react-icons/md";
 import { ChannelMessage, MessageFile } from "@/types/message";
 import { useMessage } from "@/hooks/useMessage";
+import { useAuth } from "@/hooks/useAuth";
 import { emoticonByNumericCode, emoticonImagePath } from "@/temp/emoticonCatalog";
 import { resolveMediaUrl } from "@/lib/assetUrl";
 import { getApiBaseUrl } from "@/config/publicBackend";
@@ -113,23 +114,23 @@ function senderStatusDotClass(status?: string) {
 const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
   const [messageAction, setMessageAction] = useState(false);
   const [isToolbarActive, setIsToolbarActive] = useState(false);
-  const { openThread, toggleEmoticon } = useMessage();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editContent, setEditContent] = useState(message.content);
+  const editInputRef = useRef<HTMLTextAreaElement>(null);
+
+  const { openThread, toggleEmoticon, editMessage, deleteMessage } = useMessage();
+  const { user } = useAuth();
+
   const sender = message.sender ?? message.user;
-  const creator =
-    sender?.display_name ?? sender?.name ?? sender?.username ?? "Unknown";
-  const avatarSrc =
-    resolveMediaUrl(sender?.avatar) ?? "/init-avatar.png";
-  const hideThreadAction =
-    variant === "thread" || message.parent_id != null;
-  const time = message.created_at
-    ? new Date(message.created_at).toLocaleString()
-    : "";
+  const creator = sender?.display_name ?? sender?.name ?? sender?.username ?? "Unknown";
+  const avatarSrc = resolveMediaUrl(sender?.avatar) ?? "/init-avatar.png";
+  const hideThreadAction = variant === "thread" || message.parent_id != null;
+  const time = message.created_at ? new Date(message.created_at).toLocaleString() : "";
+
   const groupedEmoticons = Object.values(
     (message.emoticons ?? []).reduce<Record<number, { code: number; count: number; users: number[] }>>(
       (acc, item) => {
-        if (!acc[item.code]) {
-          acc[item.code] = { code: item.code, count: 0, users: [] };
-        }
+        if (!acc[item.code]) acc[item.code] = { code: item.code, count: 0, users: [] };
         if (typeof item.creator_id === "number" && !acc[item.code].users.includes(item.creator_id)) {
           acc[item.code].users.push(item.creator_id);
         }
@@ -150,20 +151,55 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
     toggleEmoticon({ message_id: message.id, code, channel_id: message.channel_id });
   };
 
+  const handleStartEdit = useCallback(() => {
+    setEditContent(message.content);
+    setIsEditing(true);
+  }, [message.content]);
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditContent(message.content);
+  };
+
+  const handleSaveEdit = () => {
+    const trimmed = editContent.trim();
+    if (!trimmed || trimmed === message.content) {
+      handleCancelEdit();
+      return;
+    }
+    editMessage({ id: message.id, content: trimmed, channel_id: message.channel_id });
+    setIsEditing(false);
+  };
+
+  const handleEditKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSaveEdit();
+    }
+    if (e.key === "Escape") {
+      handleCancelEdit();
+    }
+  };
+
+  const handleDelete = useCallback(() => {
+    deleteMessage({ id: message.id, channel_id: message.channel_id });
+  }, [message.id, message.channel_id, deleteMessage]);
+
+  // Focus the textarea when edit mode opens
+  useEffect(() => {
+    if (isEditing && editInputRef.current) {
+      const el = editInputRef.current;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+  }, [isEditing]);
+
   return (
     <>
       <div
         className="relative px-5 py-2 flex gap-2 hover:bg-[var(--dark-background)] text-[var(--forground)]"
-        onMouseOver={() => {
-          if (!isToolbarActive) {
-            setMessageAction(true);
-          }
-        }}
-        onMouseLeave={() => {
-          if (!isToolbarActive) {
-            setMessageAction(false);
-          }
-        }}
+        onMouseOver={() => { if (!isToolbarActive && !isEditing) setMessageAction(true); }}
+        onMouseLeave={() => { if (!isToolbarActive) setMessageAction(false); }}
       >
         <div className="mr-2 mt-0 relative shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -184,68 +220,82 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
             <span className="font-semibold text-[15px] text-[var(--foreground)] hover:underline cursor-pointer">
               {creator}
             </span>
-
-            {/* Time with Tooltip */}
             <div className="relative group inline-block">
-              <span className="text-xs cursor-pointer hover:underline">
-                {time}
-              </span>
-
+              <span className="text-xs cursor-pointer hover:underline">{time}</span>
               <div className="absolute left-1/2 -translate-x-1/2 -top-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-150 pointer-events-none z-50">
-                <div className="bg-black text-(var(--foreground)) text-[11px] px-2 py-1 rounded shadow-md whitespace-nowrap">
-                  {time}
-                </div>
+                <div className="bg-black text-(var(--foreground)) text-[11px] px-2 py-1 rounded shadow-md whitespace-nowrap">{time}</div>
                 <div className="w-2 h-2 bg-black rotate-45 mx-auto -mt-1"></div>
               </div>
             </div>
           </div>
-          <div>
-            <p className="font-medium px-1 rounded whitespace-pre-wrap">{renderMentions(message.content)}</p>
-            {/* Attached files */}
-            {message.files && message.files.length > 0 && (
-              <div className="flex flex-col gap-2 mt-2">
-                {message.files.map((file) => (
-                  <FileAttachment key={file.id} file={file} />
-                ))}
+
+          {/* Inline edit mode */}
+          {isEditing ? (
+            <div className="mt-1">
+              <textarea
+                ref={editInputRef}
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                onKeyDown={handleEditKeyDown}
+                rows={2}
+                className="w-full border border-[#1264a3] rounded px-3 py-2 text-sm resize-none outline-none focus:ring-1 focus:ring-[#1264a3] bg-white text-[#1d1c1d]"
+              />
+              <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                <span>Press <kbd className="bg-gray-100 border border-gray-300 rounded px-1">Enter</kbd> to save, <kbd className="bg-gray-100 border border-gray-300 rounded px-1">Esc</kbd> to cancel</span>
+                <div className="ml-auto flex gap-2">
+                  <button onClick={handleCancelEdit} className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-100 text-[#1d1c1d]">Cancel</button>
+                  <button onClick={handleSaveEdit} className="px-3 py-1 rounded bg-[#007a5a] hover:bg-[#006649] text-white font-medium">Save</button>
+                </div>
               </div>
-            )}
-            <div className="flex gap-1">
-              {groupedEmoticons.map((item) => (
-                <button
-                  key={item.code}
-                  onClick={() => handleReactionClick(item.code)}
-                  className="flex justify-center items-center w-[42.97px] h-6  border-1 border-[var(--background)] bg-[var(--dark-background)] hover:bg-[var(--background)] rounded-[20px] "
-                >
-                  <div>
-                    {getCodeIcon(item.code) ? (
-                      <img className="w-4 h-4 inline-block" src={getCodeIcon(item.code)!} alt="" />
-                    ) : (
-                      <span className="w-4 h-4 inline-block">🙂</span>
-                    )}
-                    <span className="text-[#1264A3] text-[12px]">
-                      {item.count}
-                    </span>
-                  </div>
-                </button>
-              ))}
-              {groupedEmoticons.length > 0 && (
-                <button className="group flex justify-center items-center w-8 h-6 bg-[#d8d7d8] rounded-[20px]">
-                  <MdOutlineAddReaction
-                    size={16}
-                    className="text-gray-500 group-hover:text-yellow-400 transition"
-                  />
-                </button>
-              )}
             </div>
-          </div>
+          ) : (
+            <div>
+              <p className="font-medium px-1 rounded whitespace-pre-wrap">{renderMentions(message.content)}</p>
+              {message.files && message.files.length > 0 && (
+                <div className="flex flex-col gap-2 mt-2">
+                  {message.files.map((file) => (
+                    <FileAttachment key={file.id} file={file} />
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-1">
+                {groupedEmoticons.map((item) => (
+                  <button
+                    key={item.code}
+                    onClick={() => handleReactionClick(item.code)}
+                    className="flex justify-center items-center w-[42.97px] h-6 border-1 border-[var(--background)] bg-[var(--dark-background)] hover:bg-[var(--background)] rounded-[20px]"
+                  >
+                    <div>
+                      {getCodeIcon(item.code) ? (
+                        <img className="w-4 h-4 inline-block" src={getCodeIcon(item.code)!} alt="" />
+                      ) : (
+                        <span className="w-4 h-4 inline-block">🙂</span>
+                      )}
+                      <span className="text-[#1264A3] text-[12px]">{item.count}</span>
+                    </div>
+                  </button>
+                ))}
+                {groupedEmoticons.length > 0 && (
+                  <button className="group flex justify-center items-center w-8 h-6 bg-[#d8d7d8] rounded-[20px]">
+                    <MdOutlineAddReaction size={16} className="text-gray-500 group-hover:text-yellow-400 transition" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
-        {messageAction && (
+
+        {messageAction && !isEditing && (
           <div className="absolute right-8 -top-5">
             <MessageActionToolbar
               setToolbarActive={setIsToolbarActive}
               onReplyInThread={() => openThread(message)}
               messageId={message.id}
+              messageSenderId={message.sender_id}
+              messageChannelId={message.channel_id}
               hideThreadAction={hideThreadAction}
+              onEditMessage={handleStartEdit}
+              onDeleteMessage={handleDelete}
             />
           </div>
         )}

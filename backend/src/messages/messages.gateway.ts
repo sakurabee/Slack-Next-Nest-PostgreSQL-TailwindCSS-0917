@@ -109,6 +109,8 @@ export class MessagesGateway implements OnGatewayConnection {
       );
       for (const result of mentionResults) {
         for (const uid of result.userIds) {
+          // Don't notify the sender about their own mention
+          if (uid === senderId) continue;
           this.server.to(this.getUserRoom(uid)).emit('MENTION_NOTIFY', {
             type: result.type,
             message_id: created.id,
