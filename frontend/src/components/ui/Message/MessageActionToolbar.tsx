@@ -4,18 +4,20 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { EmoticonSelector } from "../Emoticon";
 import MessageContextMenu from "./MessageContextMenu";
 import { useAuth } from "@/hooks/useAuth";
+import { useMessage } from "@/hooks/useMessage";
 
 type Item = {
   type: "img";
   src: string;
   label: string;
-  action?: "emoji" | "menu" | "thread";
+  action?: "emoji" | "menu" | "thread" | "react";
+  numericCode?: number;
 };
 
 const items: Item[] = [
-  { type: "img", src: "/images/MessageActionToolbar/check.png", label: "Completed" },
-  { type: "img", src: "/images/MessageActionToolbar/eyes.png", label: "Taking a look..." },
-  { type: "img", src: "/images/MessageActionToolbar/reaction.png", label: "Nicely done" },
+  { type: "img", src: "/images/MessageActionToolbar/check.png", label: "Mark as done", action: "react", numericCode: 201 },
+  { type: "img", src: "/images/MessageActionToolbar/eyes.png", label: "Taking a look...", action: "react", numericCode: 202 },
+  { type: "img", src: "/images/MessageActionToolbar/reaction.png", label: "Nicely done", action: "react", numericCode: 203 },
   { type: "img", src: "/images/MessageActionToolbar/smile.svg", label: "Find another reaction", action: "emoji" },
   { type: "img", src: "/images/MessageActionToolbar/reply.svg", label: "Reply in thread", action: "thread" },
   { type: "img", src: "/images/MessageActionToolbar/forward.svg", label: "Forward message..." },
@@ -46,6 +48,7 @@ const MessageActionToolbar = ({
   onDeleteMessage,
 }: Props) => {
   const { user } = useAuth();
+  const { toggleEmoticon } = useMessage();
   const currentUserId = user?.id != null ? Number(user.id) : null;
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -90,6 +93,12 @@ const MessageActionToolbar = ({
     if (item.action === "emoji") {
       setActiveIndex(null);
       setShowPicker(prev => !prev);
+      return;
+    }
+    if (item.action === "react" && item.numericCode != null) {
+      toggleEmoticon({ message_id: messageId, code: item.numericCode, channel_id: messageChannelId });
+      setActiveIndex(null);
+      setShowPicker(false);
       return;
     }
     if (item.action === "thread") {

@@ -2,7 +2,7 @@
 
 // @author:Ra IlGwon
 
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { useChannel } from '@/hooks/useChannel';
 import { useAuth } from '@/hooks/useAuth';
 import IconButton from '../IconButton';
@@ -24,9 +24,21 @@ function peerStatusClass(status?: string) {
 
 const ChannelHeader = () => {
     const [openMoreActionPanel, setOpenMoreActionPanel] = useState(false);
+    const moreActionsRef = useRef<HTMLDivElement>(null);
     const { currentChannelTitle, channels, currentChannel } = useChannel();
     const { user } = useAuth();
     const selfId = user?.id != null ? Number(user.id) : null;
+
+    useEffect(() => {
+        if (!openMoreActionPanel) return;
+        const handler = (e: MouseEvent) => {
+            if (moreActionsRef.current && !moreActionsRef.current.contains(e.target as Node)) {
+                setOpenMoreActionPanel(false);
+            }
+        };
+        document.addEventListener("mousedown", handler);
+        return () => document.removeEventListener("mousedown", handler);
+    }, [openMoreActionPanel]);
 
     const title = currentChannelTitle ?? 'Channel';
     const currentCh = channels.find((c) => c.id === currentChannel);
@@ -70,7 +82,7 @@ const ChannelHeader = () => {
                             <HuddleButton />
                         </TooltipBottom>
                     </div>
-                    <div className="flex items-center gap-2 relative">
+                    <div ref={moreActionsRef} className="flex items-center gap-2 relative">
                         <TooltipBottom text="Edit notifications">
                             <IconButton icon={<Bell size={16} />} label="Notifications" />
                         </TooltipBottom>
@@ -80,7 +92,11 @@ const ChannelHeader = () => {
                         <TooltipBottom text="More actions">
                             <IconButton onClick={() => setOpenMoreActionPanel(!openMoreActionPanel)} icon={<MoreVertical size={16} />} label="More" />
                         </TooltipBottom>
-                        {openMoreActionPanel && <div className="absolute top-5 right-0"><Moreactions /></div>}
+                        {openMoreActionPanel && (
+                            <div className="absolute top-5 right-0">
+                                <Moreactions />
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

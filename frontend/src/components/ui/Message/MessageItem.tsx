@@ -149,6 +149,10 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
   );
 
   const getCodeIcon = (code: number) => {
+    // Quick-reaction codes from the toolbar
+    if (code === 201) return "/images/MessageActionToolbar/check.png";
+    if (code === 202) return "/images/MessageActionToolbar/eyes.png";
+    if (code === 203) return "/images/MessageActionToolbar/reaction.png";
     const entry = emoticonByNumericCode(code);
     if (!entry) return null;
     return emoticonImagePath(entry);
