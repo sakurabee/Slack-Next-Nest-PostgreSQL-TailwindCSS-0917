@@ -8,6 +8,7 @@ import MessageInput from "../Message/MessageInput";
 import MessageItem from "@/components/ui/Message/MessageItem";
 import { ThreadMenu } from "./ThreadMenu";
 import { useMessage } from "@/hooks/useMessage";
+import { usePanel } from "@/providers/panelProvider";
 
 type Action = {
   key: string;
@@ -32,6 +33,7 @@ function Tooltip({ children, content }: { children: ReactNode; content: ReactNod
 export default function Thread() {
   const [menu, setMenu] = useState(false);
   const { activeThreadParent, threadMessagesByParent, closeThread, requestThreadMessages } = useMessage();
+  const { closePanel } = usePanel();
   const channelId = activeThreadParent?.channel_id;
 
   const replies = useMemo(() => {
@@ -59,7 +61,7 @@ export default function Thread() {
       ),
     },
     { key: "more", label: "More actions", src: "/more_action.svg", tip: "More actions", onClick: () => setMenu((v) => !v) },
-    { key: "close", label: "Close", src: "/close.svg", tip: "Close", onClick: () => closeThread() },
+    { key: "close", label: "Close", src: "/close.svg", tip: "Close", onClick: () => { closeThread(); closePanel(); } },
   ];
 
   return (

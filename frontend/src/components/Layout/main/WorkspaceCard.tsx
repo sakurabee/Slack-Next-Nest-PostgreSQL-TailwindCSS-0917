@@ -21,7 +21,7 @@ export const WorkspaceCard = () => {
 
         {/* Workspace Item */}
         <a
-          href="#"
+          href="/auth/login"
           className="group flex items-center justify-between rounded-xl p-2 hover:bg-gray-100 transition"
         >
           <div className="flex items-center gap-4">

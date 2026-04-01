@@ -54,16 +54,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (!res.ok) throw new Error("Failed to fetch user");
       const data = await res.json();
       setUser(data.user);
+      // Persist so hydrateFromAccessToken works on next load
+      try { localStorage.setItem("user", JSON.stringify(data.user)); } catch { /* ignore */ }
     } catch (err) {
       console.error(err);
-      logout();
+      // Only clear session on explicit 401 — not on network errors
     } finally {
       setLoading(false);
     }
   };
   // Login function
   const login = async (token: string) => {
-    localStorage.setItem("token", token);
+    localStorage.setItem("accessToken", token);
     await fetchUser(token);
   };
   // Logout function
@@ -94,7 +96,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return;
     }
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("accessToken");
     if (token) {
       fetchUser(token);
     } else {
@@ -111,7 +113,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [pathname, user]);
 
   return (
-    
+
     <AuthContext.Provider value={{ user, loading, login, logout, setSessionUser }}>
       {children}
     </AuthContext.Provider>

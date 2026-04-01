@@ -38,6 +38,15 @@ export class User {
   @Column({ type: 'varchar', length: 32, default: 'online' })
   status!: string;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  title?: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  name_pronunciation?: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  timezone?: string | null;
+
   @ManyToMany(() => Channel, (channel) => channel.members)
   channels!: Channel[];
 

@@ -1,26 +1,46 @@
 "use client";
 
-import { createContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannel } from "@/hooks/useChannel";
 import { useSocket } from "@/providers/socketProvider";
 import { ChannelMessage, MessageCreatePayload } from "@/types/message";
 import { getApiBaseUrl } from "@/config/publicBackend";
+import { usePanel } from "@/providers/panelProvider";
+
+/** Fire a browser desktop notification if permission is granted. */
+function fireDesktopNotification(title: string, body: string) {
+  if (typeof window === "undefined") return;
+  if (Notification.permission === "granted") {
+    new Notification(title, { body, icon: "/auth/slack_rgb.png" });
+  }
+}
+
+/** Request notification permission once on first call. */
+function requestNotificationPermission() {
+  if (typeof window === "undefined") return;
+  if (Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+}
 
 export type MessageContextType = {
   messagesByChannel: Record<number, ChannelMessage[]>;
   threadMessagesByParent: Record<number, ChannelMessage[]>;
   unreadByChannel: Record<number, number>;
+  mentionCount: number;
   activeThreadParent: ChannelMessage | null;
   createMessage: (input: { content: string; parent_id?: number | null; channel_id?: number }) => void;
   createMessageWithFiles: (input: { content: string; files: File[]; parent_id?: number | null; channel_id?: number }) => Promise<void>;
   editMessage: (input: { id: number; content: string; channel_id?: number }) => void;
+  deleteMessage: (input: { id: number; channel_id?: number }) => void;
   toggleEmoticon: (input: { message_id: number; code: number; channel_id?: number }) => void;
   requestMessages: (channelId?: number | null) => void;
   requestThreadMessages: (parentId: number, channelId?: number | null) => void;
   openThread: (message: ChannelMessage) => void;
   closeThread: () => void;
   clearUnread: (channelId: number) => void;
+  clearMentions: () => void;
 };
 
 export const MessageContext = createContext<MessageContextType | undefined>(undefined);
@@ -34,6 +54,8 @@ const EVENT = {
   SEND_MESSAGE: "SEND_MESSAGE",
   MESSAGE_UPDATE: "MESSAGE_UPDATE",
   MESSAGE_UPDATED: "MESSAGE_UPDATED",
+  MESSAGE_DELETE: "MESSAGE_DELETE",
+  MESSAGE_DELETED: "MESSAGE_DELETED",
   /** Backend uses EMOTICON_* (see messages.gateway.ts) */
   EMOTICON_TOGGLE: "EMOTICON_TOGGLE",
   EMOTICON_TOGGLED: "EMOTICON_TOGGLED",
@@ -48,6 +70,12 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
   const [threadMessagesByParent, setThreadMessagesByParent] = useState<Record<number, ChannelMessage[]>>({});
   const [unreadByChannel, setUnreadByChannel] = useState<Record<number, number>>({});
   const [activeThreadParent, setActiveThreadParent] = useState<ChannelMessage | null>(null);
+  const [mentionCount, setMentionCount] = useState(0);
+
+  // Request notification permission on mount
+  useEffect(() => {
+    requestNotificationPermission();
+  }, []);
 
   const senderId = useMemo(() => {
     const rawId = user?.id;
@@ -56,7 +84,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     return Number.isNaN(numericId) ? null : numericId;
   }, [user?.id]);
 
-  const upsertIncomingMessage = (message: ChannelMessage) => {
+  const upsertIncomingMessage = useCallback((message: ChannelMessage) => {
     setMessagesByChannel((prev) => {
       const channelMessages = prev[message.channel_id] ?? [];
       const exists = channelMessages.some((item) => item.id === message.id);
@@ -66,13 +94,15 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       return { ...prev, [message.channel_id]: nextChannelMessages };
     });
 
-    if (currentChannel !== message.channel_id) {
+    // Only increment unread for other channels, and only for messages from others
+    const isOwnMessage = message.sender_id === Number(user?.id);
+    if (currentChannel !== message.channel_id && !isOwnMessage) {
       setUnreadByChannel((prev) => ({
         ...prev,
         [message.channel_id]: (prev[message.channel_id] ?? 0) + 1,
       }));
     }
-  };
+  }, [currentChannel, user?.id]);
 
   const requestMessages = (channelId?: number | null) => {
     if (!socket) return;
@@ -174,6 +204,20 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     });
   };
 
+  const deleteMessage = ({
+    id,
+    channel_id,
+  }: {
+    id: number;
+    channel_id?: number;
+  }) => {
+    if (!socket) return;
+    socket.emit(EVENT.MESSAGE_DELETE, {
+      id,
+      channel_id: channel_id ?? currentChannel,
+    });
+  };
+
   const toggleEmoticon = ({
     message_id,
     code,
@@ -197,9 +241,14 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     setUnreadByChannel((prev) => ({ ...prev, [channelId]: 0 }));
   };
 
+  const clearMentions = () => setMentionCount(0);
+
+  const { openThread: signalPanelThread } = usePanel();
+
   const openThread = (message: ChannelMessage) => {
     setActiveThreadParent(message);
     requestThreadMessages(message.id, message.channel_id);
+    signalPanelThread();
   };
 
   const closeThread = () => {
@@ -229,6 +278,16 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
         return;
       }
       requestMessages();
+    };
+
+    const handleMessageDeleted = (payload: { id: number; channel_id?: number }) => {
+      const channelId = payload?.channel_id;
+      if (channelId) {
+        setMessagesByChannel((prev) => ({
+          ...prev,
+          [channelId]: (prev[channelId] ?? []).filter((m) => m.id !== payload.id),
+        }));
+      }
     };
 
     const handleEmoticonToggled = (payload: { channel_id?: number }) => {
@@ -263,6 +322,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       if (Array.isArray(payload)) {
         const channelId = payload[0]?.channel_id;
         if (!channelId) return;
+        // Only update message list — unread counting is handled by SEND_MESSAGE (upsertIncomingMessage)
         setMessagesByChannel((prev) => ({ ...prev, [channelId]: payload }));
         return;
       }
@@ -280,24 +340,33 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
 
     socket.on(EVENT.MESSAGE_CREATED, handleMessageCreated);
     socket.on(EVENT.MESSAGE_UPDATED, handleMessageUpdated);
+    socket.on(EVENT.MESSAGE_DELETED, handleMessageDeleted);
     socket.on(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
     socket.on(EVENT.MESSAGE_SEND, handleMessageSend);
     socket.on(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+    socket.on('MENTION_NOTIFY', (data: { type: string; channel_id: number; sender_id: number }) => {
+      setMentionCount((c) => c + 1);
+      if (data?.type === 'user') {
+        const displayName = user?.display_name || user?.name || 'Someone';
+        fireDesktopNotification(`You were mentioned`, `${displayName}, you have a new mention`);
+      } else if (data?.type === 'channel') {
+        fireDesktopNotification(`@channel`, `A message was sent to everyone in the channel`);
+      } else if (data?.type === 'everyone') {
+        fireDesktopNotification(`@everyone`, `A message was sent to everyone in the workspace`);
+      }
+    });
     socket.on('ERROR', (err: { event?: string; message?: string }) => {
       console.error('[socket error]', err);
-      if (err?.message?.toLowerCase().includes('unauthorized')) {
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('user');
-        window.location.href = '/auth/login';
-      }
     });
 
     return () => {
       socket.off(EVENT.MESSAGE_CREATED, handleMessageCreated);
       socket.off(EVENT.MESSAGE_UPDATED, handleMessageUpdated);
+      socket.off(EVENT.MESSAGE_DELETED, handleMessageDeleted);
       socket.off(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
       socket.off(EVENT.MESSAGE_SEND, handleMessageSend);
       socket.off(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+      socket.off('MENTION_NOTIFY');
       socket.off('ERROR');
     };
   }, [socket, currentChannel, activeThreadParent]);
@@ -314,16 +383,19 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
         messagesByChannel,
         threadMessagesByParent,
         unreadByChannel,
+        mentionCount,
         activeThreadParent,
         createMessage,
         createMessageWithFiles,
         editMessage,
+        deleteMessage,
         toggleEmoticon,
         requestMessages,
         requestThreadMessages,
         openThread,
         closeThread,
         clearUnread,
+        clearMentions,
       }}
     >
       {children}

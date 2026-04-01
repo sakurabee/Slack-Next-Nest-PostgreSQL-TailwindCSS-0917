@@ -37,6 +37,9 @@ export class MessagesGateway implements OnGatewayConnection {
       // No valid token — senderId stays undefined; handlers will reject writes.
     }
     client.emit('CONNECTED', { ok: true });
+    // Join personal room for mention notifications
+    const sid = this.getSenderId(client);
+    if (sid) client.join(this.getUserRoom(sid));
   }
 
   private getSenderId(client: Socket): number | null {
@@ -46,6 +49,10 @@ export class MessagesGateway implements OnGatewayConnection {
 
   private getChannelRoom(channelId: number) {
     return `channel:${channelId}`;
+  }
+
+  private getUserRoom(userId: number) {
+    return `user:${userId}`;
   }
 
   private broadcastToChannel(channelId: number, event: string, payload: unknown) {
@@ -92,6 +99,29 @@ export class MessagesGateway implements OnGatewayConnection {
     client.emit('MESSAGE_CREATED', created);
     const messages = await this.messagesService.getChannelMessages(payload.channel_id);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', messages);
+
+    // Process @mentions and notify mentioned users
+    try {
+      const mentionResults = await this.messagesService.processMentions(
+        created.id,
+        payload.channel_id,
+        payload.content ?? '',
+      );
+      for (const result of mentionResults) {
+        for (const uid of result.userIds) {
+          // Don't notify the sender about their own mention
+          if (uid === senderId) continue;
+          this.server.to(this.getUserRoom(uid)).emit('MENTION_NOTIFY', {
+            type: result.type,
+            message_id: created.id,
+            channel_id: payload.channel_id,
+            sender_id: senderId,
+          });
+        }
+      }
+    } catch (err: any) {
+      console.error('processMentions error:', err?.message);
+    }
   }
 
   @SubscribeMessage('MESSAGE_GET')
@@ -163,5 +193,11 @@ export class MessagesGateway implements OnGatewayConnection {
   async fileGet(@ConnectedSocket() client: Socket, @MessageBody() payload: { message_id: number }) {
     const files = await this.messagesService.getFiles(payload.message_id);
     client.emit('FILE_GET', files);
+  }
+
+  @SubscribeMessage('CHANNEL_MEMBERS_GET')
+  async channelMembersGet(@ConnectedSocket() client: Socket, @MessageBody() payload: { channel_id: number }) {
+    const members = await this.messagesService.getChannelMembers(payload.channel_id);
+    client.emit('CHANNEL_MEMBERS', { channel_id: payload.channel_id, members });
   }
 }

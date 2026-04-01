@@ -1,16 +1,35 @@
 "use client";
-       
-// auth : KCJ
 
 import React from "react";
 
-export default function MessageContextMenu() {
+interface Props {
+  /** ID of the message this menu belongs to */
+  messageId: number;
+  /** sender_id of the message */
+  senderId: number;
+  /** ID of the currently logged-in user */
+  currentUserId: number | null;
+  channelId?: number;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+
+export default function MessageContextMenu({
+  senderId,
+  currentUserId,
+  onEdit,
+  onDelete,
+}: Props) {
+  const isOwner = currentUserId != null && senderId === currentUserId;
+
   return (
     <div className="w-[240px] bg-white rounded-md border border-[#e5e5e5] shadow-[0_4px_12px_rgba(0,0,0,0.15)] py-1 text-[13px] text-[#1d1c1d]">
 
-      <MenuItem label="Edit message" shortcut="E">
-        <EditIcon />      
-      </MenuItem>
+      {isOwner && (
+        <MenuItem label="Edit message" shortcut="E" onClick={onEdit}>
+          <EditIcon />
+        </MenuItem>
+      )}
 
       <MenuItem label="Mark unread" shortcut="U">
         <UnreadIcon />
@@ -39,48 +58,51 @@ export default function MessageContextMenu() {
       <MenuItem label="Organize" right="›" />
       <MenuItem label="Connect to apps" right="›" />
 
-      <Divider />
-
-      {/* Delete */}
-      <button className="group w-full flex items-center justify-between px-3 h-[32px] hover:bg-[#e01e5a]">
-        <span className="text-[#e01e5a] group-hover:text-white font-medium">
-          Delete message…
-        </span>
-        <span className="text-[12px] text-gray-400 group-hover:text-white">
-          delete
-        </span>
-      </button>
-
+      {isOwner && (
+        <>
+          <Divider />
+          <button
+            onClick={onDelete}
+            className="group w-full flex items-center justify-between px-3 h-[32px] hover:bg-[#e01e5a]"
+          >
+            <span className="text-[#e01e5a] group-hover:text-white font-medium">
+              Delete message…
+            </span>
+            <span className="text-[12px] text-gray-400 group-hover:text-white">
+              delete
+            </span>
+          </button>
+        </>
+      )}
     </div>
   );
 }
-
-/* ---------------- Menu Item ---------------- */
 
 function MenuItem({
   children,
   label,
   shortcut,
   right,
+  onClick,
 }: {
   children?: React.ReactNode;
   label: string;
   shortcut?: string;
   right?: string;
+  onClick?: () => void;
 }) {
   return (
-    <button className="group w-full flex items-center justify-between px-3 h-[32px] hover:bg-[#1264a3]">
+    <button
+      onClick={onClick}
+      className="group w-full flex items-center justify-between px-3 h-[32px] hover:bg-[#1264a3]"
+    >
       <div className="flex items-center gap-2">
         {children && <IconWrapper>{children}</IconWrapper>}
         <span className="group-hover:text-white">{label}</span>
       </div>
-
       {shortcut && (
-        <span className="text-[12px] text-gray-400 group-hover:text-white">
-          {shortcut}
-        </span>
+        <span className="text-[12px] text-gray-400 group-hover:text-white">{shortcut}</span>
       )}
-
       {!shortcut && right && (
         <span className="text-gray-400 group-hover:text-white">{right}</span>
       )}
@@ -88,13 +110,9 @@ function MenuItem({
   );
 }
 
-/* ---------------- Divider ---------------- */
-
 function Divider() {
   return <div className="my-1 border-t border-[#e5e5e5]" />;
 }
-
-/* ---------------- Icon Wrapper ---------------- */
 
 function IconWrapper({ children }: { children: React.ReactNode }) {
   return (
@@ -104,9 +122,6 @@ function IconWrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* ---------------- SVG Icons ---------------- */
-
-/* Edit */
 function EditIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -116,23 +131,15 @@ function EditIcon() {
   );
 }
 
-/* FIXED Unread Icon (circle + line) */
 function UnreadIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
       <circle cx="12" cy="12" r="9" />
       <line x1="8" y1="12" x2="16" y2="12" />
     </svg>
   );
 }
 
-/* Clock */
 function ClockIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -142,7 +149,6 @@ function ClockIcon() {
   );
 }
 
-/* Bell Off */
 function BellOffIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -153,7 +159,6 @@ function BellOffIcon() {
   );
 }
 
-/* Link */
 function LinkIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -163,7 +168,6 @@ function LinkIcon() {
   );
 }
 
-/* Copy */
 function CopyIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
