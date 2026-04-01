@@ -68,12 +68,15 @@ type MessageInputProps = {
   placeholder?: string;
   onSend?: (message: string, files?: File[]) => void;
   parentId?: number | null;
+  /** Override the channel to send to (used in Threads page). */
+  channelId?: number | null;
 };
 
 export default function MessageInput({
   placeholder = "Message #channel",
   onSend,
   parentId = null,
+  channelId = null,
 }: MessageInputProps) {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [mentionQuery, setMentionQuery] = useState<string | null>(null);
@@ -245,9 +248,9 @@ export default function MessageInput({
     if (onSend) {
       onSend(content, attachedFiles);
     } else if (attachedFiles.length > 0) {
-      messageContext?.createMessageWithFiles({ content, files: attachedFiles, parent_id: parentId });
+      messageContext?.createMessageWithFiles({ content, files: attachedFiles, parent_id: parentId, channel_id: channelId ?? undefined });
     } else {
-      messageContext?.createMessage({ content, parent_id: parentId });
+      messageContext?.createMessage({ content, parent_id: parentId, channel_id: channelId ?? undefined });
     }
 
     // Clear editor

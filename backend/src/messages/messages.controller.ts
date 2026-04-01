@@ -1,8 +1,9 @@
 import {
     Controller,
-    Post,
     Get,
+    Post,
     Param,
+    Req,
     Res,
     UploadedFiles,
     UseInterceptors,
@@ -12,11 +13,40 @@ import {
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname, join } from 'path';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { existsSync } from 'fs';
+import { MessagesService } from './messages.service';
 
 @Controller('messages')
 export class MessagesController {
+    constructor(private readonly messagesService: MessagesService) { }
+
+    /** Activity feed: most recent message per channel for the current user. */
+    @Get('activity')
+    async getActivity(@Req() req: Request) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const items = await this.messagesService.getActivityFeed(userId);
+        return { ok: true, items };
+    }
+
+    /** Threads feed: all parent messages that have at least one reply. */
+    @Get('threads')
+    async getThreads(@Req() req: Request) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const items = await this.messagesService.getThreadedMessages(userId);
+        return { ok: true, items };
+    }
+
+    /** Sent feed: all messages sent by the current user, newest-first. */
+    @Get('sent')
+    async getSent(@Req() req: Request) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const items = await this.messagesService.getSentMessages(userId);
+        return { ok: true, items };
+    }
     @Post('upload')
     @UseInterceptors(
         FilesInterceptor('files', 20, {

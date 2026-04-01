@@ -20,7 +20,7 @@ import * as multer from 'multer';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) { }
 
   @Post()
   @UseInterceptors(
@@ -66,8 +66,24 @@ export class UsersController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
+  @UseInterceptors(
+    FileInterceptor('avatar', {
+      storage: multer.diskStorage({
+        destination: './public/image/avatar',
+        filename: (_req, file, cb) => {
+          const ext = file.originalname.split('.').pop();
+          cb(null, `${Date.now()}-${Math.round(Math.random() * 1e6)}.${ext}`);
+        },
+      }),
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  update(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+    @UploadedFile() avatarFile?: any,
+  ) {
+    return this.usersService.update(id, updateUserDto, avatarFile);
   }
 
   @Delete(':id')

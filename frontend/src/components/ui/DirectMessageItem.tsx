@@ -1,13 +1,14 @@
-import Image from "next/image";
-import { MoreVertical, Bookmark, Pencil } from "lucide-react";
+import { MoreVertical, Bookmark } from "lucide-react";
+import { resolveMediaUrl } from "@/lib/assetUrl";
 // @author:Ra IlGwons
 type Props = {
   name: string;
   message: string;
   time: string;
-  avatar: string;
+  avatar?: string | null;
   online?: boolean;
   isTyping?: boolean;
+  onClick?: () => void;
 };
 
 export default function DirectMessageItem({
@@ -17,18 +18,24 @@ export default function DirectMessageItem({
   avatar,
   online,
   isTyping,
+  onClick,
 }: Props) {
-  return (
-    <div className="group flex items-start gap-3 px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer relative">
+  const avatarSrc = resolveMediaUrl(avatar) ?? "/sidebar/init-avatar.png";
 
+  return (
+    <div
+      className="group flex items-start gap-3 px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer relative"
+      onClick={onClick}
+    >
       {/* Avatar */}
-      <div className="relative">
-        <Image
-          src={avatar}
+      <div className="relative shrink-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatarSrc}
           alt={name}
           width={40}
           height={40}
-          className="rounded-md"
+          className="w-10 h-10 rounded-md object-cover"
         />
         {online && (
           <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
@@ -37,20 +44,16 @@ export default function DirectMessageItem({
 
       {/* Content */}
       <div className="flex-1 min-w-0">
-
         {/* Top row */}
         <div className="flex justify-between items-center">
           <p className="text-sm font-semibold text-gray-900">{name}</p>
-
           <div className="flex items-center gap-2 text-gray-400 text-xs">
-            {isTyping && <Pencil size={14} />}
             <span>{time}</span>
           </div>
         </div>
-
         {/* Message */}
-        <p className="text-sm text-gray-500 truncate h-[40px]">
-          {message}
+        <p className="text-sm text-gray-500 truncate">
+          {isTyping ? <em>typing…</em> : message}
         </p>
       </div>
 

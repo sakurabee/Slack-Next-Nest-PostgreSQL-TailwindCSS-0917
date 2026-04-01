@@ -6,6 +6,7 @@ import { useChannel } from "@/hooks/useChannel";
 import { useSocket } from "@/providers/socketProvider";
 import { ChannelMessage, MessageCreatePayload } from "@/types/message";
 import { getApiBaseUrl } from "@/config/publicBackend";
+import { usePanel } from "@/providers/panelProvider";
 
 /** Fire a browser desktop notification if permission is granted. */
 function fireDesktopNotification(title: string, body: string) {
@@ -242,9 +243,12 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
 
   const clearMentions = () => setMentionCount(0);
 
+  const { openThread: signalPanelThread } = usePanel();
+
   const openThread = (message: ChannelMessage) => {
     setActiveThreadParent(message);
     requestThreadMessages(message.id, message.channel_id);
+    signalPanelThread();
   };
 
   const closeThread = () => {

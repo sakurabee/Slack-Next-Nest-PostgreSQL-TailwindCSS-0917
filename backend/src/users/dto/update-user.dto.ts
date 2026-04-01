@@ -14,4 +14,16 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   @IsOptional()
   @IsString()
   status?: string;
+
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  name_pronunciation?: string;
+
+  @IsOptional()
+  @IsString()
+  timezone?: string;
 }

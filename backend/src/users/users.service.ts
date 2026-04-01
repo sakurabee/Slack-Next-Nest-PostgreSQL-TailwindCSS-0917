@@ -20,7 +20,7 @@ export class UsersService {
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
     private readonly jwtService: JwtService,
-  ) {}
+  ) { }
 
   private toPublicUser(user: User) {
     return {
@@ -30,6 +30,9 @@ export class UsersService {
       email: user.email,
       avatar: user.avatar,
       status: user.status,
+      title: user.title,
+      name_pronunciation: user.name_pronunciation,
+      timezone: user.timezone,
       created_at: user.createdAt,
       updated_at: user.updatedAt,
     };
@@ -136,12 +139,15 @@ export class UsersService {
     return user ? this.toPublicUser(user) : null;
   }
 
-  async update(id: string, updateUserDto: UpdateUserDto) {
+  async update(id: string, updateUserDto: UpdateUserDto, avatarFile?: { filename?: string } | null) {
     const updatePayload: any = { ...updateUserDto };
     if (updatePayload.password) {
       updatePayload.password = await bcrypt.hash(updatePayload.password, 10);
     }
     delete updatePayload.confirm;
+    if (avatarFile?.filename) {
+      updatePayload.avatar = `/image/avatar/${avatarFile.filename}`;
+    }
     await this.usersRepository.update(Number(id), updatePayload);
     const user = await this.usersRepository.findOne({ where: { id: Number(id) } });
     return user ? this.toPublicUser(user) : null;

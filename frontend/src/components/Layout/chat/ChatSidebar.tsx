@@ -13,6 +13,8 @@ import { useRouter } from "next/navigation";
 import { WorkspaceMenu } from "@/components/Layout/chat/WorkspaceMenu";
 import ChannelOptionsMenu from "@/components/ui/Channel/ChannelOptionsMenu";
 import { api } from "@/services/api";
+import { usePanel } from "@/providers/panelProvider";
+import { useMessage } from "@/hooks/useMessage";
 
 type Props = {
   setOpen: () => void;
@@ -53,6 +55,8 @@ function useClickOutside(ref: React.RefObject<HTMLElement | null>, onClose: () =
 
 const ChatSidebar = ({ setOpen }: Props) => {
   const router = useRouter();
+  const { closePanel } = usePanel();
+  const { closeThread } = useMessage();
   const {
     channels: allChannels,
     refreshChannels,
@@ -195,7 +199,31 @@ const ChatSidebar = ({ setOpen }: Props) => {
               {item.type === "divider" ? (
                 <div className="my-3 border-b border-white/50"></div>
               ) : (
-                <div className="v-center cursor-pointer h-7 item-hover px-1">
+                <div
+                  className="v-center cursor-pointer h-7 item-hover px-1"
+                  onClick={() => {
+                    if (item.label === "Thread") {
+                      closePanel();
+                      closeThread();
+                      router.push("/chat/threads");
+                    }
+                    if (item.label === "Huddle") {
+                      closePanel();
+                      closeThread();
+                      router.push("/chat/huddles");
+                    }
+                    if (item.label === "Drafts & sent") {
+                      closePanel();
+                      closeThread();
+                      router.push("/chat/drafts");
+                    }
+                    if (item.label === "Directories") {
+                      closePanel();
+                      closeThread();
+                      router.push("/chat/directories");
+                    }
+                  }}
+                >
                   <Image
                     width={8}
                     height={8}

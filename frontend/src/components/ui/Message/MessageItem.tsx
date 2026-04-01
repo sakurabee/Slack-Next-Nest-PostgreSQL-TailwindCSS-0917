@@ -122,8 +122,15 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
   const { user } = useAuth();
 
   const sender = message.sender ?? message.user;
-  const creator = sender?.display_name ?? sender?.name ?? sender?.username ?? "Unknown";
-  const avatarSrc = resolveMediaUrl(sender?.avatar) ?? "/init-avatar.png";
+  // If this message was sent by the current user, override stale sender info
+  // with the live auth user so profile updates reflect immediately.
+  const isOwnMessage = sender?.id != null && user?.id != null && Number(sender.id) === Number(user.id);
+  const displaySender = isOwnMessage
+    ? { ...sender, name: user.name, display_name: user.display_name, avatar: user.avatar }
+    : sender;
+
+  const creator = displaySender?.display_name ?? displaySender?.name ?? displaySender?.username ?? "Unknown";
+  const avatarSrc = resolveMediaUrl(displaySender?.avatar) ?? "/init-avatar.png";
   const hideThreadAction = variant === "thread" || message.parent_id != null;
   const time = message.created_at ? new Date(message.created_at).toLocaleString() : "";
 
@@ -211,8 +218,8 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
             alt=""
           />
           <span
-            className={`absolute -right-1 top-7.5 w-3 h-3 rounded-full border-2 border-white ${senderStatusDotClass(sender?.status)}`}
-            title={sender?.status ?? "online"}
+            className={`absolute -right-1 top-7.5 w-3 h-3 rounded-full border-2 border-white ${senderStatusDotClass(displaySender?.status)}`}
+            title={displaySender?.status ?? "online"}
           />
         </div>
         <div className="flex-1">
