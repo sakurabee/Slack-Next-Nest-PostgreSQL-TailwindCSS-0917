@@ -10,7 +10,7 @@ import { useMessage } from '@/hooks/useMessage';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import { useRouter } from 'next/navigation';
-import { resolveMediaUrl } from '@/lib/assetUrl';
+import { resolveMediaUrl } from '@/lib/utils';
 
 type ActivityFeedItem = {
     id: number;

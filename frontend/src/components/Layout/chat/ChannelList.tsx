@@ -3,7 +3,7 @@
 import { useChannel } from "@/hooks/useChannel";
 import { useMessage } from "@/hooks/useMessage";
 import type { ChannelMember, Channel } from "@/providers/channelProvider";
-import { resolveMediaUrl } from "@/lib/assetUrl";
+import { resolveMediaUrl } from "@/lib/utils";
 // @author: jjs
 
 import Image from "next/image";

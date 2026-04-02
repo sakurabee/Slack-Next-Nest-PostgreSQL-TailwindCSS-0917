@@ -10,7 +10,7 @@ import MenuItems from "@/components/ui/Menu/MenuItems";
 import SidebarCreateMenu from "@/components/ui/Menu/SidebarCreateMenu";
 import AdminToolsPanel from "@/components/ui/Admin/AdminToolsPanel";
 import { useAuth } from "@/hooks/useAuth";
-import { resolveMediaUrl } from "@/lib/assetUrl";
+import { resolveMediaUrl } from "@/lib/utils";
 
 const menus = [
   ["home", "Home", "/sidebar/home.svg", "/sidebar/click_home.svg"],

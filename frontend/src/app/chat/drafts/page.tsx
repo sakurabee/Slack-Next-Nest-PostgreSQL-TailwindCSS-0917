@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { api } from "@/services/api";
-import { resolveMediaUrl } from "@/lib/assetUrl";
+import { resolveMediaUrl } from "@/lib/utils";
 import { useChannel } from "@/hooks/useChannel";
 import { useRouter } from "next/navigation";
 

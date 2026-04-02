@@ -17,7 +17,7 @@ import { PanelProvider, usePanel } from "@/providers/panelProvider";
 import Thread from "@/components/ui/Thread/Thread";
 import { ProfilePanel } from "@/components/ui/Profile/ProfilePanel";
 import { ProfileEditor } from "@/components/ui/Profile/ProfileEditor";
-import { resolveMediaUrl } from "@/lib/assetUrl";
+import { resolveMediaUrl } from "@/lib/utils";
 import { usePathname, useRouter } from "next/navigation";
 import { useMessage } from "@/hooks/useMessage";
 

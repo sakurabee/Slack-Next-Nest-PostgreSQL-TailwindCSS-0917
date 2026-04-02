@@ -9,7 +9,7 @@ import ChannelMelu from './ChannelBar/ChannelMenu'
 import { MessageCircle, Plus } from 'lucide-react'
 import { useMessage } from '@/hooks/useMessage'
 import { useChannel } from '@/hooks/useChannel'
-import { resolveMediaUrl } from '@/lib/assetUrl'
+import { resolveMediaUrl } from '@/lib/utils'
 
 function CanvasDropdown({ onClose }: { onClose: () => void }) {
     return (

@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMessage } from "@/hooks/useMessage";
 import { useChannel } from "@/hooks/useChannel";
 import { api } from "@/services/api";
-import { resolveMediaUrl } from "@/lib/assetUrl";
+import { resolveMediaUrl } from "@/lib/utils";
 import MessageInput from "@/components/ui/Message/MessageInput";
 import { ChannelMessage } from "@/types/message";
 import { useRouter } from "next/navigation";

@@ -1,5 +1,5 @@
 import { MoreVertical, Bookmark } from "lucide-react";
-import { resolveMediaUrl } from "@/lib/assetUrl";
+import { resolveMediaUrl } from "@/lib/utils";
 // @author:Ra IlGwons
 type Props = {
   name: string;
