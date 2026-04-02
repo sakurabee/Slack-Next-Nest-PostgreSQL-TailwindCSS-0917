@@ -8,6 +8,7 @@ import ChannelDirectMessage from "@/components/ui/Channel/ChannelDirectMessage";
 import MoreActionPannel from "@/components/ui/Menu/MoreActionPannel";
 import MenuItems from "@/components/ui/Menu/MenuItems";
 import SidebarCreateMenu from "@/components/ui/Menu/SidebarCreateMenu";
+import AdminToolsPanel from "@/components/ui/Admin/AdminToolsPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { resolveMediaUrl } from "@/lib/assetUrl";
 
@@ -31,7 +32,9 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
   const [showMenuItems, setShowMenuItems] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const adminHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleMouseEnter = (key: MenuKey) => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -58,6 +61,15 @@ export default function Sidebar({ onOpenProfile }: Props) {
     setShowMenuItems(false);
     onOpenProfile();
   }, [onOpenProfile]);
+
+  const handleAdminEnter = () => {
+    if (adminHideTimer.current) clearTimeout(adminHideTimer.current);
+    setShowAdmin(true);
+  };
+
+  const handleAdminLeave = () => {
+    adminHideTimer.current = setTimeout(() => setShowAdmin(false), 150);
+  };
 
   return (
     <aside className="h-[calc(100vh-40px)] w-21 bg-[#3f0e40] flex flex-col items-center py-4 justify-between relative">
@@ -119,6 +131,43 @@ export default function Sidebar({ onOpenProfile }: Props) {
             <Image src="/sidebar/plus.svg" alt="plus" width={16} height={16} />
           )}
         </button>
+
+        {/* Admin button — only visible to workspace admin */}
+        {user?.is_admin && (
+          <div
+            className="relative flex flex-col items-center text-white cursor-pointer group"
+            onMouseEnter={handleAdminEnter}
+            onMouseLeave={handleAdminLeave}
+          >
+            <div className="w-10 h-10 p-2 flex items-center justify-center rounded-lg group-hover:bg-[#5e345f]">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-5 h-5"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                <path d="M18 14l1.5 1.5L22 13" />
+              </svg>
+            </div>
+            <span className="text-xs mt-1 font-bold">Admin</span>
+
+            {showAdmin && (
+              <div
+                className="absolute bottom-0 left-full ml-2 z-50"
+                onMouseEnter={handleAdminEnter}
+                onMouseLeave={handleAdminLeave}
+              >
+                <AdminToolsPanel />
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Avatar */}
         <div className="w-10 h-10 relative flex items-center justify-center">

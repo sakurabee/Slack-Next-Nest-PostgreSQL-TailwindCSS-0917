@@ -47,6 +47,9 @@ export class User {
   @Column({ type: 'varchar', length: 100, nullable: true })
   timezone?: string | null;
 
+  @Column({ type: 'boolean', default: false })
+  is_admin!: boolean;
+
   @ManyToMany(() => Channel, (channel) => channel.members)
   channels!: Channel[];
 

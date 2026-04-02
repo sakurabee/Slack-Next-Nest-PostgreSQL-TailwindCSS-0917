@@ -3,7 +3,7 @@
 //RJC
 
 import Image from "next/image";
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import MessageInput from "../Message/MessageInput";
 import MessageItem from "@/components/ui/Message/MessageItem";
 import { ThreadMenu } from "./ThreadMenu";
@@ -35,6 +35,7 @@ export default function Thread() {
   const { activeThreadParent, threadMessagesByParent, closeThread, requestThreadMessages } = useMessage();
   const { closePanel } = usePanel();
   const channelId = activeThreadParent?.channel_id;
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const replies = useMemo(() => {
     if (!activeThreadParent) return [];
@@ -45,6 +46,12 @@ export default function Thread() {
     if (!activeThreadParent || !channelId) return;
     requestThreadMessages(activeThreadParent.id, channelId);
   }, [activeThreadParent, channelId, requestThreadMessages]);
+
+  // Auto-scroll to bottom when replies change or thread switches
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [replies.length, activeThreadParent?.id]);
 
   if (!activeThreadParent) return null;
 
@@ -80,17 +87,21 @@ export default function Thread() {
         </div>
       </div>
 
-      <MessageItem message={activeThreadParent} variant="thread" />
-      <div className="mt-4 flex items-center gap-3 p-2">
-        <span className="shrink-0 text-[13px] leading-none text-[#616061]">{replies.length} replies</span>
-        <div className="h-px w-full bg-[#d1d2d3]" />
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto">
+        <MessageItem message={activeThreadParent} variant="thread" />
+        <div className="mt-4 flex items-center gap-3 p-2">
+          <span className="shrink-0 text-[13px] leading-none text-[#616061]">{replies.length} replies</span>
+          <div className="h-px w-full bg-[#d1d2d3]" />
+        </div>
+        <div className="mt-4 space-y-3">
+          {replies.map((reply) => (
+            <MessageItem key={reply.id} message={reply} variant="thread" />
+          ))}
+        </div>
+        <div className="mt-4 border-t border-[#e5e5e5]">
+          <MessageInput parentId={activeThreadParent.id} />
+        </div>
       </div>
-      <div className="mt-4 space-y-3">
-        {replies.map((reply) => (
-          <MessageItem key={reply.id} message={reply} variant="thread" />
-        ))}
-      </div>
-      <div className="mt-4"><MessageInput parentId={activeThreadParent.id} /></div>
     </div>
   );
 }

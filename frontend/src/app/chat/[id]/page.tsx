@@ -7,6 +7,7 @@ import { useEffect, useRef, useMemo } from "react";
 import { useParams } from "next/navigation";
 import ChannelOverview from "@/components/ui/Channel/ChannelOverview";
 import { ChannelMessage } from "@/types/message";
+import { usePanel } from "@/providers/panelProvider";
 
 function dateKey(iso?: string) {
   if (!iso) return new Date().toDateString();
@@ -44,7 +45,8 @@ function groupMessagesByDate(messages: ChannelMessage[]) {
 export default function Page() {
   const params = useParams<{ id: string }>();
   const { currentChannel, setCurrentChannel } = useChannel();
-  const { messagesByChannel } = useMessage();
+  const { messagesByChannel, closeThread } = useMessage();
+  const { closePanel } = usePanel();
   const channelId = Number(params?.id);
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -54,6 +56,13 @@ export default function Page() {
       setCurrentChannel(channelId);
     }
   }, []);
+
+  // Close thread and profile panel whenever the channel changes
+  useEffect(() => {
+    if (Number.isNaN(channelId)) return;
+    closeThread();
+    closePanel();
+  }, [channelId]);
 
   const messages = messagesByChannel[channelId] ?? [];
   const rootMessages = messages.filter((item) => item.parent_id === null);

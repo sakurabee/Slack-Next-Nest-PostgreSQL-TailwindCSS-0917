@@ -125,6 +125,10 @@ export class MessagesService {
     return this.messageRepository.save(message);
   }
 
+  async findMessageById(id: number) {
+    return this.messageRepository.findOne({ where: { id } });
+  }
+
   async deleteMessage(payload: DeleteMessagePayload) {
     const message = await this.messageRepository.findOne({ where: { id: payload.id } });
     if (!message) throw new NotFoundException('Message not found');
