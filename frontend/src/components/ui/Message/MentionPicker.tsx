@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { resolveMediaUrl } from "@/lib/assetUrl";
+import { resolveMediaUrl } from "@/lib/utils";
 
 export type MentionUser = {
     id: number;

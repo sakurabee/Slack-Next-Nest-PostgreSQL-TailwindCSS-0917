@@ -7,7 +7,7 @@ import { ChannelMessage, MessageFile } from "@/types/message";
 import { useMessage } from "@/hooks/useMessage";
 import { useAuth } from "@/hooks/useAuth";
 import { emoticonByNumericCode, emoticonImagePath } from "@/temp/emoticonCatalog";
-import { resolveMediaUrl } from "@/lib/assetUrl";
+import { resolveMediaUrl } from "@/lib/utils";
 import { getApiBaseUrl } from "@/config/publicBackend";
 import { renderMentions } from "@/lib/renderMentions";
 

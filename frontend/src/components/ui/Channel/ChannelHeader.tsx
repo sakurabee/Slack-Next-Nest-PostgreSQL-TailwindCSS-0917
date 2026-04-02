@@ -11,7 +11,7 @@ import { TooltipBottom } from '../TooltipBottom';
 import { Bell, Search, MoreVertical, Star } from 'lucide-react';
 import MoreActionPannel from '../Menu/MoreActionPannel';
 import Moreactions from '../Menu/MoreActions';
-import { resolveMediaUrl } from '@/lib/assetUrl';
+import { resolveMediaUrl } from '@/lib/utils';
 
 function peerStatusClass(status?: string) {
     switch (status) {
