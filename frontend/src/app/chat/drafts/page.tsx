@@ -77,17 +77,17 @@ export default function DraftsPage() {
     return (
         <div className="h-full overflow-y-auto bg-white">
             {/* Header */}
-            <div className="px-6 pt-5 pb-0 border-b border-gray-200">
-                <h1 className="text-[22px] font-bold text-[#1d1c1d] mb-3">Drafts &amp; sent</h1>
+            <div className="px-5 pt-3 pb-0 border-b border-gray-200">
+                <h1 className="text-[18px] font-bold text-[#1d1c1d] mb-3">Drafts &amp; sent</h1>
                 {/* Tabs */}
-                <div className="flex gap-0">
+                <div className="flex gap-5">
                     {(["drafts", "scheduled", "sent"] as Tab[]).map((t) => (
                         <button
                             key={t}
                             onClick={() => setTab(t)}
-                            className={`px-4 py-2 text-[15px] font-medium capitalize border-b-2 transition-colors cursor-pointer ${tab === t
-                                    ? "border-[#611f69] text-[#1d1c1d]"
-                                    : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
+                            className={` py-2 text-[13px] font-bold capitalize border-b-2 transition-colors cursor-pointer ${tab === t
+                                ? "border-[#9827a5] text-[#1d1c1d]"
+                                : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
                                 }`}
                         >
                             {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -99,27 +99,28 @@ export default function DraftsPage() {
             <div className="px-6 py-5 space-y-5">
                 {/* Banner */}
                 {!bannerDismissed && (
-                    <div className="relative rounded-xl bg-[#f5f0e8] p-5 flex items-center justify-between overflow-hidden">
+                    <div className="relative rounded-xl bg-[#f7d59e31] p-5 flex items-center justify-between overflow-hidden">
                         <button
                             onClick={() => setBannerDismissed(true)}
                             className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-lg leading-none cursor-pointer"
                             aria-label="Dismiss"
                         >✕</button>
-                        <div>
-                            <h2 className="text-[17px] font-bold text-[#1d1c1d] mb-1">All your outgoing messages</h2>
-                            <p className="text-[14px] text-gray-600">Everything you send, draft, and schedule can now be found here.</p>
+                        <div className="max-w-[75%]">
+                            <h2 className="text-[18px] font-bold text-[#1d1c1d] mb-1">All your outgoing messages</h2>
+                            <p className="text-[16px] text-gray-800">Everything you send, draft, and schedule can now be found here.</p>
                         </div>
                         {/* Envelope illustration */}
-                        <div className="w-[100px] h-[70px] shrink-0 flex items-center justify-center text-5xl select-none">
-                            ✉️
+                        <div className="w-[100px] h-[70px] shrink-0 flex items-center justify-center mr-5 text-5xl select-none">
+                            <img src="/images/chats/invitition.png" alt="sdf" />
                         </div>
                     </div>
                 )}
 
                 {/* Drafts tab */}
                 {tab === "drafts" && (
-                    <div className="flex flex-col items-center justify-center py-16 gap-4">
-                        <div className="text-7xl select-none">✏️</div>
+                    <div className="flex flex-col items-center justify-center gap-4">
+
+                        <img src="/images/chats/pencil.svg" alt="sdf" className="w-55 h-25" />
                         <h2 className="text-[18px] font-bold text-[#1d1c1d]">Draft messages to send when you're ready</h2>
                         <p className="text-[14px] text-gray-500 text-center max-w-sm">
                             Start typing a message anywhere, then find it here. Re-read, revise, and send whenever you'd like.
