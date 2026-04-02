@@ -3,11 +3,11 @@
 // DKH
 
 import { useState, useEffect } from "react";
-import { Navbar } from "@/components/Layout/Main/Navbar";
-import { MenubarSticky } from "@/components/Layout/Main/MenubarSticky"; 
-import { WorkspaceCard } from "@/components/Layout/Main/WorkspaceCard";
-import { DiscoverBox } from "@/components/Layout/Main/DiscoverBox";
-import { Footer } from "@/components/Layout/Main/Footer";
+import { Navbar } from "@/components/Layout/main/Navbar";
+import { MenubarSticky } from "@/components/Layout/main/MenubarSticky";
+import { WorkspaceCard } from "@/components/Layout/main/WorkspaceCard";
+import { DiscoverBox } from "@/components/Layout/main/DiscoverBox";
+import { Footer } from "@/components/Layout/main/Footer";
 import { LayoutGrid, Sparkles } from "lucide-react";
 
 export default function WelcomePage() {
@@ -54,7 +54,7 @@ export default function WelcomePage() {
           {/* RIGHT */}
           <div className="flex flex-col">
             <div className="flex items-center gap-2.5 mb-4">
-              <img src="/ava_road.jpg" alt="avatar" className="w-5 rounded-md" /> 
+              <img src="/ava_road.jpg" alt="avatar" className="w-5 rounded-md" />
               <h2 className="text-white text-[16px] font-semibold">
                 My workspaces
               </h2>

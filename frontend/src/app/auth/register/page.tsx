@@ -83,6 +83,9 @@ const Register = () => {
 
         localStorage.setItem("accessToken", json.accessToken);
         localStorage.setItem("user", JSON.stringify(json.user));
+        // Store email + domain marker for workspace lookup on the welcome page
+        localStorage.setItem("userEmail", json.user.email);
+        localStorage.setItem("slack-daik.com", "true");
 
         // Already authenticated — go straight to chat
         router.push("/auth");
