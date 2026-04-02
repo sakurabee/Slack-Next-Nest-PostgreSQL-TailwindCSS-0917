@@ -33,13 +33,7 @@ export const DiscoverBox = ({
       </p>
 
       <button
-        className="
-          h-[34px] w-fit px-[11px] bg-white text-[15px] border rounded-md cursor-pointer
-          transition-all duration-200 ease-out
-          hover:border-blue-600 
-          hover:text-blue-600
-          hover:shadow-md 
-        "
+        className="h-[34px] w-fit px-[11px] bg-white text-[15px] border rounded-md cursor-pointer transition-all duration-200 ease-out hover:border-blue-600 hover:text-blue-600 hover:shadow-md"
       >
         {buttonText}
       </button>

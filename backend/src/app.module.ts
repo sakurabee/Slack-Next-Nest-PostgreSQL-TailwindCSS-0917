@@ -8,6 +8,7 @@ import { JwtAuthMiddleware } from './auth/jwt-auth.middleware';
 import { ChannelsModule } from './channels/channels.module';
 import { AuthModule } from './auth/auth.module';
 import { MessagesModule } from './messages/messages.module';
+import { WorkspacesModule } from './workspaces/workspaces.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { MessagesModule } from './messages/messages.module';
     AuthModule,
     ChannelsModule,
     MessagesModule,
+    WorkspacesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
@@ -50,6 +52,9 @@ export class AppModule implements NestModule {
         { path: 'api/auth', method: RequestMethod.POST },
         { path: 'auth/login', method: RequestMethod.POST },
         { path: 'api/auth/login', method: RequestMethod.POST },
+        // Workspace list by email is public (welcome page)
+        { path: 'workspaces', method: RequestMethod.GET },
+        { path: 'api/workspaces', method: RequestMethod.GET },
         // File download must be accessible via browser navigation (no auth header possible)
         { path: 'api/messages/download/(.*)', method: RequestMethod.GET },
         { path: 'messages/download/(.*)', method: RequestMethod.GET },

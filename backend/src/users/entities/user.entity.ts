@@ -12,6 +12,7 @@ import { Channel } from '../../channels/entities/channel.entity';
 import { Message } from '../../messages/entities/message.entity';
 import { Emoticon } from '../../messages/entities/emoticon.entity';
 import { FileEntity } from '../../messages/entities/file.entity';
+import { Workspace } from '../../workspaces/entities/workspace.entity';
 
 @Entity({ name: 'users' })
 export class User {
@@ -52,6 +53,9 @@ export class User {
 
   @ManyToMany(() => Channel, (channel) => channel.members)
   channels!: Channel[];
+
+  @ManyToMany(() => Workspace, (workspace) => workspace.members)
+  workspaces!: Workspace[];
 
   @OneToMany(() => Message, (message) => message.sender)
   sentMessages!: Message[];

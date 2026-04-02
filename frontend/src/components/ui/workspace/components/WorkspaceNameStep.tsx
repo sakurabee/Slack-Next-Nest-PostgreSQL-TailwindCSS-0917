@@ -4,22 +4,47 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import FormInput from "@/components/ui/workspace/components/workspace-second/FormInput";
 import CustomButton from "./channel_button";
+import { api } from "@/services/api";
 
 
 export default function WorkspaceNameStep() {
   const [name, setName] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-
-  const pageNation = () => {
-    router.push("/auth/second");
-  };
 
   const isValid = name.trim().length > 2;
 
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  const handleNext = async () => {
+    if (!isValid || isCreating) return;
+    setIsCreating(true);
+    setError(null);
+    try {
+      const res: any = await api.post("/workspaces", { name: name.trim() });
+      if (res.ok && res.workspace) {
+        // Store the new workspace id so we can redirect after login
+        localStorage.setItem("pendingWorkspaceId", String(res.workspace.id));
+        router.push("/auth/second");
+      } else {
+        setError("Failed to create workspace. Please try again.");
+      }
+    } catch (err: any) {
+      const status = err?.response?.status;
+      if (status === 401) {
+        // Not logged in — go to login first, then come back
+        router.push("/auth/login");
+      } else {
+        setError("Failed to create workspace. Please try again.");
+      }
+    } finally {
+      setIsCreating(false);
+    }
+  };
 
   return (
     <div className=" bg-[#1a1d21] overflow-[hidden] border-none" >
@@ -64,10 +89,14 @@ export default function WorkspaceNameStep() {
         <div className="h-[23px] mb-[36px] max-w-[calc(100vw-400px)]">
           <FormInput placeholder="Ex: Acme Marketing or Acme Co" value={name} onChange={setName} />
         </div>
-       
+
+        {error && (
+          <p className="text-red-400 text-sm mb-3">{error}</p>
+        )}
+
         <button
-        onClick={pageNation}
-          disabled={!isValid}
+          onClick={handleNext}
+          disabled={!isValid || isCreating}
           className={`
             p-[0 12px 1]
             h-[36px]
@@ -84,13 +113,13 @@ export default function WorkspaceNameStep() {
 
             transition-all duration-150 ease-out
 
-            ${isValid
+            ${isValid && !isCreating
               ? "bg-[#4a154b] text-[#1D1C1D] hover:bg-[#611f69] cursor-pointer active:scale-[0.97]"
               : "bg-[#E8E8E8] text-[#A0A0A0] cursor-not-allowed"
             }
           `}
         >
-          Next
+          {isCreating ? "Creating…" : "Next"}
         </button>
 
       </div>

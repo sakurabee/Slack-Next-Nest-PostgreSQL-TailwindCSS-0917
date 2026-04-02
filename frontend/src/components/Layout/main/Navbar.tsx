@@ -2,10 +2,20 @@
 
 // DKH
 
-import { FaFacebook, FaSearch, FaGithub, FaGoogle } from "react-icons/fa";
-import { WiCloudDown } from "react-icons/wi";
+import { FaSearch } from "react-icons/fa";
+import { useRouter } from "next/navigation";
 
 export const Navbar = () => {
+  const router = useRouter();
+
+  const handleCreateWorkspace = () => {
+    const hasEmail = localStorage.getItem("slack-daik.com");
+    if (hasEmail) {
+      router.push("/auth/first");
+    } else {
+      router.push("/auth/register");
+    }
+  };
 
   return (
     <>
@@ -35,10 +45,14 @@ export const Navbar = () => {
               </div>
 
               <div className="flex items-center cursor-pointer gap-4">
-                <FaSearch /><button className="hidden md:block border transition  duration-500 border-white cursor-pointer px-4 py-2 rounded-md hover:bg-white hover:text-[#4A154B] ">
+                <FaSearch />
+                <button className="hidden md:block border transition duration-500 border-white cursor-pointer px-4 py-2 rounded-md hover:bg-white hover:text-[#4A154B]">
                   TALK TO SALES
                 </button>
-                <button className="bg-white text-[#4A154B] px-4 py-2 rounded-md cursor-pointer hover:bg-gray-200 transition">
+                <button
+                  onClick={handleCreateWorkspace}
+                  className="bg-white text-[#4A154B] px-4 py-2 rounded-md cursor-pointer hover:bg-gray-200 transition"
+                >
                   CREATE A NEW WORKSPACE
                 </button>
               </div>
@@ -64,8 +78,6 @@ export const Navbar = () => {
         </div>
         <div className="clip-path absolute top-[29s0px] h-[190px] bg-[#4A154B] z-0"></div>
       </header>
-
-      
     </>
   );
 };
