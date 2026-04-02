@@ -33,6 +33,7 @@ export class UsersService {
       title: user.title,
       name_pronunciation: user.name_pronunciation,
       timezone: user.timezone,
+      is_admin: user.is_admin,
       created_at: user.createdAt,
       updated_at: user.updatedAt,
     };
@@ -54,11 +55,16 @@ export class UsersService {
 
     const avatarUrl = avatarFile?.filename ? `/image/avatar/${avatarFile.filename}` : null;
 
+    // First user in the system becomes the workspace admin
+    const userCount = await this.usersRepository.count();
+    const isFirstUser = userCount === 0;
+
     const user = this.usersRepository.create({
       name: createUserDto.name,
       email: createUserDto.email,
       password: passwordHash,
       avatar: avatarUrl,
+      is_admin: isFirstUser,
     });
 
     await this.usersRepository.save(user);

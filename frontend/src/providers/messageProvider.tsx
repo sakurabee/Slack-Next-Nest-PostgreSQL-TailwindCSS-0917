@@ -283,10 +283,19 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     const handleMessageDeleted = (payload: { id: number; channel_id?: number }) => {
       const channelId = payload?.channel_id;
       if (channelId) {
+        // Remove from top-level messages
         setMessagesByChannel((prev) => ({
           ...prev,
           [channelId]: (prev[channelId] ?? []).filter((m) => m.id !== payload.id),
         }));
+        // Remove from thread replies (in case it was a thread reply)
+        setThreadMessagesByParent((prev) => {
+          const next = { ...prev };
+          for (const parentId of Object.keys(next)) {
+            next[Number(parentId)] = next[Number(parentId)].filter((m) => m.id !== payload.id);
+          }
+          return next;
+        });
       }
     };
 

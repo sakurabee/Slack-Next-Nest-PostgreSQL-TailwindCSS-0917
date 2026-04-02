@@ -10,6 +10,7 @@ type User = {
   display_name?: string | null;
   avatar?: string | null;
   status?: string | null;
+  is_admin?: boolean;
 };
 
 type AuthContextType = {

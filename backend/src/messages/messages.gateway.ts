@@ -138,19 +138,32 @@ export class MessagesGateway implements OnGatewayConnection {
     if (!senderId) { client.emit('ERROR', { event: 'MESSAGE_UPDATE', message: 'Unauthorized' }); return; }
     const updated = await this.messagesService.updateMessage(payload);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_UPDATED', updated);
+    // Refresh top-level messages
     const messages = await this.messagesService.getChannelMessages(payload.channel_id);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', messages);
+    // If this is a thread reply, also refresh the thread
+    if (updated && (updated as any).parent_id) {
+      const threadMessages = await this.messagesService.getThreadMessages((updated as any).parent_id);
+      this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', threadMessages);
+    }
   }
 
   @SubscribeMessage('MESSAGE_DELETE')
   async messageDelete(@ConnectedSocket() client: Socket, @MessageBody() payload: { id: number; channel_id?: number }) {
     const senderId = this.getSenderId(client);
     if (!senderId) { client.emit('ERROR', { event: 'MESSAGE_DELETE', message: 'Unauthorized' }); return; }
+    // Fetch the message before deleting so we know its parent_id
+    const msgBefore = await this.messagesService.findMessageById(payload.id);
     const result = await this.messagesService.deleteMessage(payload);
     const channelId = payload.channel_id ?? result.channel_id;
     this.broadcastToChannel(channelId, 'MESSAGE_DELETED', result);
     const messages = await this.messagesService.getChannelMessages(channelId);
     this.broadcastToChannel(channelId, 'MESSAGE_SEND', messages);
+    // If it was a thread reply, refresh the thread
+    if (msgBefore?.parent_id) {
+      const threadMessages = await this.messagesService.getThreadMessages(msgBefore.parent_id);
+      this.broadcastToChannel(channelId, 'MESSAGE_SEND', threadMessages);
+    }
   }
 
   @SubscribeMessage('MESSAGE_THREAD_GET')
