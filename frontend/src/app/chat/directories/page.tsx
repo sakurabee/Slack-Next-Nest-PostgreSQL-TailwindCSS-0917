@@ -50,7 +50,7 @@ export default function DirectoriesPage() {
     const router = useRouter();
     const { openProfile } = usePanel();
     const { closeThread } = useMessage();
-
+    const [path, setPath] = useState();
     const selfId = self?.id != null ? Number(self.id) : null;
 
     useEffect(() => {
@@ -71,44 +71,51 @@ export default function DirectoriesPage() {
         return (u.display_name ?? u.name).toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
     });
 
-    const tabs: { key: Tab; label: string; icon: string }[] = [
-        { key: "people", label: "People", icon: "👤" },
-        { key: "channels", label: "Channels", icon: "#" },
-        { key: "groups", label: "User Groups", icon: "👥" },
-        { key: "external", label: "External", icon: "🔗" },
-        { key: "invitations", label: "Invitations", icon: "✉️" },
+    const tabs: { key: Tab; label: string}[] = [
+        { key: "people", label: "People"},
+        { key: "channels", label: "Channels" },
+        { key: "groups", label: "User Groups"},
+        { key: "external", label: "External"},
+        { key: "invitations", label: "Invitations"},
     ];
 
     return (
-        <div className="h-full overflow-y-auto bg-white">
+        <div className="h-full overflow-y-auto bg-white px-[15%]">
             {/* Header */}
             <div className="px-6 pt-5 pb-0 border-b border-gray-200">
-                <h1 className="text-[22px] font-bold text-[#1d1c1d] mb-3">Directories</h1>
-                <div className="flex gap-0">
-                    {tabs.map((t) => (
+                <h1 className="text-[18px] font-bold text-[#1d1c1d] mb-3">Directories</h1>
+                <div className="flex gap-7">
+                    {tabs.map((t) => {
+                        const def = "/images/chats/";
+                        return (
+                        <>
                         <button
                             key={t.key}
                             onClick={() => setTab(t.key)}
-                            className={`flex items-center gap-1.5 px-4 py-2 text-[14px] font-medium border-b-2 transition-colors cursor-pointer ${tab === t.key
-                                    ? "border-[#611f69] text-[#1d1c1d]"
-                                    : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
+                            className={`flex items-center gap-1.5 py-2 font-bold text-[14px]  border-b-2 transition-colors cursor-pointer ${tab === t.key
+                                ? "border-[#611f69] text-[#1d1c1d]"
+                                : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
                                 }`}
                         >
-                            <span className="text-[13px]">{t.icon}</span>
+                            <img src={def as any + `${t.label}` as any + ".svg" as any} className="w-4"/>
                             {t.label}
                         </button>
-                    ))}
+                        </>
+                        ) 
+                    })}
                 </div>
             </div>
 
-            <div className="px-6 py-5">
+            <div >
 
                 {/* ── PEOPLE TAB ── */}
                 {tab === "people" && (
-                    <div>
+                    <div className="px-4 py-4">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="flex-1 flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white focus-within:border-[#1264a3] focus-within:ring-1 focus-within:ring-[#1264a3]">
-                                <span className="text-gray-400">🔍</span>
+                                <span className="text-gray-400">
+                                    <img src="/images/chats/search.svg" alt="" className="w-5 h-5 text-gray-300" />
+                                </span>
                                 <input
                                     type="text"
                                     placeholder="Search for people"
@@ -117,25 +124,33 @@ export default function DirectoriesPage() {
                                     className="flex-1 outline-none text-[14px] text-[#1d1c1d] placeholder-gray-400 bg-transparent"
                                 />
                             </div>
-                            <button className="px-4 py-2 border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer whitespace-nowrap">
+                            <button className="px-4 py-1.5 border border-gray-300 rounded-md text-[16px] font-bold text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer whitespace-nowrap">
                                 Invite People
                             </button>
                         </div>
 
                         {/* Filter row */}
                         <div className="flex items-center gap-2 mb-4">
-                            <button className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
-                                Title <span className="text-[10px] ml-1">▾</span>
+                            <button className="flex items-center pr-2 pl-3  py-1.5 border border-gray-300 rounded-md text-[14px] font-bold text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
+                                Title <span className="text-[10px] ">
+                                    <img src="/images/chats/under-direction.png" alt="" className="w-5  h-5" />
+                                </span>
                             </button>
-                            <button className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
-                                Location <span className="text-[10px] ml-1">▾</span>
+
+                            <button className="flex items-center pr-2 pl-3  py-1.5 border border-gray-300 rounded-md text-[14px] font-bold text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
+                                Location <span className="text-[10px] ">
+                                    <img src="/images/chats/under-direction.png" alt="" className="w-5  h-5" />
+                                </span>
                             </button>
-                            <button className="flex items-center gap-1 px-3 py-1.5 text-[13px] text-[#1264a3] hover:underline cursor-pointer">
-                                ≡ Filters
+
+                            <button className="flex items-center gap-1 px-3 py-1.5 text-[14px] font-bold text-[#1264a3] hover:underline cursor-pointer">
+                                <img src="/images/chats/three_line.svg" alt="" className="w-4" /> Filters
                             </button>
                             <div className="ml-auto">
-                                <button className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
-                                    Most recommended <span className="text-[10px] ml-1">▾</span>
+                                <button className="flex items-center pr-2 pl-3  py-1.5 border border-gray-300 rounded-md text-[14px] font-bold text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
+                                    Most recommended <span className="text-[10px] ">
+                                        <img src="/images/chats/under-direction.png" alt="" className="w-5  h-5" />
+                                    </span>
                                 </button>
                             </div>
                         </div>
@@ -186,9 +201,11 @@ export default function DirectoriesPage() {
                 {/* ── CHANNELS TAB ── */}
                 {tab === "channels" && (
                     <div>
-                        <div className="flex items-center gap-3 mb-4">
+                        <div className="flex items-center gap-3 p-4">
                             <div className="flex-1 flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white focus-within:border-[#1264a3] focus-within:ring-1 focus-within:ring-[#1264a3]">
-                                <span className="text-gray-400">🔍</span>
+                                <span className="text-gray-400">
+                                    <img src="/images/chats/search.svg" alt="" className="w-5 h-5 text-gray-300" />
+                                </span>
                                 <input
                                     type="text"
                                     placeholder="Search for channels"
@@ -197,21 +214,21 @@ export default function DirectoriesPage() {
                                     className="flex-1 outline-none text-[14px] text-[#1d1c1d] placeholder-gray-400 bg-transparent"
                                 />
                             </div>
-                            <button className="px-4 py-2 bg-white border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer whitespace-nowrap">
+                            <button className="px-4 py-1.5 bg-white border border-gray-300 rounded-md text-[16px] font-bold text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer whitespace-nowrap">
                                 Create Channel
                             </button>
                         </div>
 
                         {/* Banner */}
                         {!channelsBannerDismissed && (
-                            <div className="relative rounded-xl bg-[#e8f4fd] p-5 mb-4 flex items-start justify-between">
-                                <button onClick={() => setChannelsBannerDismissed(true)} className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 cursor-pointer">✕</button>
-                                <div className="max-w-[70%]">
-                                    <h2 className="text-[17px] font-bold text-[#1d1c1d] mb-1">Organize your team's conversations</h2>
+                            <div className="relative  bg-[#b9e1ff94] p-15 mb-4 flex items-start justify-between">
+                                <button onClick={() => setChannelsBannerDismissed(true)} className="absolute top-5 right-7 text-gray-500 hover:text-gray-800 font-bold cursor-pointer">✕</button>
+                                <div >
+                                    <h2 className="text-[22px] font-bold text-[#1d1c1d] mb-1">Organize your team's conversations</h2>
                                     <p className="text-[14px] text-gray-600 mb-3">
                                         Channels are spaces for gathering all the right people, messages, files and tools. Organize them by any project, group, initiative or topic of your choosing.
                                     </p>
-                                    <button className="px-4 py-2 border border-gray-400 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-white/60 transition-colors cursor-pointer">
+                                    <button className="px-4 py-1.5 border border-gray-400 rounded-md text-[16px] bg-white font-bold text-[#1d1c1d] hover:bg-white/60 transition-colors cursor-pointer">
                                         Create a channel
                                     </button>
                                 </div>
@@ -219,21 +236,26 @@ export default function DirectoriesPage() {
                         )}
 
                         {/* Filter row */}
-                        <div className="flex items-center gap-2 mb-3">
-                            {["All channels", "Any channel type", "Workspaces", "Organizations"].map((f) => (
-                                <button key={f} className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
-                                    {f} <span className="text-[10px] ml-1">▾</span>
+                        <div className="flex items-center gap-2 mb-2 px-4">
+                            {["All channels", "Any channel type", "Workspaces"].map((f) => (
+                                <button key={f} className="flex items-center pr-1 pl-2 py-1.5 border border-gray-300 rounded-md text-[12px] text-[#1d1c1d] font-bold hover:bg-gray-100 cursor-pointer">
+                                    {f} <span className="text-[10px] ml-1">
+                                        <img src="/images/chats/under-direction.png" alt="" className="w-4 h-4" />
+                                    </span>
                                 </button>
                             ))}
-                            <button className="flex items-center gap-1 px-3 py-1.5 text-[13px] text-[#1264a3] hover:underline cursor-pointer">≡ Filters</button>
+                            <button className="flex items-center gap-1 px-3 py-1.5 text-[13px] text-[#1264a3] hover:underline cursor-pointer">
+                                 <img src="/images/chats/three_line.svg" alt="" className="w-4" /> Filters</button>
                             <div className="ml-auto">
-                                <button className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
-                                    Most recommended <span className="text-[10px] ml-1">▾</span>
+                                <button className="flex items-center pr-1 pl-2 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer font-bold">
+                                    Most recommended <span className="text-[10px] ml-1">
+                                        <img src="/images/chats/under-direction.png" alt="" className="w-4 h-4" />
+                                    </span>
                                 </button>
                             </div>
                         </div>
 
-                        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
+                        <div className="bg-white border mx-4 border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
                             {filteredChannels.length === 0 ? (
                                 <div className="px-4 py-6 text-sm text-gray-400 text-center">No channels found.</div>
                             ) : (
@@ -263,21 +285,27 @@ export default function DirectoriesPage() {
 
                 {/* ── USER GROUPS TAB ── */}
                 {tab === "groups" && (
-                    <div>
+                    <div className="p-4">
                         <div className="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white mb-4 focus-within:border-[#1264a3]">
-                            <span className="text-gray-400">🔍</span>
+                            <span className="text-gray-400">
+                                <img src="/images/chats/search.svg" alt="" className="w-5 h-5 text-gray-300" />
+                            </span>
                             <input type="text" placeholder="Search by team name, project or department" className="flex-1 outline-none text-[14px] placeholder-gray-400 bg-transparent" />
                         </div>
                         <div className="flex items-center gap-2 mb-6">
-                            <button className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
-                                Workspaces <span className="text-[10px] ml-1">▾</span>
+                            <button className="flex items-center pr-1 pl-2 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 font-bold cursor-pointer">
+                                Workspaces <span className="text-[10px] ml-1">
+                                    <img src="/images/chats/under-direction.png" className="w-4 h-4" alt="" />
+                                </span>
                             </button>
-                            <button className="px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
+                            <button className="px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] font-bold hover:bg-gray-100 cursor-pointer">
                                 Exclude deactivated
                             </button>
                             <div className="ml-auto">
-                                <button className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer">
-                                    A to Z <span className="text-[10px] ml-1">▾</span>
+                                <button className="flex items-center pr-1 pl-2 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 font-bold cursor-pointer">
+                                    A to Z <span className="text-[10px] ml-1">
+                                        <img src="/images/chats/under-direction.png" className="w-4 h-4" alt="" />
+                                    </span>
                                 </button>
                             </div>
                         </div>
@@ -290,48 +318,50 @@ export default function DirectoriesPage() {
 
                 {/* ── EXTERNAL TAB ── */}
                 {tab === "external" && (
-                    <div>
-                        <div className="flex items-center gap-3 mb-5">
+                    <div >
+                        <div className="flex items-center gap-3 p-4">
                             <div className="flex-1 flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white focus-within:border-[#1264a3]">
-                                <span className="text-gray-400">🔍</span>
+                                <span className="text-gray-400">
+                                    <img src="/images/chats/search.svg" alt="" className="w-5 h-5 text-gray-300" />
+                                </span>
                                 <input type="text" placeholder="Search for people by their name, company, or email address" className="flex-1 outline-none text-[14px] placeholder-gray-400 bg-transparent" />
                             </div>
-                            <button className="px-4 py-2 bg-white border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 cursor-pointer whitespace-nowrap">
+                            <button className="px-4 py-2 bg-white border border-gray-300 rounded-md text-[14px] font-bold text-[#1d1c1d] hover:bg-gray-100 cursor-pointer whitespace-nowrap ">
                                 Create Channel <span className="ml-1 text-[11px] bg-[#611f69] text-white px-1.5 py-0.5 rounded font-bold">PRO</span>
                             </button>
-                            <button className="px-4 py-2 bg-white border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 cursor-pointer whitespace-nowrap">
+                            <button className="px-4 py-2 bg-white border border-gray-300 rounded-md text-[14px] font-bold text-[#1d1c1d] hover:bg-gray-100 cursor-pointer whitespace-nowrap">
                                 Start a DM
                             </button>
                         </div>
 
                         {/* Hero */}
-                        <div className="rounded-xl bg-[#f5f0e8] p-6 flex items-center justify-between mb-6">
+                        <div className="bg-[#f5f0e8] px-4 py-15 items-center justify-between mb-6">
                             <div className="max-w-[60%]">
                                 <h2 className="text-[18px] font-bold text-[#1d1c1d] mb-2">Work with people outside Midas in Slack</h2>
                                 <p className="text-[14px] text-gray-600">
                                     Move your conversations out of siloed email threads and collaborate with external people, clients, vendors, and partners in Slack.
                                 </p>
                             </div>
-                            <div className="text-6xl select-none">🤝</div>
+
+                            <div className="grid grid-cols-2 gap-4 pt-18">
+                                <div className="border border-gray-200 rounded-xl p-5 bg-white">
+                                    <h3 className="text-[15px] font-bold text-[#1d1c1d] mb-1">Create a channel with external people</h3>
+                                    <p className="text-[13px] text-gray-500 mb-4">Work with multiple people and organizations outside of Midas</p>
+                                    <button className="px-4 py-2 bg-[#007a5a] hover:bg-[#148567] text-white rounded-md text-[14px] font-semibold transition-colors cursor-pointer">
+                                        Create Channel
+                                    </button>
+                                </div>
+                                <div className="border border-gray-200 rounded-xl p-5 bg-white">
+                                    <h3 className="text-[15px] font-bold text-[#1d1c1d] mb-1">Talk one-on-one</h3>
+                                    <p className="text-[13px] text-gray-500 mb-4">Talk one-on-one with anyone outside of Midas</p>
+                                    <button className="px-4 py-2 border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer">
+                                        Start a DM
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         {/* Action cards */}
-                        <div className="grid grid-cols-2 gap-4 mb-8">
-                            <div className="border border-gray-200 rounded-xl p-5 bg-white">
-                                <h3 className="text-[15px] font-bold text-[#1d1c1d] mb-1">Create a channel with external people</h3>
-                                <p className="text-[13px] text-gray-500 mb-4">Work with multiple people and organizations outside of Midas</p>
-                                <button className="px-4 py-2 bg-[#007a5a] hover:bg-[#148567] text-white rounded-md text-[14px] font-semibold transition-colors cursor-pointer">
-                                    Create Channel
-                                </button>
-                            </div>
-                            <div className="border border-gray-200 rounded-xl p-5 bg-white">
-                                <h3 className="text-[15px] font-bold text-[#1d1c1d] mb-1">Talk one-on-one</h3>
-                                <p className="text-[13px] text-gray-500 mb-4">Talk one-on-one with anyone outside of Midas</p>
-                                <button className="px-4 py-2 border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer">
-                                    Start a DM
-                                </button>
-                            </div>
-                        </div>
 
                         {/* Steps */}
                         <div className="text-center">
@@ -357,15 +387,14 @@ export default function DirectoriesPage() {
                 {/* ── INVITATIONS TAB ── */}
                 {tab === "invitations" && (
                     <div className="flex flex-col items-center justify-center py-16 gap-4 text-center">
-                        <div className="text-7xl select-none">📨</div>
                         <h2 className="text-[18px] font-bold text-[#1d1c1d]">Track your invitations</h2>
                         <p className="text-[14px] text-gray-500 max-w-sm">
                             You'll see the status of invitations you've sent and received here.
                         </p>
-                        <button className="mt-1 px-4 py-2 border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer">
+                        <button className="mt-1 px-4 font-bold  border border-gray-300 rounded-md text-[14px] text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer">
                             Learn more
                         </button>
-                        <button className="text-[14px] text-[#1264a3] hover:underline cursor-pointer">
+                        <button className="text-[16px] text-[#1264a3] hover:underline cursor-pointer">
                             Contact an admin to use Slack Connect
                         </button>
                         <div className="mt-4 border-t border-gray-200 pt-4 w-64 text-left space-y-2">
@@ -380,3 +409,4 @@ export default function DirectoriesPage() {
         </div>
     );
 }
+ 

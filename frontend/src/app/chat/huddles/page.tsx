@@ -71,26 +71,26 @@ export default function HuddlesPage() {
     };
 
     return (
-        <div className="h-full overflow-y-auto bg-[#f8f8f8]">
+        <div className="h-full overflow-y-auto bg-[#F8F8F8]">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200">
-                <h1 className="text-[22px] font-bold text-[#1d1c1d]">Huddles</h1>
-                <button className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors">
+            <div className="flex items-center justify-between px-6 py-3 bg-white border-b border-gray-200">
+                <h1 className="text-[18px] font-bold text-[#1d1c1d]">Huddles</h1>
+                <button className="flex items-center gap-2 px-3 py-1 border border-gray-300 rounded-md text-[14px] font-semibold text-[#1d1c1d] hover:bg-gray-100 transition-colors">
                     + New Huddle
                 </button>
             </div>
 
-            <div className="px-6 py-5 space-y-8">
+            {/* <div className="px-6 py-5 space-y-8"> */}
                 {/* Hero banner */}
                 {!dismissed && (
-                    <div className="relative rounded-xl bg-[#e8f5e9] p-6 flex items-center justify-between overflow-hidden">
+                    <div className="relative bg-[#d8fddcab] p-15 flex items-center justify-between overflow-hidden">
                         <button
                             onClick={() => setDismissed(true)}
-                            className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-lg leading-none cursor-pointer"
+                            className="absolute top-5 right-6 text-gray-500 hover:text-gray-700 text-lg font-bold leading-none cursor-pointer"
                             aria-label="Dismiss"
                         >✕</button>
-                        <div className="max-w-[55%]">
-                            <h2 className="text-[20px] font-bold text-[#1d1c1d] mb-2">
+                        <div className=" ">
+                            <h2 className="text-[22px] font-black text-[#1d1c1d] mb-2">
                                 Instantly connect over audio or video
                             </h2>
                             <p className="text-[14px] text-gray-600 mb-4">
@@ -101,20 +101,20 @@ export default function HuddlesPage() {
                             </button>
                         </div>
                         {/* Decorative illustration placeholder */}
-                        <div className="w-[220px] h-[140px] rounded-xl bg-[#7c3aed] flex items-center justify-center shrink-0 overflow-hidden">
+                        {/* <div className="w-[220px] h-[140px] rounded-xl bg-[#7c3aed] flex items-center justify-center shrink-0 overflow-hidden">
                             <div className="flex gap-2 items-end px-3">
                                 <div className="w-12 h-12 rounded-full bg-[#f59e0b] flex items-center justify-center text-2xl">👤</div>
                                 <div className="w-14 h-14 rounded-full bg-[#ec4899] flex items-center justify-center text-2xl">👤</div>
                                 <div className="w-12 h-12 rounded-full bg-[#10b981] flex items-center justify-center text-2xl">👤</div>
                             </div>
-                        </div>
+                        </div> */}
                     </div>
                 )}
 
                 {/* Direct messages section */}
-                <div>
+                <div className=" p-5">
                     <h2 className="text-[15px] font-semibold text-[#1d1c1d] mb-3">
-                        Direct messages — <span className="font-normal text-gray-500">Talk privately 1:1 with someone</span>
+                        Direct messages — <span className="font-normal text-gray-800">Talk privately 1:1 with someone</span>
                     </h2>
 
                     {loading ? (
@@ -169,9 +169,9 @@ export default function HuddlesPage() {
                 </div>
 
                 {/* Channels section */}
-                <div>
+                <div className="p-5">
                     <h2 className="text-[15px] font-semibold text-[#1d1c1d] mb-3">
-                        Channels — <span className="font-normal text-gray-500">Meet with a whole team, or just let people drop in and out</span>
+                        Channels — <span className="font-normal text-gray-800">Meet with a whole team, or just let people drop in and out</span>
                     </h2>
                     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100">
                         {publicChannels.length === 0 ? (
@@ -191,6 +191,6 @@ export default function HuddlesPage() {
                     </div>
                 </div>
             </div>
-        </div>
+        // </div>
     );
 }
