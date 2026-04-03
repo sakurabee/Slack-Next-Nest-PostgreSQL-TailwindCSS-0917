@@ -33,17 +33,34 @@ function serializeContent(el: HTMLElement): string {
 }
 
 /* ── insert a DOM node at the current caret position ── */
-function insertNodeAtCaret(node: Node) {
+function insertNodeAtCaret(node: Node, editorEl?: HTMLElement | null) {
   const sel = window.getSelection();
-  if (!sel || sel.rangeCount === 0) return;
-  const range = sel.getRangeAt(0);
-  range.deleteContents();
-  range.insertNode(node);
-  // Move caret after inserted node
-  range.setStartAfter(node);
-  range.setEndAfter(node);
-  sel.removeAllRanges();
-  sel.addRange(range);
+  if (!sel) return;
+
+  // If we have a valid range whose container is inside the editor, use it
+  if (sel.rangeCount > 0 && editorEl) {
+    const range = sel.getRangeAt(0);
+    const container = range.commonAncestorContainer;
+    if (editorEl.contains(container)) {
+      range.deleteContents();
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.setEndAfter(node);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return;
+    }
+  }
+
+  // Fallback: append at end of editor
+  if (editorEl) {
+    editorEl.appendChild(node);
+    const range = document.createRange();
+    range.setStartAfter(node);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
 }
 
 /* ── types ── */
@@ -165,6 +182,7 @@ export default function MessageInput({
     setEmojiOpen(false);
     restoreSelection();
 
+    const el = editorRef.current;
     if (entry) {
       const img = document.createElement("img");
       img.src = emoticonImagePath(entry);
@@ -172,12 +190,12 @@ export default function MessageInput({
       img.title = entry.title;
       img.className = "inline-block w-5 h-5 align-middle mx-0.5 pointer-events-none";
       img.setAttribute("data-emoji", code);
-      insertNodeAtCaret(img);
+      insertNodeAtCaret(img, el);
       // Insert a zero-width space after so caret sits after the image
-      insertNodeAtCaret(document.createTextNode("\u200B"));
+      insertNodeAtCaret(document.createTextNode("\u200B"), el);
     } else {
       // Unknown code — insert as text
-      insertNodeAtCaret(document.createTextNode(shortcode + " "));
+      insertNodeAtCaret(document.createTextNode(shortcode + " "), el);
     }
 
     saveSelection();
@@ -207,8 +225,22 @@ export default function MessageInput({
         sel.removeAllRanges();
         sel.addRange(newRange);
         savedRangeRef.current = newRange.cloneRange();
+      } else {
+        // Fallback: editor is empty or caret is at an element boundary — append as new text node
+        const el = editorRef.current;
+        if (el) {
+          const textNode = document.createTextNode(mention + " ");
+          el.appendChild(textNode);
+          const newRange = document.createRange();
+          newRange.setStart(textNode, textNode.length);
+          newRange.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(newRange);
+          savedRangeRef.current = newRange.cloneRange();
+        }
       }
     }
+    saveSelection();
     setMentionQuery(null);
     setIsEmpty(false);
     editorRef.current?.focus();
@@ -224,15 +256,15 @@ export default function MessageInput({
       if (node.nodeType === Node.TEXT_NODE) {
         const before = (node.textContent ?? "").slice(0, range.startOffset);
         if (!before.endsWith("@")) {
-          insertNodeAtCaret(document.createTextNode("@"));
+          insertNodeAtCaret(document.createTextNode("@"), editorRef.current);
           saveSelection();
         }
       } else {
-        insertNodeAtCaret(document.createTextNode("@"));
+        insertNodeAtCaret(document.createTextNode("@"), editorRef.current);
         saveSelection();
       }
     } else {
-      insertNodeAtCaret(document.createTextNode("@"));
+      insertNodeAtCaret(document.createTextNode("@"), editorRef.current);
       saveSelection();
     }
     setMentionQuery("");

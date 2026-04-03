@@ -11,7 +11,7 @@ export const Navbar = () => {
   const handleCreateWorkspace = () => {
     const hasEmail = localStorage.getItem("slack-daik.com");
     if (hasEmail) {
-      router.push("/auth/first");
+      router.push("/auth/workspace/name");
     } else {
       router.push("/auth/register");
     }

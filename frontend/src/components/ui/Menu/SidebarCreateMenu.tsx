@@ -56,7 +56,7 @@ const SidebarCreateMenuItem = ({
   );
 };
 
-const SidebarCreateMenu = ({ onClose }: { onClose?: () => void }) => {
+const SidebarCreateMenu = ({ onClose, onInvitePeople }: { onClose?: () => void; onInvitePeople?: () => void }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -85,7 +85,7 @@ const SidebarCreateMenu = ({ onClose }: { onClose?: () => void }) => {
         ))}
       </div>
       <div className="border-t border-[#e5e5e5]" />
-      <div className="group flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-[#f8f8f8] transition-all duration-150" onClick={() => { console.log("Click Invite people."); }}>
+      <div className="group flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-[#f8f8f8] transition-all duration-150" onClick={() => { onClose?.(); onInvitePeople?.(); }}>
         <div className="w-9 h-9 flex items-center justify-center rounded-full bg-white text-[#333133] group-hover:bg-[#333133]">
           <Image src="/sidebarIcons/InviteIcon.svg" alt="Invite people" width={16} height={16} className="group-hover:invert" />
         </div>

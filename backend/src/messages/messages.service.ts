@@ -82,6 +82,24 @@ export class MessagesService {
     };
   }
 
+  /** Get visible channels for a user within a workspace */
+  private async getVisibleChannels(userId: number, workspaceId: number) {
+    const all = await this.channelRepository.find({
+      where: { workspace_id: workspaceId },
+      relations: { members: true, creator: true },
+      order: { created_at: 'ASC' },
+    });
+
+    return all.filter((c) => {
+      if (c.isDM) return (c.members ?? []).some((m) => m.id === userId);
+      if (c.isPrivate) {
+        return (c.members ?? []).some((m) => m.id === userId) ||
+          (c.creator?.id != null && Number(c.creator.id) === userId);
+      }
+      return true;
+    });
+  }
+
   async createMessage(payload: CreateMessagePayload) {
     const message = this.messageRepository.create({
       sender_id: payload.sender_id,
@@ -103,6 +121,38 @@ export class MessagesService {
       order: { created_at: 'ASC' },
     });
     return rows.map((m) => this.mapMessageForClient(m));
+  }
+
+  async getThreadPreview(parentId: number) {
+    const replies = await this.messageRepository.find({
+      where: { parent_id: parentId },
+      relations: { sender: true },
+      order: { created_at: 'ASC' },
+    });
+
+    const replyCount = replies.length;
+    const latestReply = replies[replies.length - 1] ?? null;
+
+    // Distinct participants (unique sender_ids), preserving order of first appearance
+    const seen = new Set<number>();
+    const participants: { id: number; avatar: string | null; name: string }[] = [];
+    for (const r of replies) {
+      if (!seen.has(r.sender_id)) {
+        seen.add(r.sender_id);
+        participants.push({
+          id: r.sender_id,
+          avatar: r.sender?.avatar ?? null,
+          name: r.sender?.display_name ?? r.sender?.name ?? 'Unknown',
+        });
+      }
+    }
+
+    return {
+      parent_id: parentId,
+      reply_count: replyCount,
+      participants,
+      latest_reply_at: latestReply?.created_at ?? null,
+    };
   }
 
   async getThreadMessages(parentId: number) {
@@ -141,7 +191,6 @@ export class MessagesService {
     return this.emoticonRepository.save(emoticon);
   }
 
-  /** One reaction per (message, code, user): remove if exists, otherwise insert. */
   async toggleEmoticon(payload: { code: number; message_id: number; creator_id: number }) {
     const existing = await this.emoticonRepository.findOne({
       where: {
@@ -188,7 +237,6 @@ export class MessagesService {
     return (channel.members ?? []).map((member) => member.id);
   }
 
-  /** Parse @mentions from content and persist Mention rows. Returns notification targets. */
   async processMentions(
     messageId: number,
     channelId: number,
@@ -196,17 +244,34 @@ export class MessagesService {
   ): Promise<{ type: MentionType; userIds: number[] }[]> {
     const results: { type: MentionType; userIds: number[] }[] = [];
 
-    // @everyone — notify all users in the same workspace as the channel
+    // Get channel to find workspace members for @everyone
+    const channel = await this.channelRepository.findOne({
+      where: { id: channelId },
+      relations: { members: true },
+    });
+
     if (/@everyone\b/.test(content)) {
-      const allUsers = await this.userRepository.find();
-      const ids = allUsers.map((u) => u.id);
+      // @everyone notifies all workspace members (via channel's workspace)
+      const workspaceId = channel?.workspace_id;
+      let ids: number[] = [];
+      if (workspaceId) {
+        const wsChannels = await this.channelRepository.find({
+          where: { workspace_id: workspaceId, name: 'general' },
+          relations: { members: true },
+        });
+        const generalChannel = wsChannels[0];
+        ids = (generalChannel?.members ?? []).map((u) => u.id);
+      }
+      if (ids.length === 0) {
+        const allUsers = await this.userRepository.find();
+        ids = allUsers.map((u) => u.id);
+      }
       await this.mentionRepository.save(
         ids.map((uid) => this.mentionRepository.create({ message_id: messageId, mentioned_user_id: uid, type: 'everyone' })),
       );
       results.push({ type: 'everyone', userIds: ids });
     }
 
-    // @channel
     if (/@channel\b/.test(content)) {
       const members = await this.getChannelMemberIds(channelId);
       await this.mentionRepository.save(
@@ -215,7 +280,6 @@ export class MessagesService {
       results.push({ type: 'channel', userIds: members });
     }
 
-    // @username / @display_name — match @word (not @channel or @everyone)
     const userMentionRegex = /@([\w.-]+)/g;
     const names = new Set<string>();
     let m: RegExpExecArray | null;
@@ -226,11 +290,7 @@ export class MessagesService {
     }
 
     if (names.size > 0) {
-      const members = await this.channelRepository.findOne({
-        where: { id: channelId },
-        relations: { members: true },
-      });
-      const channelMembers = members?.members ?? [];
+      const channelMembers = channel?.members ?? [];
       const matched: number[] = [];
       for (const member of channelMembers) {
         const memberName = (member.display_name ?? member.name ?? '').toLowerCase().replace(/\s+/g, '');
@@ -262,6 +322,16 @@ export class MessagesService {
     await this.mentionRepository.update(where, { is_read: true });
   }
 
+  async getChannelName(channelId: number): Promise<string> {
+    const channel = await this.channelRepository.findOne({ where: { id: channelId } });
+    return channel?.name ?? 'unknown channel';
+  }
+
+  async getSenderName(userId: number): Promise<string> {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+    return user?.display_name ?? user?.name ?? 'Unknown';
+  }
+
   async getChannelMembers(channelId: number) {
     const channel = await this.channelRepository.findOne({
       where: { id: channelId },
@@ -276,30 +346,13 @@ export class MessagesService {
     }));
   }
 
-  /**
-   * Returns all top-level messages that have at least one thread reply,
-   * across all channels visible to the requesting user, newest-first.
-   */
-  async getThreadedMessages(userId: number) {
-    // 1. Resolve visible channels
-    const allChannels = await this.channelRepository.find({
-      relations: { members: true, creator: true },
-    });
-    const visibleChannels = allChannels.filter((c) => {
-      if (c.isDM) return (c.members ?? []).some((m) => m.id === userId);
-      if (c.isPrivate) {
-        return (c.members ?? []).some((m) => m.id === userId) ||
-          (c.creator?.id != null && Number(c.creator.id) === userId);
-      }
-      return true;
-    });
+  async getThreadedMessages(userId: number, workspaceId: number) {
+    const visibleChannels = await this.getVisibleChannels(userId, workspaceId);
     if (visibleChannels.length === 0) return [];
 
     const channelIds = visibleChannels.map((c) => c.id);
     const channelMap = new Map(visibleChannels.map((c) => [c.id, c]));
 
-    // 2. Find IDs of parent messages that have at least one reply
-    //    Use a simple subquery: SELECT DISTINCT parent_id FROM messages WHERE parent_id IS NOT NULL
     const replyRows = await this.messageRepository
       .createQueryBuilder('r')
       .select('DISTINCT r.parent_id', 'parent_id')
@@ -312,7 +365,6 @@ export class MessagesService {
 
     if (parentIdsWithReplies.length === 0) return [];
 
-    // 3. Fetch those parent messages that belong to visible channels
     const parents = await this.messageRepository.find({
       where: {
         id: In(parentIdsWithReplies),
@@ -327,7 +379,6 @@ export class MessagesService {
 
     const parentIds = parents.map((p) => p.id);
 
-    // 4. Fetch the latest reply for each parent
     const latestReplies = await this.messageRepository
       .createQueryBuilder('r')
       .innerJoin(
@@ -344,7 +395,6 @@ export class MessagesService {
       .leftJoinAndSelect('r.sender', 'sender')
       .getMany();
 
-    // 5. Count replies per parent
     const replyCounts = await this.messageRepository
       .createQueryBuilder('r')
       .select('r.parent_id', 'parent_id')
@@ -381,23 +431,8 @@ export class MessagesService {
     });
   }
 
-  /**
-   * All messages sent by the requesting user across all channels/DMs,
-   * newest-first. Used for the "Sent" tab in Drafts & sent.
-   */
-  async getSentMessages(userId: number) {
-    // Resolve visible channels (same rules as everywhere)
-    const allChannels = await this.channelRepository.find({
-      relations: { members: true, creator: true },
-    });
-    const visibleChannels = allChannels.filter((c) => {
-      if (c.isDM) return (c.members ?? []).some((m) => m.id === userId);
-      if (c.isPrivate) {
-        return (c.members ?? []).some((m) => m.id === userId) ||
-          (c.creator?.id != null && Number(c.creator.id) === userId);
-      }
-      return true;
-    });
+  async getSentMessages(userId: number, workspaceId: number) {
+    const visibleChannels = await this.getVisibleChannels(userId, workspaceId);
     if (visibleChannels.length === 0) return [];
 
     const channelIds = visibleChannels.map((c) => c.id);
@@ -425,38 +460,13 @@ export class MessagesService {
     });
   }
 
-  /**
-   * Activity feed: the most recent top-level message from every channel
-   * visible to the requesting user (public channels + private/DM where member),
-   * sorted newest-first.
-   */
-  async getActivityFeed(userId: number) {
-    // 1. Fetch all channels with members & creator — same as findChannelsForUser
-    const allChannels = await this.channelRepository.find({
-      relations: { members: true, creator: true },
-      order: { created_at: 'ASC' },
-    });
-
-    // 2. Apply the same visibility filter as findChannelsForUser
-    const visibleChannels = allChannels.filter((c) => {
-      if (c.isDM) {
-        return (c.members ?? []).some((m) => m.id === userId);
-      }
-      if (c.isPrivate) {
-        const inMembers = (c.members ?? []).some((m) => m.id === userId);
-        const isCreator = c.creator?.id != null && Number(c.creator.id) === userId;
-        return inMembers || isCreator;
-      }
-      // Public channel — visible to everyone
-      return true;
-    });
-
+  async getActivityFeed(userId: number, workspaceId: number) {
+    const visibleChannels = await this.getVisibleChannels(userId, workspaceId);
     if (visibleChannels.length === 0) return [];
 
     const channelIds = visibleChannels.map((c) => c.id);
     const channelMap = new Map(visibleChannels.map((c) => [c.id, c]));
 
-    // 3. For each visible channel, get the single most recent top-level message
     const rows = await this.messageRepository
       .createQueryBuilder('m')
       .innerJoin(

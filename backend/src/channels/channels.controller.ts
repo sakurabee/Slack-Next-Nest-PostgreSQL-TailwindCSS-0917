@@ -6,6 +6,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import type { Request } from 'express';
@@ -27,7 +28,7 @@ function mapMember(m: User) {
 
 @Controller('channel')
 export class ChannelsController {
-  constructor(private readonly channelsService: ChannelsService) {}
+  constructor(private readonly channelsService: ChannelsService) { }
 
   @Post()
   async create(@Body() dto: CreateChannelDto, @Req() req: Request) {
@@ -45,6 +46,7 @@ export class ChannelsController {
         name: channel.name,
         is_private: channel.isPrivate,
         isDM: channel.isDM,
+        workspace_id: channel.workspace_id,
         creator_id: channel.creator?.id,
         members: (channel.members ?? []).map((m) => m.id),
         created_at: channel.created_at,
@@ -59,7 +61,11 @@ export class ChannelsController {
       return { ok: false, error: 'not_authed' };
     }
 
-    const channel = await this.channelsService.createOrGetDirectMessage(userId, dto.peer_user_id);
+    const channel = await this.channelsService.createOrGetDirectMessage(
+      userId,
+      dto.peer_user_id,
+      dto.workspace_id,
+    );
 
     return {
       ok: true,
@@ -69,6 +75,7 @@ export class ChannelsController {
         is_private: channel.isPrivate,
         creator_id: channel.creator?.id,
         isDM: channel.isDM,
+        workspace_id: channel.workspace_id,
         members: (channel.members ?? []).map(mapMember),
         created_at: channel.created_at,
         updated_at: channel.updated_at,
@@ -76,14 +83,22 @@ export class ChannelsController {
     };
   }
 
+  /**
+   * GET /channel?workspace_id=X — channels for the current user within a workspace.
+   */
   @Get()
-  async findAll(@Req() req: Request) {
+  async findAll(@Req() req: Request, @Query('workspace_id') workspaceIdStr?: string) {
     const userId = Number((req as any)?.user?.sub);
     if (!Number.isFinite(userId)) {
       return { ok: false, error: 'not_authed' };
     }
 
-    const channels = await this.channelsService.findChannelsForUser(userId);
+    const workspaceId = Number(workspaceIdStr);
+    if (!Number.isFinite(workspaceId) || workspaceId <= 0) {
+      return { ok: false, error: 'workspace_id_required' };
+    }
+
+    const channels = await this.channelsService.findChannelsForUser(userId, workspaceId);
 
     return {
       ok: true,
@@ -93,6 +108,7 @@ export class ChannelsController {
         is_private: channel.isPrivate,
         creator_id: channel.creator?.id,
         isDM: channel.isDM,
+        workspace_id: channel.workspace_id,
         members: (channel.members ?? []).map(mapMember),
         created_at: channel.created_at,
         updated_at: channel.updated_at,

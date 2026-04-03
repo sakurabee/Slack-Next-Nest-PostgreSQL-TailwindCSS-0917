@@ -1,5 +1,6 @@
 import React from "react";
 import { emoticonCatalog, emoticonImagePath } from "@/temp/emoticonCatalog";
+import { MentionUser } from "@/components/ui/Message/MentionPicker";
 
 // Build a lookup map from :code: → image path
 const emoticonByCode = new Map(
@@ -10,10 +11,11 @@ const emoticonByCode = new Map(
  * Renders message content with:
  * - @channel → red highlight
  * - @everyone → orange highlight
- * - @username → blue highlight
+ * - @<name/display_name match> → blue highlight (case-insensitive, requires members list)
+ * - @<unmatched token> → plain text
  * - :emoji-code: → inline emoji image
  */
-export function renderMentions(content: string): React.ReactNode[] {
+export function renderMentions(content: string, members: MentionUser[] = []): React.ReactNode[] {
     // Split on @mentions and :emoji-code: tokens
     const parts = content.split(/((?:@\S+)|(?::[a-z0-9_-]+:))/g);
     return parts.map((part, i) => {
@@ -52,10 +54,24 @@ export function renderMentions(content: string): React.ReactNode[] {
                 </span>
             );
         }
-        return (
-            <span key={i} className="bg-blue-100 text-blue-600 rounded px-0.5 font-medium">
-                {part}
-            </span>
+
+        // For any other @token, strip the @ and check against member names
+        const token = part.slice(1).toLowerCase();
+        const matched = members.some(
+            (m) =>
+                (m.name ?? "").toLowerCase() === token ||
+                (m.display_name ?? "").toLowerCase() === token,
         );
+
+        if (matched) {
+            return (
+                <span key={i} className="bg-blue-100 text-blue-600 rounded px-0.5 font-medium">
+                    {part}
+                </span>
+            );
+        }
+
+        // No matching member — render as plain text
+        return part;
     });
 }

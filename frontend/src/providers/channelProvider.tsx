@@ -18,6 +18,7 @@ export type Channel = {
   name: string;
   isDM: boolean;
   is_private?: boolean;
+  workspace_id?: number;
   members?: ChannelMember[];
   displayName: string;
 };
@@ -27,6 +28,7 @@ type ApiChannel = {
   name: string;
   is_private?: boolean;
   isDM: boolean;
+  workspace_id?: number;
   members?: ChannelMember[];
 };
 
@@ -42,6 +44,7 @@ function normalizeChannels(list: ApiChannel[], selfId: number | null): Channel[]
     name: c.name,
     isDM: !!c.isDM,
     is_private: c.is_private,
+    workspace_id: c.workspace_id,
     members: c.members,
     displayName: c.isDM ? dmTitle(c, selfId) : c.name,
   }));
@@ -51,9 +54,11 @@ type ChannelContextType = {
   channels: Channel[];
   currentChannel: number | null;
   currentChannelTitle: string | null;
+  currentWorkspaceId: number | null;
   setCurrentChannel: (channel: number) => void;
+  setCurrentWorkspaceId: (id: number) => void;
   refreshChannels: () => Promise<void>;
-  /** Other users you can message (excludes current user). */
+  /** Other users you can message in this workspace (excludes current user). */
   peers: ChannelMember[];
   refreshPeers: () => Promise<void>;
 };
@@ -65,6 +70,7 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
   const [channels, setChannels] = useState<Channel[]>([]);
   const [peers, setPeers] = useState<ChannelMember[]>([]);
   const [currentChannel, setCurrentChannel] = useState<number | null>(null);
+  const [currentWorkspaceId, setCurrentWorkspaceIdState] = useState<number | null>(null);
 
   const selfId = useMemo(() => {
     const raw = user?.id;
@@ -78,10 +84,28 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
     return channels.find((c) => c.id === currentChannel)?.displayName ?? null;
   }, [channels, currentChannel]);
 
+  const setCurrentWorkspaceId = useCallback((id: number) => {
+    setCurrentWorkspaceIdState(id);
+    // Persist so it survives page refresh
+    if (typeof window !== "undefined") {
+      localStorage.setItem("currentWorkspaceId", String(id));
+    }
+  }, []);
+
+  // Restore workspace from localStorage on mount
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("currentWorkspaceId");
+      if (saved && Number(saved) > 0) {
+        setCurrentWorkspaceIdState(Number(saved));
+      }
+    }
+  }, []);
+
   const fetchChannels = useCallback(async () => {
-    if (selfId == null) return;
+    if (selfId == null || currentWorkspaceId == null) return;
     try {
-      const res = (await api.get("/channel")) as {
+      const res = (await api.get(`/channel?workspace_id=${currentWorkspaceId}`)) as {
         ok?: boolean;
         channels?: ApiChannel[];
         error?: string;
@@ -96,21 +120,22 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
       const rawList = Array.isArray(res?.channels) ? res.channels : [];
       const nextChannels = normalizeChannels(rawList, selfId);
       setChannels(nextChannels);
+      // Only auto-select first channel if there's no current channel or it's not in the new list
       setCurrentChannel((cur) => {
         if (nextChannels.length === 0) return cur;
-        if (cur == null) return nextChannels[0].id;
-        return nextChannels.some((c) => c.id === cur) ? cur : nextChannels[0].id;
+        if (cur != null && nextChannels.some((c) => c.id === cur)) return cur;
+        return nextChannels[0].id;
       });
     } catch (err) {
       console.error("Failed to fetch channels:", err);
       setChannels([]);
     }
-  }, [selfId]);
+  }, [selfId, currentWorkspaceId]);
 
   const fetchPeers = useCallback(async () => {
-    if (selfId == null) return;
+    if (selfId == null || currentWorkspaceId == null) return;
     try {
-      const res = (await api.get("/users/peers")) as {
+      const res = (await api.get(`/workspaces/${currentWorkspaceId}/members`)) as {
         ok?: boolean;
         members?: ChannelMember[];
         error?: string;
@@ -126,11 +151,11 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
       console.error("Failed to fetch members:", err);
       setPeers([]);
     }
-  }, [selfId]);
+  }, [selfId, currentWorkspaceId]);
 
   useEffect(() => {
     if (authLoading) return;
-    if (selfId == null) {
+    if (selfId == null || currentWorkspaceId == null) {
       setChannels([]);
       setPeers([]);
       setCurrentChannel(null);
@@ -138,7 +163,7 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
     }
     void fetchChannels();
     void fetchPeers();
-  }, [authLoading, selfId, fetchChannels, fetchPeers]);
+  }, [authLoading, selfId, currentWorkspaceId, fetchChannels, fetchPeers]);
 
   return (
     <ChannelContext.Provider
@@ -146,7 +171,9 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
         channels,
         currentChannel,
         currentChannelTitle,
+        currentWorkspaceId,
         setCurrentChannel,
+        setCurrentWorkspaceId,
         refreshChannels: fetchChannels,
         peers,
         refreshPeers: fetchPeers,

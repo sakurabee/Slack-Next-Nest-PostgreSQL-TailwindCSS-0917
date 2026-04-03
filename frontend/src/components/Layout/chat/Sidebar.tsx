@@ -3,7 +3,7 @@
 // RJC
 
 import Image from "next/image";
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import ChannelDirectMessage from "@/components/ui/Channel/ChannelDirectMessage";
 import MoreActionPannel from "@/components/ui/Menu/MoreActionPannel";
 import MenuItems from "@/components/ui/Menu/MenuItems";
@@ -11,6 +11,8 @@ import SidebarCreateMenu from "@/components/ui/Menu/SidebarCreateMenu";
 import AdminToolsPanel from "@/components/ui/Admin/AdminToolsPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { resolveMediaUrl } from "@/lib/utils";
+import InvitePeopleModal from "@/components/ui/Modal/InvitePeopleModal";
+import { api } from "@/services/api";
 
 const menus = [
   ["home", "Home", "/sidebar/home.svg", "/sidebar/click_home.svg"],
@@ -33,8 +35,31 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const [showMenuItems, setShowMenuItems] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
+  const [workspaceInitial, setWorkspaceInitial] = useState("W");
+  const [workspaceId, setWorkspaceId] = useState<number | undefined>(undefined);
+  const [workspaceName, setWorkspaceName] = useState<string | undefined>(undefined);
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [isWorkspaceAdmin, setIsWorkspaceAdmin] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const adminHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const userId = user?.id != null ? Number(user.id) : null;
+
+  useEffect(() => {
+    const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+    if (!wsId) return;
+    api.get(`/workspaces/${wsId}`)
+      .then((res: any) => {
+        if (res?.ok && res?.workspace?.name) {
+          setWorkspaceInitial(res.workspace.name.charAt(0).toUpperCase());
+          setWorkspaceId(res.workspace.id);
+          setWorkspaceName(res.workspace.name);
+          const creatorId = res.workspace.creator?.id ?? res.workspace.creator_id;
+          setIsWorkspaceAdmin(userId != null && Number(creatorId) === userId);
+        }
+      })
+      .catch(() => { });
+  }, [userId]);
 
   const handleMouseEnter = (key: MenuKey) => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -75,7 +100,7 @@ export default function Sidebar({ onOpenProfile }: Props) {
     <aside className="h-[calc(100vh-40px)] w-21 bg-[#3f0e40] flex flex-col items-center py-4 justify-between relative">
       <div className="flex flex-col items-center">
         <div className="w-10 h-10 rounded-lg bg-[#877688] flex items-center justify-center font-semibold">
-          M
+          {workspaceInitial}
         </div>
 
         <nav className="flex flex-col items-center gap-2 mt-4">
@@ -132,8 +157,8 @@ export default function Sidebar({ onOpenProfile }: Props) {
           )}
         </button>
 
-        {/* Admin button — only visible to workspace admin */}
-        {user?.is_admin && (
+        {/* Admin button — only visible to the creator of this specific workspace */}
+        {isWorkspaceAdmin && (
           <div
             className="relative flex flex-col items-center text-white cursor-pointer group"
             onMouseEnter={handleAdminEnter}
@@ -171,14 +196,17 @@ export default function Sidebar({ onOpenProfile }: Props) {
 
         {/* Avatar */}
         <div className="w-10 h-10 relative flex items-center justify-center">
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src={resolveMediaUrl(user?.avatar ?? undefined) ?? "/sidebar/init-avatar.png"}
             alt="User avatar"
             width={35}
             height={35}
-            unoptimized
-            className="rounded-lg cursor-pointer"
+            className="w-[35px] h-[35px] rounded-lg cursor-pointer object-cover"
             onClick={handleAvatarClick}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = "/sidebar/init-avatar.png";
+            }}
           />
           <span className="absolute -bottom-1 -right-1 w-[14px] h-[14px] rounded-full bg-green-500 border-2 border-[#3f0e40] pointer-events-none" />
         </div>
@@ -187,9 +215,20 @@ export default function Sidebar({ onOpenProfile }: Props) {
       {/* SidebarCreateMenu — anchored to bottom of sidebar, left edge at sidebar right */}
       {showCreate && (
         <div className="absolute bottom-3 left-full  z-50">
-          <SidebarCreateMenu onClose={() => setShowCreate(false)} />
+          <SidebarCreateMenu
+            onClose={() => setShowCreate(false)}
+            onInvitePeople={() => { setShowCreate(false); setShowInviteModal(true); }}
+          />
         </div>
       )}
+
+      {/* InvitePeopleModal */}
+      <InvitePeopleModal
+        modal={showInviteModal}
+        onClose={() => setShowInviteModal(false)}
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+      />
 
       {/* MenuItems — anchored above avatar, left-aligned to right edge of sidebar */}
       {showMenuItems && (

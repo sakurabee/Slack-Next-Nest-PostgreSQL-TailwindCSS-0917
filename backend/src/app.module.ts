@@ -55,6 +55,12 @@ export class AppModule implements NestModule {
         // Workspace list by email is public (welcome page)
         { path: 'workspaces', method: RequestMethod.GET },
         { path: 'api/workspaces', method: RequestMethod.GET },
+        // Individual workspace lookup is also public (for welcome page)
+        { path: 'workspaces/:id', method: RequestMethod.GET },
+        { path: 'api/workspaces/:id', method: RequestMethod.GET },
+        // Workspace channels list is public (for post-login redirect)
+        { path: 'workspaces/:id/channels', method: RequestMethod.GET },
+        { path: 'api/workspaces/:id/channels', method: RequestMethod.GET },
         // File download must be accessible via browser navigation (no auth header possible)
         { path: 'api/messages/download/(.*)', method: RequestMethod.GET },
         { path: 'messages/download/(.*)', method: RequestMethod.GET },

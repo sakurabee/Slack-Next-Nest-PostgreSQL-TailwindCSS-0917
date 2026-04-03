@@ -21,8 +21,6 @@ export class CreateChannelDto {
   })
   name!: string;
 
-  // Frontend/backends sometimes use `isPrivate` (camel) vs `is_private` (snake).
-  // Accept either without requiring frontend changes.
   @IsOptional()
   @Transform(({ obj, value }) => {
     if (typeof value !== 'undefined') return value;
@@ -36,6 +34,10 @@ export class CreateChannelDto {
   @IsInt()
   creator_id?: number;
 
+  @Type(() => Number)
+  @IsInt()
+  workspace_id!: number;
+
   @IsOptional()
   @IsArray()
   @ArrayUnique()
@@ -43,4 +45,3 @@ export class CreateChannelDto {
   @IsInt({ each: true })
   members?: number[];
 }
-

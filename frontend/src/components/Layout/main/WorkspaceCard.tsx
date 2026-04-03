@@ -7,6 +7,7 @@ import { FaArrowRight } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { api } from "@/services/api";
 import { getHttpOrigin } from "@/config/publicBackend";
+import { chatPath } from "@/lib/channelSlug";
 
 interface WorkspaceMember {
   id: number;
@@ -22,6 +23,8 @@ interface Workspace {
   avatar?: string | null;
   memberCount: number;
   members: WorkspaceMember[];
+  creator_email?: string | null;
+  creator_name?: string | null;
 }
 
 function avatarUrl(avatar: string | null | undefined): string | null {
@@ -83,7 +86,25 @@ export const WorkspaceCard = () => {
   const handleWorkspaceClick = (workspaceId: number) => {
     // Store the target workspace so login can redirect there
     localStorage.setItem("pendingWorkspaceId", String(workspaceId));
-    router.push("/auth/login");
+    localStorage.setItem("currentWorkspaceId", String(workspaceId));
+    const accessToken = localStorage.getItem("accessToken");
+    if (accessToken) {
+      // Already logged in — fetch first channel and go directly
+      import("@/services/api").then(({ api }) => {
+        api.get(`/workspaces/${workspaceId}/channels`)
+          .then((res: any) => {
+            const firstChannel = res?.channels?.[0];
+            if (firstChannel?.id) {
+              router.push(chatPath(firstChannel.id, false));
+            } else {
+              router.push("/auth/login");
+            }
+          })
+          .catch(() => router.push("/auth/login"));
+      });
+    } else {
+      router.push("/auth/login");
+    }
   };
 
   return (
@@ -158,7 +179,7 @@ export const WorkspaceCard = () => {
 
       {/* Footer */}
       <div className="px-6 py-4 text-sm">
-        <a href="/auth/first" className="block text-blue-800 hover:underline mb-2">
+        <a href="/auth/workspace/name" className="block text-blue-800 hover:underline mb-2">
           Create a new workspace
         </a>
         <p className="text-gray-600">

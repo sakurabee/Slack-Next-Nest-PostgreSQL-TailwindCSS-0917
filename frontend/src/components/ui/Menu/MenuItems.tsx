@@ -50,6 +50,9 @@ const MenuItems = ({ onClose, onProfile }: MenuItemsProps) => {
             src={resolveMediaUrl(user?.avatar ?? undefined) ?? "/sidebar/init-avatar.png"}
             alt=""
             className="w-full h-full object-cover"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = "/sidebar/init-avatar.png";
+            }}
           />
         </div>
         <div className="overflow-hidden min-w-0">
@@ -129,7 +132,7 @@ const MenuItems = ({ onClose, onProfile }: MenuItemsProps) => {
           router.push("/auth/login");
         }}
       >
-        Sign out of MIDAS
+        Sign out
       </button>
     </div>
   );

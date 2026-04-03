@@ -4,7 +4,7 @@ import { createContext, useCallback, useEffect, useMemo, useState } from "react"
 import { useAuth } from "@/hooks/useAuth";
 import { useChannel } from "@/hooks/useChannel";
 import { useSocket } from "@/providers/socketProvider";
-import { ChannelMessage, MessageCreatePayload } from "@/types/message";
+import { ChannelMessage, MessageCreatePayload, ThreadPreview } from "@/types/message";
 import { getApiBaseUrl } from "@/config/publicBackend";
 import { usePanel } from "@/providers/panelProvider";
 
@@ -27,6 +27,7 @@ function requestNotificationPermission() {
 export type MessageContextType = {
   messagesByChannel: Record<number, ChannelMessage[]>;
   threadMessagesByParent: Record<number, ChannelMessage[]>;
+  threadPreviewsByParent: Record<number, ThreadPreview>;
   unreadByChannel: Record<number, number>;
   mentionCount: number;
   activeThreadParent: ChannelMessage | null;
@@ -37,6 +38,7 @@ export type MessageContextType = {
   toggleEmoticon: (input: { message_id: number; code: number; channel_id?: number }) => void;
   requestMessages: (channelId?: number | null) => void;
   requestThreadMessages: (parentId: number, channelId?: number | null) => void;
+  requestThreadPreview: (parentId: number, channelId: number) => void;
   openThread: (message: ChannelMessage) => void;
   closeThread: () => void;
   clearUnread: (channelId: number) => void;
@@ -68,6 +70,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
   const { currentChannel } = useChannel();
   const [messagesByChannel, setMessagesByChannel] = useState<Record<number, ChannelMessage[]>>({});
   const [threadMessagesByParent, setThreadMessagesByParent] = useState<Record<number, ChannelMessage[]>>({});
+  const [threadPreviewsByParent, setThreadPreviewsByParent] = useState<Record<number, ThreadPreview>>({});
   const [unreadByChannel, setUnreadByChannel] = useState<Record<number, number>>({});
   const [activeThreadParent, setActiveThreadParent] = useState<ChannelMessage | null>(null);
   const [mentionCount, setMentionCount] = useState(0);
@@ -116,6 +119,11 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     const id = channelId ?? currentChannel;
     if (!id) return;
     socket.emit(EVENT.MESSAGE_THREAD_GET, { parent_id: parentId, channel_id: id });
+  };
+
+  const requestThreadPreview = (parentId: number, channelId: number) => {
+    if (!socket) return;
+    socket.emit('MESSAGE_THREAD_PREVIEW_GET', { parent_id: parentId, channel_id: channelId });
   };
 
   const createMessage = ({
@@ -333,6 +341,14 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
         if (!channelId) return;
         // Only update message list — unread counting is handled by SEND_MESSAGE (upsertIncomingMessage)
         setMessagesByChannel((prev) => ({ ...prev, [channelId]: payload }));
+        // Request thread previews for all top-level messages
+        if (socket) {
+          for (const msg of payload) {
+            if (!msg.parent_id) {
+              socket.emit('MESSAGE_THREAD_PREVIEW_GET', { parent_id: msg.id, channel_id: channelId });
+            }
+          }
+        }
         return;
       }
 
@@ -340,6 +356,11 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       const messages = payload?.messages ?? [];
       if (!channelId) return;
       setMessagesByChannel((prev) => ({ ...prev, [channelId]: messages }));
+    };
+
+    const handleThreadPreview = (preview: ThreadPreview) => {
+      if (!preview?.parent_id) return;
+      setThreadPreviewsByParent((prev) => ({ ...prev, [preview.parent_id]: preview }));
     };
 
     const handleBroadcastMessage = (payload: ChannelMessage) => {
@@ -353,15 +374,17 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     socket.on(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
     socket.on(EVENT.MESSAGE_SEND, handleMessageSend);
     socket.on(EVENT.SEND_MESSAGE, handleBroadcastMessage);
-    socket.on('MENTION_NOTIFY', (data: { type: string; channel_id: number; sender_id: number }) => {
+    socket.on('MESSAGE_THREAD_PREVIEW', handleThreadPreview);
+    socket.on('MENTION_NOTIFY', (data: { type: string; channel_id: number; sender_id: number; sender_name?: string; channel_name?: string }) => {
       setMentionCount((c) => c + 1);
+      const senderName = data.sender_name ?? 'Someone';
+      const channelName = data.channel_name ?? 'unknown channel';
       if (data?.type === 'user') {
-        const displayName = user?.display_name || user?.name || 'Someone';
-        fireDesktopNotification(`You were mentioned`, `${displayName}, you have a new mention`);
+        fireDesktopNotification(`You were mentioned`, `${senderName} mentioned you in #${channelName}`);
       } else if (data?.type === 'channel') {
-        fireDesktopNotification(`@channel`, `A message was sent to everyone in the channel`);
+        fireDesktopNotification(`@channel`, `${senderName} sent a message to @channel in #${channelName}`);
       } else if (data?.type === 'everyone') {
-        fireDesktopNotification(`@everyone`, `A message was sent to everyone in the workspace`);
+        fireDesktopNotification(`@everyone`, `${senderName} sent a message to @everyone`);
       }
     });
     socket.on('ERROR', (err: { event?: string; message?: string }) => {
@@ -375,6 +398,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       socket.off(EVENT.EMOTICON_TOGGLED, handleEmoticonToggled);
       socket.off(EVENT.MESSAGE_SEND, handleMessageSend);
       socket.off(EVENT.SEND_MESSAGE, handleBroadcastMessage);
+      socket.off('MESSAGE_THREAD_PREVIEW', handleThreadPreview);
       socket.off('MENTION_NOTIFY');
       socket.off('ERROR');
     };
@@ -391,6 +415,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       value={{
         messagesByChannel,
         threadMessagesByParent,
+        threadPreviewsByParent,
         unreadByChannel,
         mentionCount,
         activeThreadParent,
@@ -401,6 +426,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
         toggleEmoticon,
         requestMessages,
         requestThreadMessages,
+        requestThreadPreview,
         openThread,
         closeThread,
         clearUnread,

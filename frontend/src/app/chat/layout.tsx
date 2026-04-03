@@ -20,6 +20,24 @@ import { ProfileEditor } from "@/components/ui/Profile/ProfileEditor";
 import { resolveMediaUrl } from "@/lib/utils";
 import { usePathname, useRouter } from "next/navigation";
 import { useMessage } from "@/hooks/useMessage";
+import { UserStatusProvider } from "@/providers/userStatusContext";
+
+/** Route guard: redirect unauthenticated users appropriately */
+function useRouteGuard() {
+  const router = useRouter();
+  useEffect(() => {
+    const registrationToken = localStorage.getItem("slack.com-!@#$%^&*()");
+    if (!registrationToken) {
+      router.replace("/auth/register");
+      return;
+    }
+    const accessToken = localStorage.getItem("accessToken");
+    if (!accessToken) {
+      router.replace("/auth");
+      return;
+    }
+  }, [router]);
+}
 
 const PROFILE_MIN_W = 360;
 const KEY_PROFILE = "slackClone.profileWidth";
@@ -72,7 +90,9 @@ export default function RootLayout({
     <ChannelProvider>
       <PanelProvider>
         <MessageProvider>
-          <LayoutInner>{children}</LayoutInner>
+          <UserStatusProvider>
+            <LayoutInner>{children}</LayoutInner>
+          </UserStatusProvider>
         </MessageProvider>
       </PanelProvider>
     </ChannelProvider>
@@ -80,6 +100,7 @@ export default function RootLayout({
 }
 
 function LayoutInner({ children }: { children: React.ReactNode }) {
+  useRouteGuard();
   const [modal, setModal] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [profileW, setProfileW] = useState(PROFILE_MIN_W);

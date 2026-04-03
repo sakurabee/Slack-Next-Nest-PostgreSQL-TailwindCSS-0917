@@ -2,6 +2,7 @@ import {
   ConnectedSocket,
   MessageBody,
   OnGatewayConnection,
+  OnGatewayDisconnect,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
@@ -9,17 +10,19 @@ import {
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { MessagesService } from './messages.service';
+import { UsersService } from '../users/users.service';
 
 @WebSocketGateway({
   cors: { origin: true, credentials: true },
 })
-export class MessagesGateway implements OnGatewayConnection {
+export class MessagesGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;
 
   constructor(
     private readonly messagesService: MessagesService,
     private readonly jwtService: JwtService,
+    private readonly usersService: UsersService,
   ) { }
 
   /** Verify JWT on connect; store sender_id on the socket for all handlers. */
@@ -40,6 +43,14 @@ export class MessagesGateway implements OnGatewayConnection {
     // Join personal room for mention notifications
     const sid = this.getSenderId(client);
     if (sid) client.join(this.getUserRoom(sid));
+  }
+
+  async handleDisconnect(client: Socket) {
+    const senderId = this.getSenderId(client);
+    if (senderId) {
+      await this.usersService.updateStatus(senderId, 'offline');
+      this.server.emit('USER_STATUS_CHANGED', { user_id: senderId, status: 'offline' });
+    }
   }
 
   private getSenderId(client: Socket): number | null {
@@ -100,6 +111,15 @@ export class MessagesGateway implements OnGatewayConnection {
     const messages = await this.messagesService.getChannelMessages(payload.channel_id);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', messages);
 
+    // Broadcast the individual new message so other clients can increment unread counts
+    const fullMessage = messages.find((m: any) => m.id === created.id) ?? created;
+    this.broadcastToChannel(payload.channel_id, 'SEND_MESSAGE', fullMessage);
+
+    // If this is a thread reply, broadcast updated thread preview to the channel
+    if (created.parent_id) {
+      await this.broadcastThreadPreview(payload.channel_id, created.parent_id);
+    }
+
     // Process @mentions and notify mentioned users
     try {
       const mentionResults = await this.messagesService.processMentions(
@@ -107,6 +127,10 @@ export class MessagesGateway implements OnGatewayConnection {
         payload.channel_id,
         payload.content ?? '',
       );
+      const [channelName, senderName] = await Promise.all([
+        this.messagesService.getChannelName(payload.channel_id),
+        this.messagesService.getSenderName(senderId),
+      ]);
       for (const result of mentionResults) {
         for (const uid of result.userIds) {
           // Don't notify the sender about their own mention
@@ -116,6 +140,8 @@ export class MessagesGateway implements OnGatewayConnection {
             message_id: created.id,
             channel_id: payload.channel_id,
             sender_id: senderId,
+            sender_name: senderName,
+            channel_name: channelName,
           });
         }
       }
@@ -159,10 +185,11 @@ export class MessagesGateway implements OnGatewayConnection {
     this.broadcastToChannel(channelId, 'MESSAGE_DELETED', result);
     const messages = await this.messagesService.getChannelMessages(channelId);
     this.broadcastToChannel(channelId, 'MESSAGE_SEND', messages);
-    // If it was a thread reply, refresh the thread
+    // If it was a thread reply, refresh the thread and broadcast updated preview
     if (msgBefore?.parent_id) {
       const threadMessages = await this.messagesService.getThreadMessages(msgBefore.parent_id);
       this.broadcastToChannel(channelId, 'MESSAGE_SEND', threadMessages);
+      await this.broadcastThreadPreview(channelId, msgBefore.parent_id);
     }
   }
 
@@ -174,6 +201,20 @@ export class MessagesGateway implements OnGatewayConnection {
     client.join(this.getChannelRoom(payload.channel_id));
     const messages = await this.messagesService.getThreadMessages(payload.parent_id);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', messages);
+  }
+
+  @SubscribeMessage('MESSAGE_THREAD_PREVIEW_GET')
+  async messageThreadPreviewGet(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: { parent_id: number; channel_id: number },
+  ) {
+    const preview = await this.messagesService.getThreadPreview(payload.parent_id);
+    client.emit('MESSAGE_THREAD_PREVIEW', preview);
+  }
+
+  private async broadcastThreadPreview(channelId: number, parentId: number) {
+    const preview = await this.messagesService.getThreadPreview(parentId);
+    this.broadcastToChannel(channelId, 'MESSAGE_THREAD_PREVIEW', preview);
   }
 
   @SubscribeMessage('EMOTICON_CREATE')
@@ -212,5 +253,13 @@ export class MessagesGateway implements OnGatewayConnection {
   async channelMembersGet(@ConnectedSocket() client: Socket, @MessageBody() payload: { channel_id: number }) {
     const members = await this.messagesService.getChannelMembers(payload.channel_id);
     client.emit('CHANNEL_MEMBERS', { channel_id: payload.channel_id, members });
+  }
+
+  @SubscribeMessage('USER_STATUS_UPDATE')
+  async userStatusUpdate(@ConnectedSocket() client: Socket, @MessageBody() payload: { status: string }) {
+    const senderId = this.getSenderId(client);
+    if (!senderId) return;
+    await this.usersService.updateStatus(senderId, payload.status);
+    this.server.emit('USER_STATUS_CHANGED', { user_id: senderId, status: payload.status });
   }
 }

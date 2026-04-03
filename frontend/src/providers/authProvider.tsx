@@ -92,14 +92,42 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   // On mount: check token
   useEffect(() => {
-    if (hydrateFromAccessToken()) {
+    const token = localStorage.getItem("accessToken");
+    if (!token) {
       setLoading(false);
       return;
     }
+    // Hydrate immediately from localStorage for fast render
+    hydrateFromAccessToken();
+    // Then fetch fresh user data from backend to get latest avatar/display_name
+    const storedUser = localStorage.getItem("user");
+    let userId: number | null = null;
+    try {
+      userId = storedUser ? JSON.parse(storedUser)?.id : null;
+    } catch { }
 
-    const token = localStorage.getItem("accessToken");
-    if (token) {
-      fetchUser(token);
+    if (userId) {
+      fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.118:5000/api"}/users/${userId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((r) => r.ok ? r.json() : null)
+        .then((data) => {
+          if (data?.id) {
+            const fresh = {
+              id: data.id,
+              email: data.email,
+              name: data.name,
+              display_name: data.display_name ?? null,
+              avatar: data.avatar ?? null,
+              status: data.status ?? null,
+              is_admin: data.is_admin ?? false,
+            };
+            setUser(fresh);
+            try { localStorage.setItem("user", JSON.stringify(fresh)); } catch { }
+          }
+        })
+        .catch(() => { })
+        .finally(() => setLoading(false));
     } else {
       setLoading(false);
     }

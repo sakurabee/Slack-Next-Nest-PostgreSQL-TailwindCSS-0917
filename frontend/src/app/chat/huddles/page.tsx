@@ -6,6 +6,7 @@ import { useChannel } from "@/hooks/useChannel";
 import { api } from "@/services/api";
 import { resolveMediaUrl } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { chatPath } from "@/lib/channelSlug";
 
 type WorkspaceUser = {
     id: number;
@@ -59,14 +60,15 @@ export default function HuddlesPage() {
 
     const handleStartDm = async (peerId: number) => {
         try {
+            const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
             const res = await api.post<{ ok?: boolean; channel?: { id: number } }>(
-                "/channel/dm", { peer_user_id: peerId }
+                "/channel/dm", { peer_user_id: peerId, workspace_id: Number(wsId) }
             );
             if (!res?.channel?.id) return;
             await refreshChannels();
             await refreshPeers();
             setCurrentChannel(res.channel.id);
-            router.push(`/chat/${res.channel.id}`);
+            router.push(chatPath(res.channel.id, true)); // DM
         } catch (e) { console.error(e); }
     };
 
@@ -181,7 +183,7 @@ export default function HuddlesPage() {
                                 <div
                                     key={ch.id}
                                     className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors"
-                                    onClick={() => { setCurrentChannel(ch.id); router.push(`/chat/${ch.id}`); }}
+                                    onClick={() => { setCurrentChannel(ch.id); router.push(chatPath(ch.id, false)); }}
                                 >
                                     <span className="text-[16px] text-gray-500 font-bold">#</span>
                                     <span className="text-[15px] text-[#1d1c1d] font-medium">#{ch.displayName}</span>

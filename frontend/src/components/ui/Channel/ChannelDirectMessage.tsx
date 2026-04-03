@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import { useRouter } from 'next/navigation';
 import { resolveMediaUrl } from '@/lib/utils';
+import { chatPath } from '@/lib/channelSlug';
 
 type ActivityFeedItem = {
     id: number;
@@ -84,7 +85,9 @@ const ChannelDirectMessage = ({ title, variant = 'dm', fileItems = defaultFileIt
     useEffect(() => {
         if (variant !== 'activity') return;
         setActivityLoading(true);
-        api.get<{ ok: boolean; items: ActivityFeedItem[] }>('/messages/activity')
+        const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+        const url = wsId ? `/messages/activity?workspace_id=${wsId}` : '/messages/activity';
+        api.get<{ ok: boolean; items: ActivityFeedItem[] }>(url)
             .then((res) => { if (res?.ok) setActivityItems(res.items ?? []); })
             .catch(console.error)
             .finally(() => setActivityLoading(false));
@@ -98,20 +101,21 @@ const ChannelDirectMessage = ({ title, variant = 'dm', fileItems = defaultFileIt
 
     const handleOpenDm = async (peerId: number) => {
         try {
+            const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
             const res = await api.post<{ ok?: boolean; channel?: { id: number }; error?: string }>(
-                "/channel/dm", { peer_user_id: peerId }
+                "/channel/dm", { peer_user_id: peerId, workspace_id: Number(wsId) }
             );
             if (res?.ok === false || !res?.channel?.id) return;
             await refreshChannels();
             await refreshPeers();
             setCurrentChannel(res.channel.id);
-            router.push(`/chat/${res.channel.id}`);
+            router.push(chatPath(res.channel.id, true)); // DM
         } catch (e) { console.error(e); }
     };
 
     const handleOpenChannel = (channelId: number) => {
         setCurrentChannel(channelId);
-        router.push(`/chat/${channelId}`);
+        router.push(chatPath(channelId, false));
     };
 
     const resolvedTitle = title ?? (variant === 'activity' ? 'Activity' : variant === 'files' ? 'Files' : 'Direct messages');

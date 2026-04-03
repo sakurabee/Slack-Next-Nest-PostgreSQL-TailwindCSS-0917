@@ -3,6 +3,7 @@ import {
     Get,
     Post,
     Param,
+    Query,
     Req,
     Res,
     UploadedFiles,
@@ -21,32 +22,39 @@ import { MessagesService } from './messages.service';
 export class MessagesController {
     constructor(private readonly messagesService: MessagesService) { }
 
-    /** Activity feed: most recent message per channel for the current user. */
+    /** Activity feed: most recent message per channel for the current user within a workspace. */
     @Get('activity')
-    async getActivity(@Req() req: Request) {
+    async getActivity(@Req() req: Request, @Query('workspace_id') workspaceIdStr?: string) {
         const userId = Number((req as any)?.user?.sub);
         if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
-        const items = await this.messagesService.getActivityFeed(userId);
+        const workspaceId = Number(workspaceIdStr);
+        if (!Number.isFinite(workspaceId) || workspaceId <= 0) return { ok: false, error: 'workspace_id_required' };
+        const items = await this.messagesService.getActivityFeed(userId, workspaceId);
         return { ok: true, items };
     }
 
-    /** Threads feed: all parent messages that have at least one reply. */
+    /** Threads feed: all parent messages that have at least one reply within a workspace. */
     @Get('threads')
-    async getThreads(@Req() req: Request) {
+    async getThreads(@Req() req: Request, @Query('workspace_id') workspaceIdStr?: string) {
         const userId = Number((req as any)?.user?.sub);
         if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
-        const items = await this.messagesService.getThreadedMessages(userId);
+        const workspaceId = Number(workspaceIdStr);
+        if (!Number.isFinite(workspaceId) || workspaceId <= 0) return { ok: false, error: 'workspace_id_required' };
+        const items = await this.messagesService.getThreadedMessages(userId, workspaceId);
         return { ok: true, items };
     }
 
-    /** Sent feed: all messages sent by the current user, newest-first. */
+    /** Sent feed: all messages sent by the current user within a workspace. */
     @Get('sent')
-    async getSent(@Req() req: Request) {
+    async getSent(@Req() req: Request, @Query('workspace_id') workspaceIdStr?: string) {
         const userId = Number((req as any)?.user?.sub);
         if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
-        const items = await this.messagesService.getSentMessages(userId);
+        const workspaceId = Number(workspaceIdStr);
+        if (!Number.isFinite(workspaceId) || workspaceId <= 0) return { ok: false, error: 'workspace_id_required' };
+        const items = await this.messagesService.getSentMessages(userId, workspaceId);
         return { ok: true, items };
     }
+
     @Post('upload')
     @UseInterceptors(
         FilesInterceptor('files', 20, {
@@ -58,7 +66,6 @@ export class MessagesController {
                     cb(null, `file-${unique}${safeExt}`);
                 },
             }),
-            // No fileSize limit
         }),
     )
     uploadFiles(@UploadedFiles() files: any[]) {
@@ -75,7 +82,6 @@ export class MessagesController {
 
     @Get('download/:filename')
     downloadFile(@Param('filename') filename: string, @Res() res: Response) {
-        // Prevent path traversal
         const safe = filename.replace(/[^a-zA-Z0-9._-]/g, '');
         const filePath = join(process.cwd(), 'public', 'image', 'files', safe);
         if (!existsSync(filePath)) {

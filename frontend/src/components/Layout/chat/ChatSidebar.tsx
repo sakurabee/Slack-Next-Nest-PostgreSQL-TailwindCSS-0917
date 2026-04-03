@@ -15,6 +15,7 @@ import ChannelOptionsMenu from "@/components/ui/Channel/ChannelOptionsMenu";
 import { api } from "@/services/api";
 import { usePanel } from "@/providers/panelProvider";
 import { useMessage } from "@/hooks/useMessage";
+import { chatPath } from "@/lib/channelSlug";
 
 type Props = {
   setOpen: () => void;
@@ -63,6 +64,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
     setCurrentChannel,
     peers,
     refreshPeers,
+    currentWorkspaceId,
   } = useChannel();
   const channels = allChannels.filter((item) => !item.isDM);
   const dms = allChannels.filter((item) => item.isDM);
@@ -85,6 +87,22 @@ const ChatSidebar = ({ setOpen }: Props) => {
   const [showChannelOptions, setShowChannelOptions] = useState(false);
   const [workspacePos, setWorkspacePos] = useState({ top: 0, left: 0 });
   const [channelOptionsPos, setChannelOptionsPos] = useState({ top: 0, left: 0 });
+  const [workspaceName, setWorkspaceName] = useState("Workspace");
+
+  // Load workspace name from API — re-run when workspace changes
+  useEffect(() => {
+    const wsId = currentWorkspaceId != null
+      ? String(currentWorkspaceId)
+      : (typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null);
+    if (!wsId) return;
+    api.get(`/workspaces/${wsId}`)
+      .then((res: any) => {
+        if (res?.ok && res?.workspace?.name) {
+          setWorkspaceName(res.workspace.name);
+        }
+      })
+      .catch(() => { });
+  }, [currentWorkspaceId]);
 
   const workspaceBtnRef = useRef<HTMLButtonElement>(null);
   const cogBtnRef = useRef<HTMLButtonElement>(null);
@@ -97,15 +115,16 @@ const ChatSidebar = ({ setOpen }: Props) => {
   const openDmWithPeer = useCallback(
     async (peerId: number) => {
       try {
+        const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
         const res = await api.post<{ ok?: boolean; channel?: { id: number }; error?: string }>(
           "/channel/dm",
-          { peer_user_id: peerId },
+          { peer_user_id: peerId, workspace_id: Number(wsId) },
         );
         if (res?.ok === false || !res?.channel?.id) return;
         await refreshChannels();
         await refreshPeers();
         setCurrentChannel(res.channel.id);
-        router.push(`/chat/${res.channel.id}`);
+        router.push(chatPath(res.channel.id, true)); // DM channel
       } catch (e) {
         console.error(e);
       }
@@ -148,7 +167,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
             onClick={openWorkspace}
           >
             <span className="text-lg text-ellipsis overflow-hidden mr-1 w-auto text-[18px] text-background [text-shadow:0_0_1px_#ffffff]">
-              Midas
+              {workspaceName}
             </span>
             <Image width={8} height={8} className="w-8 h-8" src="/faAngleDown.svg" alt="Down" />
           </button>

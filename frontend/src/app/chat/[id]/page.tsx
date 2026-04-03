@@ -3,11 +3,14 @@
 import MessageItem from "@/components/ui/Message/MessageItem";
 import { useChannel } from "@/hooks/useChannel";
 import { useMessage } from "@/hooks/useMessage";
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import ChannelOverview from "@/components/ui/Channel/ChannelOverview";
 import { ChannelMessage } from "@/types/message";
 import { usePanel } from "@/providers/panelProvider";
+import { useSocket } from "@/providers/socketProvider";
+import { MentionUser } from "@/components/ui/Message/MentionPicker";
+import { decodeChannelSlug } from "@/lib/channelSlug";
 
 function dateKey(iso?: string) {
   if (!iso) return new Date().toDateString();
@@ -44,18 +47,39 @@ function groupMessagesByDate(messages: ChannelMessage[]) {
 
 export default function Page() {
   const params = useParams<{ id: string }>();
-  const { currentChannel, setCurrentChannel } = useChannel();
+  const { currentChannel, setCurrentChannel, currentWorkspaceId, setCurrentWorkspaceId } = useChannel();
   const { messagesByChannel, closeThread } = useMessage();
   const { closePanel } = usePanel();
-  const channelId = Number(params?.id);
+  const { socket } = useSocket();
+  const decoded = decodeChannelSlug(params?.id ?? "");
+  const channelId = decoded?.id ?? 0;
 
+  const [channelMembers, setChannelMembers] = useState<MentionUser[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!Number.isNaN(channelId) && currentChannel !== channelId) {
+    if (channelId && !Number.isNaN(channelId) && currentChannel !== channelId) {
       setCurrentChannel(channelId);
     }
-  }, []);
+    // Ensure workspace context is set from localStorage
+    if (currentWorkspaceId == null && typeof window !== "undefined") {
+      const wsId = localStorage.getItem("currentWorkspaceId");
+      if (wsId && Number(wsId) > 0) {
+        setCurrentWorkspaceId(Number(wsId));
+      }
+    }
+  }, [channelId]);
+
+  // Fetch channel members for mention rendering
+  useEffect(() => {
+    if (!socket || !channelId || Number.isNaN(channelId)) return;
+    socket.emit("CHANNEL_MEMBERS_GET", { channel_id: channelId });
+    const handler = (data: { channel_id: number; members: MentionUser[] }) => {
+      if (data.channel_id === channelId) setChannelMembers(data.members);
+    };
+    socket.on("CHANNEL_MEMBERS", handler);
+    return () => { socket.off("CHANNEL_MEMBERS", handler); };
+  }, [socket, channelId]);
 
   // Close thread and profile panel whenever the channel changes
   useEffect(() => {
@@ -90,7 +114,7 @@ export default function Page() {
           </div>
           {group.items.map((item) => (
             <div key={item.id}>
-              <MessageItem message={item} />
+              <MessageItem message={item} members={channelMembers} />
             </div>
           ))}
         </div>
