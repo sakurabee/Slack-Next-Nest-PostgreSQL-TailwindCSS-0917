@@ -13,7 +13,7 @@ export default function IconButton({ icon, label, onClick }: Props) {
     <button
       onClick={onClick}
       aria-label={label}
-      className="p-2 py-1 rounded-md border border-gray-700 hover:bg-[var(--dark-background)] text-[var(--foreground)] cursor-pointer transition "
+      className="p-1.5 rounded-lg border border-gray-200 hover:bg-[var(--dark-background)] text-[var(--foreground)] cursor-pointer transition "
     >
       {icon}
     </button>

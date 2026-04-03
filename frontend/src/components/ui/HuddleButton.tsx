@@ -13,17 +13,18 @@ const HuddleButton=({onClick}:Props)=> {
     <div>
       <button
       onClick={onClick} 
-      className="flex items-center gap-2 px-3 rounded-md hover:bg-[var(--dark-background)] text-[var(--foreground)] text-sm cursor-pointer transition ] hover:text-[var(--foreground)] py-0.5 "
-      style={{ border: "1px solid #444343" }}
+      className="flex items-center gap-1 p-0.5 px-2 border-gray-200 border rounded-lg"
     >
       {/* Icon */}
       <Headphones size={16} />
 
       {/* Label */}
-      <span className="font-medium">Huddle</span>
+      <span className="font-medium text-gray-200">
+        |
+      </span>
 
       {/* Dropdown */}
-      <ChevronDown size={14} className="text-gray-400" />
+      <ChevronDown size={14} className="text-gray-800" />
     </button>
     </div>
   )
