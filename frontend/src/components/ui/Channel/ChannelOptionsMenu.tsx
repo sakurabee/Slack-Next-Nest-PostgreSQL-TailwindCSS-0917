@@ -2,7 +2,7 @@
 
 // RJC
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 
 export default function ChannelOptionsMenu() {
@@ -19,164 +19,128 @@ export default function ChannelOptionsMenu() {
     { label: "Priority" },
   ];
 
+  const suggestedSections = [
+    { label: "Daily reads", icon: "/sidebarIcons/Daily_reads.png" },
+    { label: "My team", icon: "/sidebarIcons/My_team.png" },
+    { label: "Announcements", icon: "/sidebarIcons/Announcements.png" },
+    { label: "Social", icon: "/sidebarIcons/Social.png" },
+  ];
+
   const [isHover, setIsHover] = useState<boolean>(false);
   const [selectedFilter, setSelectedFilter] = useState<string>("All");
   const [selectedSort, setSelectedSort] = useState<string>("A-Z");
 
   return (
-    <div className="inline-block">
+    <div className="relative inline-block">
       {/* FIRST MENU */}
       <div
-        className="w-[303px] overflow-hidden rounded-[6px] border border-[#cfcfcf] bg-white"
+        className="w-[303px] overflow-hidden rounded-[8px] border border-[#cfcfcf] bg-white shadow-md"
         style={{ fontFamily: '"Segoe UI", Arial, sans-serif' }}
       >
-        <div
-          className="mt-3 flex cursor-pointer items-center justify-between border-b border-[#d8d8d8] pl-[24px] pr-[22px] text-[#222] hover:bg-[#1f5f93] hover:text-white"
-          onMouseEnter={() => setIsHover(true)}
-        >
-          <span className="text-[14px]">Filter and sort</span>
-          <div className="flex items-center gap-[8px] opacity-80">
-            <span className="text-[14px]">{selectedFilter}</span>
-            <span className="translate-y-[-1px] text-[17px]">›</span>
+        {/* Header: Filter and sort */}
+        <div className="py-[10px] border-b border-[#e0e0e0] ">
+          <div
+            className="group flex cursor-pointer items-center justify-between px-[20px] py-[3px] hover:bg-[#1264a3]"
+            onMouseEnter={() => setIsHover(true)}
+          >
+            <span className="text-[15px] font-semibold text-[#222] group-hover:text-white">
+              Filter and sort
+            </span>
+            <div className="flex items-center gap-[4px] text-[#555] group-hover:text-white">
+              <span className="text-[14px]">{selectedFilter}</span>
+              <span className="text-[16px]">›</span>
+            </div>
           </div>
         </div>
 
+        {/* Suggested channel sections */}
         <div
-          className="mt-3 border-b border-[#d8d8d8]"
+          className="border-b border-[#e0e0e0] pt-[14px] pb-[10px]"
           onMouseEnter={() => setIsHover(false)}
         >
-          <div className="flex cursor-pointer items-start pl-[25px] pr-[18px] pt-[14px] pb-[10px] hover:bg-[#1f5f93] hover:text-white">
-            <div className="mr-[11px] mt-[4px] w-[19px] text-[#535353]">
+          <div className="mb-[10px] px-[20px] text-[13px] text-[#888]">
+            Suggested channel sections
+          </div>
+
+          {suggestedSections.map((section) => (
+            <div
+              key={section.label}
+              className="group flex cursor-pointer items-center gap-[12px] px-[20px] py-[2px] hover:bg-[#1264a3]"
+            >
+              <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-[#f0f0f0] group-hover:bg-white/20">
+                <Image
+                  src={section.icon}
+                  alt={section.label}
+                  width={18}
+                  height={18}
+                />
+              </div>
+              <span className="text-[15px] text-[#222] group-hover:text-white">
+                {section.label}
+              </span>
+            </div>
+          ))}
+
+          {/* Create your own */}
+          <div className="cursor-pointer px-[20px] py-[6px] text-[15px] text-[#222] hover:bg-[#1264a3] hover:text-white">
+            Create your own...
+          </div>
+        </div>
+
+        {/* Quick tips */}
+        <div className="border-b border-[#e0e0e0] pt-[14px] pb-[10px]">
+          <div className="mb-[10px] px-[20px] text-[13px] text-[#888]">
+            Quick tips
+          </div>
+
+          {/* Clean up - disabled, no hover */}
+          <div className="flex cursor-default items-start gap-[12px] px-[20px] py-[7px]">
+            <div className="mt-[10px] flex h-[22px] w-[22px] shrink-0 items-center justify-center">
               <Image
-                src="/create_section.svg"
-                alt="create_section"
+                src="/cleanup.svg"
+                alt="cleanup"
                 width={20}
                 height={20}
+                className="opacity-80"
               />
             </div>
             <div>
-              <div className="text-[14px]">Create a section</div>
-              <div className="text-[13px] opacity-80">
-                Organize conversations by topic
+              <div className="text-[14px] text-[#626164]">
+                Clean up your channel list
               </div>
-            </div>
-          </div>
-
-          <div className="mb-3 cursor-pointer pl-[28px] pr-[18px] pb-[12px] hover:bg-[#1f5f93] hover:text-white">
-            <div className="pt-3 text-[14px]">Manage channel list</div>
-            <div className="text-[13px] opacity-80">
-              Reorder, add sections, and leave channels
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-[12px] pl-[24px] pb-[6px] text-[13px] text-[#7b7b7b]">
-          Quick tips
-        </div>
-
-        <div className="border-b border-[#d8d8d8]">
-          <div className="flex items-start pl-[25px] pr-[18px] pt-[8px] pb-[12px]">
-            <div className="mr-[11px] mt-[4px] w-[19px] text-[#626262]">
-              <Image src="/cleanup.svg" alt="cleanup" width={20} height={20} />
-            </div>
-            <div>
-              <div className="text-[14px]">Clean up your channel list</div>
-              <div className="text-[13px]">
+              <div className="text-[13px] text-[#626164]">
                 Looking fresh! No new recommendati...
               </div>
             </div>
           </div>
-        </div>
 
-        <div
-          className="mt-2 mb-2 flex cursor-pointer items-center pl-[24px] pt-1 pb-1 text-[14px] text-[#2d2d2d] hover:bg-[#1f5f93] hover:text-white"
-          onMouseEnter={() => setIsHover(false)}
-        >
-          Edit defaults
-        </div>
-      </div>
-
-      {/* SECOND MENU */}
-      {isHover && (
-        <div
-          className="absolute top-0 left-[calc(100%+2px)] z-20"
-          onMouseLeave={() => setIsHover(false)}
-        >
-          <div
-            className="w-[302px] overflow-hidden rounded-[6px] border border-[#cfcfcf] bg-white"
-            style={{ fontFamily: '"Segoe UI", Arial, sans-serif' }}
-          >
-            <div className="pt-[16px] pl-[24px] pb-[8px] text-[13px] text-[#6f6f6f]">
-              Filter conversations by:
+          {/* Bulk manage - blue hover */}
+          <div className="group flex cursor-pointer items-center gap-[12px] px-[20px] py-[7px] hover:bg-[#1264a3]">
+            <div className="flex h-[22px] w-[22px] shrink-0 items-center justify-center">
+              <Image
+                src="/sidebarIcons/add_desk.svg"
+                alt="bulk manage"
+                width={18}
+                height={18}
+                className="group-hover:brightness-0 group-hover:invert"
+              />
             </div>
-
-            {filterOptions.map((item) => {
-              const isSelected = selectedFilter === item.label;
-
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => setSelectedFilter(item.label)}
-                  className="group relative block w-full cursor-pointer pl-[40px] pr-[20px] py-[6px] text-left hover:bg-[#1f5f93]"
-                >
-                  {isSelected && (
-                    <span className="absolute left-[20px] top-[7px] text-[#0f6cbd] group-hover:text-white">
-                      ✓
-                    </span>
-                  )}
-
-                  <div
-                    className={`text-[15px] ${isSelected ? "text-[#0f6cbd]" : "text-[#222]"
-                      } group-hover:text-white`}
-                  >
-                    {item.label}
-                  </div>
-
-                  {item.sublabel && (
-                    <div
-                      className={`text-[13px] ${isSelected ? "text-[#0f6cbd]" : "text-[#666]"
-                        } group-hover:text-white`}
-                    >
-                      {item.sublabel}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-
-            <div className="border-t border-[#d2d2d2] pt-[12px] pl-[24px] pb-[8px] text-[13px] text-[#6f6f6f]">
-              Sort conversations by:
-            </div>
-
-            {sortOptions.map((item) => {
-              const isSelected = selectedSort === item.label;
-
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => setSelectedSort(item.label)}
-                  className="group relative block w-full cursor-pointer pl-[40px] pr-[20px] py-[6px] text-left hover:bg-[#1f5f93]"
-                >
-                  {isSelected && (
-                    <span className="absolute left-[20px] top-[7px] text-[#0f6cbd] group-hover:text-white">
-                      ✓
-                    </span>
-                  )}
-
-                  <div
-                    className={`text-[15px] ${isSelected ? "text-[#0f6cbd]" : "text-[#222]"
-                      } group-hover:text-white`}
-                  >
-                    {item.label}
-                  </div>
-                </button>
-              );
-            })}
+            <span className="text-[15px] text-[#222] group-hover:text-white">
+              Bulk manage conversations
+            </span>
           </div>
         </div>
-      )}
+
+        {/* Edit defaults */}
+        <div className="py-[10px]">
+          <div
+            className="cursor-pointer px-[20px] py-[4px] text-[15px] text-[#222] hover:bg-[#1264a3] hover:text-white"
+            onMouseEnter={() => setIsHover(false)}
+          >
+            Edit defaults
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
