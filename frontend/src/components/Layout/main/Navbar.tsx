@@ -24,23 +24,28 @@ export const Navbar = () => {
           {/* Top Purple Section */}
           <div className="bg-[#4A154B] text-white pb-20">
             {/* Navbar */}
-            <header className="flex items-center justify-around px-6 py-4">
+            <header className="flex items-center justify-evenly px-6 py-4">
               <div className="flex items-center gap-8">
                 <div className="flex items-center gap-2 cursor-pointer font-bold text-lg">
                   <img src="/slack-salesforce-logo-nav-white.png" />
                 </div>
-                <nav className="hidden md:flex gap-6 text-sl font-bold">
-                  {[
-                    "Features",
-                    "Solutions",
-                    "Enterprise",
-                    "Resources",
-                    "Pricing",
-                  ].map((item) => (
-                    <span key={item} className="hover:underline cursor-pointer">
-                      {item}
-                    </span>
-                  ))}
+                <nav className="hidden md:flex gap-6 text-[15px] font-sans font-bold">
+
+                  <span className="hover:underline cursor-pointer">
+                    Features⌵
+                  </span>
+                  <span className="hover:underline cursor-pointer">
+                    Solutions⌵
+                  </span>
+                  <span className="hover:underline cursor-pointer">
+                    Enterprise
+                  </span>
+                  <span className="hover:underline cursor-pointer">
+                    Resources⌵
+                  </span>
+                  <span className="hover:underline cursor-pointer">
+                    Pricing
+                  </span>
                 </nav>
               </div>
 
