@@ -1,86 +1,87 @@
 "use client";
 
-// RJC
-
 import React from "react";
 import Image from "next/image";
 import { useChannel } from "@/hooks/useChannel";
 
+const actions = [
+    {
+        title: "Add people to channel",
+        image: "/channel overview/Add people.png",
+        bgClass: "bg-[#f9edff]", // ✅ Tailwind custom color
+        people:"h-[136.531px] w-[156px] pt-0 pr-4 pb-2 pl-3"
+    },
+    {
+        title: "Add channel description",
+        image: "/channel overview/Add channel.png",
+        bgClass: "bg-[#c5f6f7]",
+        channel:"block min-w-[180px] -mb-4 -mx-3 text-[rgb(29,28,29)] text-[15px] font-normal leading-[22px] m-[0_-12px_-16px] overflow-clip text-left"
+    },
+    {
+        title: "Send emails to channel",
+        image: "/channel overview/Send email.png",
+        bgClass: "bg-[#fde2be]",
+        email:"h-[111.031px] w-[156px] mb-3 pr-5"
+    },
+    {
+        title: "Pick a template",
+        image: "/channel overview/Picture template.png",
+        bgClass: "bg-[#D0F6D7]",
+        channel:"pl-[20px]"
+
+    },
+];
 
 export default function ChannelOverview() {
-
     const { currentChannelTitle } = useChannel();
     const channelName = currentChannelTitle ?? "channel";
 
-    const channelInfo = {
-        creator: "Midas",
-        createdAt: "March 19th",
-        channel: channelName,
-    }
-
     return (
-        <div className="p-5 font-sans text-[var(--foreground)]">
-            <div className="w-full max-w-350">
-                <h1 className="text-[29px] font-bold leading-none tracking-[-0.02em]">
-                    # {channelInfo.channel}
+        <div className="p-6 font-sans text-[var(--foreground)]">
+            <div className="w-full max-w-[900px]">
+
+                {/* Header */}
+                <h1 className="text-[28px] font-bold tracking-tight">
+                    # {channelName}
                 </h1>
 
-                <div className="mt-3 flex items-center gap-1 text-[18px] leading-6 text-[var(--foreground)]">
-                    <span className="rounded bg-[var(--dark-background)] px-1 py-px text-[#1264a3] hover:bg-[#cce3f5] cursor-pointer">
-                        @{channelInfo.creator}
-                    </span>
-                    <span>
-                        created this channel on {channelInfo.createdAt}. This is the very
-                        beginning of the
-                    </span>
-                    <span className="font-semibold"># {channelInfo.channel}</span>
-                    <span>channel.</span>
-                </div>
+                <p className="mt-2 text-[16px] text-gray-600">
+                    This is the very beginning of the channel.
+                </p>
+{/* grid grid-cols-2 */}
+                {/* Cards */}
+                <div className="mt-6 flex  md:grid-cols-4 gap-2">
+                    {actions.map((item, index) => (
+                        <div
+                            key={index}
+                            className=
+                            {`cursor-pointer
+                            ${item.bgClass}
+                            flex flex-col justify-between w-45 h-[230.203px] p-4 px-3 rounded-xl 
+                            shadow-[0_0_0_1px_rgba(29,28,29,0.13),0_4px_12px_0_rgba(0,0,0,0.08)] 
+                            text-[rgb(29,28,29)] text-[15px] font-normal leading-5.5 
+                            overflow-hidden relative text-left 
+                            hover:-translate-y-1.25 
+                            hover:shadow-[0_0_0_1px_rgba(29,28,29,0.13),0_4px_12px_0_rgba(0,0,0,0.08)]
+                            hover:transition-transform duration-0.3s
 
-                <div className="mt-4 flex flex-wrap gap-3">
-                    <button className="flex h-6 items-center rounded-md border border-[#cfcfcf] bg-(var(--background)) px-4 text-[14px] font-medium text-[var(--foreground)] hover:bg-[var(--dark-background)]">
-                        <Image
-                            className="mr-2 text-[13px]"
-                            src="/add_people.svg"
-                            alt="add_people"
-                            width={15}
-                            height={15}
-                        />
-                        Add People to Channel
-                    </button>
+                `}
+                        >
+                            <p className="text-[15px]  font-700 font-semibold flex tracking-tighter  text-left ">
+                                {item.title}
+                            </p>
+                            <div className="w-full  ">
+                                <Image
+                                    src={item.image}
+                                    alt={item.title}
+                                    width={110}
+                                    height={120}
+                                    className= {`${item.email} ${item.channel} ${item.people} ${item.channel} w-[136.532px]  items-center justify-center`} 
+                                />
+                            </div>
 
-                    <button className="flex h-6 items-center rounded-md border border-[#cfcfcf] bg-(var(--background)) px-4 text-[14px] font-medium text-[var(--foreground)] hover:bg-[var(--dark-background)]">
-                        <Image
-                            className="mr-2 text-[13px]"
-                            src="/add_desc.svg"
-                            alt="add_desc"
-                            width={15}
-                            height={15}
-                        />
-                        Add Description
-                    </button>
-
-                    <button className="flex h-6 items-center rounded-md border border-[#cfcfcf] bg-[var(--background)] px-4 text-[14px] font-medium text-[var(--foreground)] hover:bg-[var(--dark-background)]">
-                        <Image
-                            className="mr-2 text-[13px]"
-                            src="/send_email.svg"
-                            alt="send_email"
-                            width={15}
-                            height={15}
-                        />
-                        Send Emails to Channel
-                    </button>
-
-                    <button className="flex h-6 items-center rounded-md border border-[#cfcfcf] bg-[var(--background)] px-4 text-[14px] font-medium text-[var(--foreground)] hover:bg-[var(--dark-background)]">
-                        <Image
-                            className="mr-2 text-[13px]"
-                            src="/pick_temp.svg"
-                            alt="pick_temp"
-                            width={15}
-                            height={15}
-                        />
-                        Pick a Template
-                    </button>
+                        </div>
+                    ))}
                 </div>
 
             </div>
