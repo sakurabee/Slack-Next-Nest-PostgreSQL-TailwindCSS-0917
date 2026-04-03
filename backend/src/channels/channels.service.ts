@@ -68,9 +68,10 @@ export class ChannelsService {
 
   /**
    * Get channels for a user within a specific workspace.
-   * - Public (non-DM): visible to any workspace member.
-   * - Private (non-DM): members or creator only.
-   * - DM: must be a member.
+   * - Public (non-DM): visible to all workspace members.
+   * - Private (non-DM): visible to all workspace members in the sidebar,
+   *   but `isMember` flag indicates whether the user can actually enter.
+   * - DM: only visible to members.
    */
   async findChannelsForUser(userId: number, workspaceId: number) {
     const uid = Number(userId);
@@ -85,18 +86,20 @@ export class ChannelsService {
       order: { created_at: 'ASC' },
     });
 
-    return all.filter((c) => {
-      if (c.isDM) {
-        return (c.members ?? []).some((m) => m.id === uid);
-      }
-      if (c.isPrivate) {
+    return all
+      .filter((c) => {
+        // DMs are only visible to their members
+        if (c.isDM) {
+          return (c.members ?? []).some((m) => m.id === uid);
+        }
+        // All non-DM channels (public and private) are visible in the sidebar
+        return true;
+      })
+      .map((c) => {
         const inMembers = (c.members ?? []).some((m) => m.id === uid);
-        const creatorId = c.creator?.id;
-        const isCreator = creatorId != null && Number(creatorId) === uid;
-        return inMembers || isCreator;
-      }
-      return true;
-    });
+        const isCreator = c.creator?.id != null && Number(c.creator.id) === uid;
+        return { ...c, isMember: !c.isPrivate || inMembers || isCreator };
+      });
   }
 
   async createOrGetDirectMessage(userId: number, peerUserId: number, workspaceId: number) {

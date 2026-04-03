@@ -106,6 +106,7 @@ export class ChannelsController {
         id: channel.id,
         name: channel.name,
         is_private: channel.isPrivate,
+        is_member: (channel as any).isMember ?? true,
         creator_id: channel.creator?.id,
         isDM: channel.isDM,
         workspace_id: channel.workspace_id,
