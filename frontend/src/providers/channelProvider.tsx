@@ -18,6 +18,7 @@ export type Channel = {
   name: string;
   isDM: boolean;
   is_private?: boolean;
+  is_member?: boolean;
   workspace_id?: number;
   members?: ChannelMember[];
   displayName: string;
@@ -27,6 +28,7 @@ type ApiChannel = {
   id: number;
   name: string;
   is_private?: boolean;
+  is_member?: boolean;
   isDM: boolean;
   workspace_id?: number;
   members?: ChannelMember[];
@@ -44,6 +46,7 @@ function normalizeChannels(list: ApiChannel[], selfId: number | null): Channel[]
     name: c.name,
     isDM: !!c.isDM,
     is_private: c.is_private,
+    is_member: c.is_member ?? true,
     workspace_id: c.workspace_id,
     members: c.members,
     displayName: c.isDM ? dmTitle(c, selfId) : c.name,
