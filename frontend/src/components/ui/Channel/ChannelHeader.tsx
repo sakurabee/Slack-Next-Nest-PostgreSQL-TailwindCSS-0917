@@ -12,6 +12,7 @@ import { Bell, Search, MoreVertical, Star } from 'lucide-react';
 import MoreActionPannel from '../Menu/MoreActionPannel';
 import Moreactions from '../Menu/MoreActions';
 import { resolveMediaUrl } from '@/lib/utils';
+import ChannelInfo from '../ChannelInfo';
 
 function peerStatusClass(status?: string) {
     switch (status) {
@@ -49,31 +50,57 @@ const ChannelHeader = () => {
         ? (currentCh?.members ?? []).find((m) => m.id !== selfId)
         : null;
     const dmAvatar = resolveMediaUrl(dmPeer?.avatar ?? undefined) ?? "/sidebar/init-avatar.png";
+    const [channelInfo, setChannelInfo] = useState(false)
 
     return (
         <div>
             <div className="flex items-center justify-between px-4 p-2.5 h-12 bg-[var(--background)] text-[var(--foreground)]" style={{ padding: '10px 20px' }}>
                 {/* LEFT */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 cursor-pointer"  >
                     <TooltipBottom text="Move channel">
                         <IconButton icon={<Star size={16} />} label="Favorite" />
                     </TooltipBottom>
-                    <TooltipBottom text={isDm ? 'View profile' : 'Get channel details'}>
-                        {isDm ? (
-                            <div className="flex items-center gap-2 cursor-pointer">
-                                <div className="relative h-6 w-6 shrink-0">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={dmAvatar} alt="" className="h-6 w-6 rounded object-cover" />
-                                    <span
-                                        className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white ${peerStatusClass(dmPeer?.status)}`}
-                                    />
-                                </div>
-                                <h1 className="font-semibold text-sm">{title}</h1>
+                    {isDm ? (
+                        <div className="flex items-center gap-2 cursor-pointer">
+                            <div className="relative h-6 w-6 shrink-0">
+                                <img src={dmAvatar} alt="" className="h-6 w-6 rounded object-cover" />
+                                <span
+                                    className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white ${peerStatusClass(dmPeer?.status)}`}
+                                />
                             </div>
-                        ) : (
-                            <h1 className="font-semibold text-sm cursor-pointer">{`# ${title}`}</h1>
-                        )}
-                    </TooltipBottom>
+                            <h1 className="font-semibold text-sm">{title}</h1>
+                        </div>
+                    ) : (
+                        <div className="relative">
+                            <h1
+                                className="font-semibold text-sm cursor-pointer"
+                                onClick={() => setChannelInfo(true)}
+                            >
+                                <TooltipBottom text={isDm ? 'View profile' : 'Get channel details'}>
+                                    {`# ${title}`}
+                                </TooltipBottom>
+
+                            </h1>
+
+                            {channelInfo && (
+                                <>
+                                    {/* 🔲 Background overlay */}
+                                    <div
+                                        className="fixed inset-0 bg-black/30 z-40"
+                                        onClick={() => setChannelInfo(false)}
+                                    />
+
+                                    {/* 📦 ChannelInfo */}
+                                    <div
+                                        className="absolute w-150 top-full left-0 mt-2 z-50"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <ChannelInfo onClose={() => setChannelInfo(false)} />
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    )}
                 </div>
                 {/* RIGHT */}
                 <div className="flex items-center gap-2">
