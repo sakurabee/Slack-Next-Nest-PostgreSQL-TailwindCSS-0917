@@ -62,8 +62,8 @@ export default function ChannelOverview() {
                             text-[rgb(29,28,29)] text-[15px] font-normal leading-5.5 
                             overflow-hidden relative text-left 
                             hover:-translate-y-1.25 
-                            hover:shadow-[0_0_0_1px_rgba(29,28,29,0.13),0_4px_12px_0_rgba(0,0,0,0.08)]
                             hover:transition-transform duration-0.3s
+                            hover:shadow-gray-400/50
 
                 `}
                         >
