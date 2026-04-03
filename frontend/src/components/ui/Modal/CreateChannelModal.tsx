@@ -40,10 +40,17 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
       .replace(/[^a-z0-9_-]/g, "");
     if (!slug) return;
 
+    const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+    if (!wsId) {
+      console.error("No workspace selected");
+      return;
+    }
+
     try {
       const res = (await api.post("/channel", {
         name: slug,
         isPrivate: visibility === "private",
+        workspace_id: Number(wsId),
       })) as { ok?: boolean; error?: string };
       if (res?.ok === false) {
         console.error("Create channel failed:", res.error);

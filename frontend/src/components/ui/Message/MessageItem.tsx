@@ -10,6 +10,9 @@ import { emoticonByNumericCode, emoticonImagePath } from "@/temp/emoticonCatalog
 import { resolveMediaUrl } from "@/lib/utils";
 import { getApiBaseUrl } from "@/config/publicBackend";
 import { renderMentions } from "@/lib/renderMentions";
+import { MentionUser } from "@/components/ui/Message/MentionPicker";
+import ThreadPreviewBar from "@/components/ui/Message/ThreadPreviewBar";
+import { useUserStatus } from "@/providers/userStatusContext";
 
 /** Fetch the file with the JWT token and trigger a browser download via blob URL. */
 async function downloadFileWithAuth(storedFilename: string, originalName: string) {
@@ -96,6 +99,7 @@ type MessageItemProps = {
   message: ChannelMessage;
   /** When `thread`, nested threads are disabled and the thread action is hidden. */
   variant?: "channel" | "thread";
+  members?: MentionUser[];
 };
 
 function senderStatusDotClass(status?: string) {
@@ -105,21 +109,22 @@ function senderStatusDotClass(status?: string) {
     case "busy":
       return "bg-red-500";
     case "offline":
-      return "bg-gray-400";
+      return "bg-gray-500";
     default:
       return "bg-emerald-500";
   }
 }
 
-const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
+const MessageItem = ({ message, variant = "channel", members = [] }: MessageItemProps) => {
   const [messageAction, setMessageAction] = useState(false);
   const [isToolbarActive, setIsToolbarActive] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(message.content);
   const editInputRef = useRef<HTMLTextAreaElement>(null);
 
-  const { openThread, toggleEmoticon, editMessage, deleteMessage } = useMessage();
+  const { openThread, toggleEmoticon, editMessage, deleteMessage, threadPreviewsByParent } = useMessage();
   const { user } = useAuth();
+  const { statuses } = useUserStatus();
 
   const sender = message.sender ?? message.user;
   // If this message was sent by the current user, override stale sender info
@@ -129,11 +134,11 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
     ? { ...sender, name: user.name, display_name: user.display_name, avatar: user.avatar }
     : sender;
 
+  const liveStatus = statuses[sender?.id ?? 0] ?? displaySender?.status;
   const creator = displaySender?.display_name ?? displaySender?.name ?? displaySender?.username ?? "Unknown";
   const avatarSrc = resolveMediaUrl(displaySender?.avatar) ?? "/init-avatar.png";
   const hideThreadAction = variant === "thread" || message.parent_id != null;
   const time = message.created_at ? new Date(message.created_at).toLocaleString() : "";
-
   const groupedEmoticons = Object.values(
     (message.emoticons ?? []).reduce<Record<number, { code: number; count: number; users: number[] }>>(
       (acc, item) => {
@@ -222,8 +227,8 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
             alt=""
           />
           <span
-            className={`absolute -right-1 top-7.5 w-3 h-3 rounded-full border-2 border-white ${senderStatusDotClass(displaySender?.status)}`}
-            title={displaySender?.status ?? "online"}
+            className={`absolute -right-1 top-7.5 w-3 h-3 rounded-full border-2 border-white ${senderStatusDotClass(liveStatus)}`}
+            title={liveStatus ?? "online"}
           />
         </div>
         <div className="flex-1">
@@ -261,7 +266,7 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
             </div>
           ) : (
             <div>
-              <p className="font-medium px-1 rounded whitespace-pre-wrap">{renderMentions(message.content)}</p>
+              <p className="font-medium px-1 rounded whitespace-pre-wrap">{renderMentions(message.content, members)}</p>
               {message.files && message.files.length > 0 && (
                 <div className="flex flex-col gap-2 mt-2">
                   {message.files.map((file) => (
@@ -292,6 +297,17 @@ const MessageItem = ({ message, variant = "channel" }: MessageItemProps) => {
                   </button>
                 )}
               </div>
+              {/* Thread preview bar — only for top-level channel messages */}
+              {variant === "channel" && !message.parent_id && (() => {
+                const preview = threadPreviewsByParent[message.id];
+                if (!preview || preview.reply_count === 0) return null;
+                return (
+                  <ThreadPreviewBar
+                    preview={preview}
+                    onClick={() => openThread(message)}
+                  />
+                );
+              })()}
             </div>
           )}
         </div>

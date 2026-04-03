@@ -7,7 +7,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { CreateChannelDto } from './dto/create-channel.dto';
-import { Channel, DEFAULT_CHANNEL_SCOPE_ID } from './entities/channel.entity';
+import { Channel } from './entities/channel.entity';
 import { User } from '../users/entities/user.entity';
 
 @Injectable()
@@ -23,14 +23,20 @@ export class ChannelsService {
     const normalizedName = dto.name.trim();
     const isPrivate = dto.isPrivate ?? false;
     const creatorId = creatorIdFromToken || dto.creator_id;
+    const workspaceId = dto.workspace_id;
+
+    if (!workspaceId) {
+      throw new BadRequestException('workspace_id is required');
+    }
 
     const creator = await this.usersRepository.findOneBy({ id: creatorId });
     if (!creator) {
       throw new NotFoundException('Creator not found');
     }
 
+    // Check name uniqueness within the workspace
     const existing = await this.channelsRepository.findOne({
-      where: { name: normalizedName, workspace_id: DEFAULT_CHANNEL_SCOPE_ID },
+      where: { name: normalizedName, workspace_id: workspaceId },
       select: { id: true },
     });
     if (existing) {
@@ -39,23 +45,21 @@ export class ChannelsService {
 
     let members: User[] = [];
     if (!isPrivate) {
-      members = await this.usersRepository
-        .createQueryBuilder('u')
-        .select(['u.id', 'u.name', 'u.email', 'u.display_name', 'u.avatar', 'u.status'])
-        .orderBy('u.id', 'ASC')
-        .getMany();
+      // For public channels, add all workspace members
+      // We'll add the creator at minimum; workspace members are managed separately
+      members = [creator];
     } else {
       const memberIds = [...new Set([...(dto.members ?? []), creatorId])];
       members = memberIds.length
         ? await this.usersRepository.findBy({ id: In(memberIds) })
-        : [];
+        : [creator];
     }
 
     const channel = this.channelsRepository.create({
       name: normalizedName,
       isPrivate,
       creator,
-      workspace_id: DEFAULT_CHANNEL_SCOPE_ID,
+      workspace_id: workspaceId,
       members,
     });
 
@@ -63,18 +67,20 @@ export class ChannelsService {
   }
 
   /**
-   * Single-tenant channel list.
-   * - Public (non-DM): visible to any signed-in user.
-   * - Private (non-DM): members or creator.
+   * Get channels for a user within a specific workspace.
+   * - Public (non-DM): visible to any workspace member.
+   * - Private (non-DM): members or creator only.
    * - DM: must be a member.
    */
-  async findChannelsForUser(userId: number) {
+  async findChannelsForUser(userId: number, workspaceId: number) {
     const uid = Number(userId);
-    if (!Number.isFinite(uid)) {
+    const wsId = Number(workspaceId);
+    if (!Number.isFinite(uid) || !Number.isFinite(wsId)) {
       return [];
     }
 
     const all = await this.channelsRepository.find({
+      where: { workspace_id: wsId },
       relations: { members: true, creator: true },
       order: { created_at: 'ASC' },
     });
@@ -93,11 +99,16 @@ export class ChannelsService {
     });
   }
 
-  async createOrGetDirectMessage(userId: number, peerUserId: number) {
+  async createOrGetDirectMessage(userId: number, peerUserId: number, workspaceId: number) {
     const uid = Number(userId);
     const peer = Number(peerUserId);
+    const wsId = Number(workspaceId);
+
     if (!Number.isFinite(uid) || !Number.isFinite(peer)) {
       throw new BadRequestException('Invalid user id');
+    }
+    if (!Number.isFinite(wsId)) {
+      throw new BadRequestException('workspace_id is required');
     }
     if (uid === peer) {
       throw new BadRequestException('Cannot start a DM with yourself');
@@ -109,8 +120,9 @@ export class ChannelsService {
       throw new NotFoundException('User not found');
     }
 
+    // Look for existing DM within this workspace
     const dmCandidates = await this.channelsRepository.find({
-      where: { workspace_id: DEFAULT_CHANNEL_SCOPE_ID, isDM: true },
+      where: { workspace_id: wsId, isDM: true },
       relations: { members: true },
     });
 
@@ -132,7 +144,7 @@ export class ChannelsService {
       isPrivate: true,
       isDM: true,
       creator: self,
-      workspace_id: DEFAULT_CHANNEL_SCOPE_ID,
+      workspace_id: wsId,
       members: [self, peerUser],
     });
 

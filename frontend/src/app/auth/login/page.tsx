@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/services/api";
+import { chatPath } from "@/lib/channelSlug";
 import { GoGlobe } from "react-icons/go";
 import { GoChevronDown } from "react-icons/go";
 import { CiCircleAlert } from "react-icons/ci";
@@ -54,15 +55,31 @@ const Login = () => {
             // Store email + domain marker for workspace lookup
             localStorage.setItem("userEmail", json.user.email);
             localStorage.setItem("slack-daik.com", "true");
+            // Registration marker for route guards
+            localStorage.setItem("slack.com-!@#$%^&*()", "registered");
 
-            // If a workspace was selected before login, redirect there
+            // If a workspace was selected before login, redirect to its first channel
             const pendingWorkspace = localStorage.getItem("pendingWorkspaceId");
             if (pendingWorkspace) {
+                localStorage.setItem("currentWorkspaceId", pendingWorkspace);
                 localStorage.removeItem("pendingWorkspaceId");
-                router.push(`/chat/${pendingWorkspace}`);
+                // Fetch the first channel of this workspace
+                try {
+                    const res = await fetch(
+                        `${process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.118:5000/api"}/workspaces/${pendingWorkspace}/channels`,
+                        { headers: { Authorization: `Bearer ${json.accessToken}` } }
+                    );
+                    const data = await res.json();
+                    const firstChannel = data?.channels?.[0];
+                    if (firstChannel?.id) {
+                        router.push(chatPath(firstChannel.id, false));
+                        return;
+                    }
+                } catch { }
+                router.push(chatPath(Number(pendingWorkspace), false));
             } else {
-                // Credentials verified -> go to chat page.
-                router.push("/chat/1");
+                // No pending workspace — go to auth page to pick a workspace
+                router.push("/auth");
             }
         } catch (err: any) {
             const status = err?.response?.status;

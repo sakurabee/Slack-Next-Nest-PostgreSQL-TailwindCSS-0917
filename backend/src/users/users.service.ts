@@ -13,6 +13,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
 import { User } from './entities/user.entity';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { WorkspacesService } from '../workspaces/workspaces.service';
 
 @Injectable()
 export class UsersService {
@@ -20,6 +21,7 @@ export class UsersService {
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
     private readonly jwtService: JwtService,
+    private readonly workspacesService: WorkspacesService,
   ) { }
 
   private toPublicUser(user: User) {
@@ -52,10 +54,8 @@ export class UsersService {
     }
 
     const passwordHash = await bcrypt.hash(createUserDto.password, 10);
-
     const avatarUrl = avatarFile?.filename ? `/image/avatar/${avatarFile.filename}` : null;
 
-    // First user in the system becomes the workspace admin
     const userCount = await this.usersRepository.count();
     const isFirstUser = userCount === 0;
 
@@ -68,6 +68,9 @@ export class UsersService {
     });
 
     await this.usersRepository.save(user);
+
+    // Process any pending workspace invites for this email
+    await this.workspacesService.processInvitesForNewUser(user.id, user.email);
 
     const accessToken = this.jwtService.sign(
       { sub: user.id, email: user.email },
@@ -162,5 +165,9 @@ export class UsersService {
   async remove(id: string) {
     await this.usersRepository.delete(Number(id));
     return { deleted: true };
+  }
+
+  async updateStatus(userId: number, status: string): Promise<void> {
+    await this.usersRepository.update(userId, { status });
   }
 }

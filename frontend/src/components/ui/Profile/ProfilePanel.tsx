@@ -42,9 +42,12 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({ user, onClose, onEdi
             {/* Avatar - fixed size, centered */}
             <div className="w-full flex justify-center items-center py-4 bg-[#f7f7f7]">
                 <img
-                    src={user.avatar}
+                    src={user.avatar || "/images/profilePanel/user.png"}
                     alt="user_avatar"
                     className="w-[160px] h-[160px] object-cover rounded-lg flex-shrink-0"
+                    onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = "/images/profilePanel/user.png";
+                    }}
                 />
             </div>
 

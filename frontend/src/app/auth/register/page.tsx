@@ -85,9 +85,12 @@ const Register = () => {
         localStorage.setItem("user", JSON.stringify(json.user));
         // Store email + domain marker for workspace lookup on the welcome page
         localStorage.setItem("userEmail", json.user.email);
+        // Registration marker — used by route guards to distinguish registered vs unregistered users
+        localStorage.setItem("slack.com-!@#$%^&*()", "registered");
+        // Legacy key kept for backward compat
         localStorage.setItem("slack-daik.com", "true");
 
-        // Already authenticated — go straight to chat
+        // Already authenticated — go straight to auth page to see workspaces
         router.push("/auth");
     };
 

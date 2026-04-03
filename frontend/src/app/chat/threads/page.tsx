@@ -9,6 +9,7 @@ import { resolveMediaUrl } from "@/lib/utils";
 import MessageInput from "@/components/ui/Message/MessageInput";
 import { ChannelMessage } from "@/types/message";
 import { useRouter } from "next/navigation";
+import { chatPath } from "@/lib/channelSlug";
 
 type ThreadItem = {
     id: number;
@@ -52,7 +53,9 @@ export default function ThreadsPage() {
 
     const fetchThreads = useCallback(() => {
         setLoading(true);
-        api.get<{ ok: boolean; items: ThreadItem[] }>("/messages/threads")
+        const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+        const url = wsId ? `/messages/threads?workspace_id=${wsId}` : '/messages/threads';
+        api.get<{ ok: boolean; items: ThreadItem[] }>(url)
             .then((res) => { if (res?.ok) setItems(res.items ?? []); })
             .catch(console.error)
             .finally(() => setLoading(false));
@@ -80,7 +83,7 @@ export default function ThreadsPage() {
         const ch = channels.find((c) => c.id === item.channel_id);
         if (ch) setCurrentChannel(ch.id);
         openThread(buildParentMessage(item));
-        router.push(`/chat/${item.channel_id}`);
+        router.push(chatPath(item.channel_id, item.is_dm));
     };
 
     const selfId = user?.id != null ? Number(user.id) : null;

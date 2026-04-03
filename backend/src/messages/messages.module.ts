@@ -10,6 +10,7 @@ import { User } from '../users/entities/user.entity';
 import { MessagesService } from './messages.service';
 import { MessagesGateway } from './messages.gateway';
 import { MessagesController } from './messages.controller';
+import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { MessagesController } from './messages.controller';
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'dev_secret_change_me',
     }),
+    UsersModule,
   ],
   controllers: [MessagesController],
   providers: [MessagesService, MessagesGateway],

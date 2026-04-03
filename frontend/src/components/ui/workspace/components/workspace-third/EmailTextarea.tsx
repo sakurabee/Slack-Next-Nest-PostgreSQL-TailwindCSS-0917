@@ -4,10 +4,13 @@ import { useState, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClose } from "@fortawesome/free-solid-svg-icons";
 
-const EMAIL_REGEX =
-  /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+$/;
+const EMAIL_REGEX = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+$/;
 
-export default function EmailTextarea() {
+interface Props {
+  onEmailsChange?: (emails: string[]) => void;
+}
+
+export default function EmailTextarea({ onEmailsChange }: Props) {
   const [value, setValue] = useState("");
   const [emails, setEmails] = useState<string[]>([]);
   const [isFocused, setIsFocused] = useState(false);
@@ -34,9 +37,10 @@ export default function EmailTextarea() {
   // 🔵 Confirm email (Enter or blur)
   const handleConfirmEmail = () => {
     if (isValidEmail && !emails.includes(value)) {
-      setEmails((prev) => [...prev, value]);
+      const updated = [...emails, value];
+      setEmails(updated);
+      onEmailsChange?.(updated);
     }
-
     setValue("");
     setIsEditingEmail(false);
   };
@@ -50,7 +54,9 @@ export default function EmailTextarea() {
   };
 
   const handleRemoveEmail = (emailToRemove: string) => {
-    setEmails((prev) => prev.filter((e) => e !== emailToRemove));
+    const updated = emails.filter((e) => e !== emailToRemove);
+    setEmails(updated);
+    onEmailsChange?.(updated);
   };
 
   return (

@@ -2,12 +2,19 @@
 
 import { useState } from "react";
 
-export default function CopyInviteButton() {
+interface Props {
+  workspaceId?: string;
+}
+
+export default function CopyInviteButton({ workspaceId }: Props) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
+    const link = workspaceId
+      ? `${window.location.origin}/auth/login?workspace=${workspaceId}`
+      : `${window.location.origin}/auth/login`;
     try {
-      await navigator.clipboard.writeText("https://your-invite-link.com");
+      await navigator.clipboard.writeText(link);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch (e) {

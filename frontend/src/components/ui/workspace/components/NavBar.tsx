@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 export function NavBar() {
     const router = useRouter();
     const pageNation = () => {
-        router.push("/auth/first");
+        router.push("/auth/workspace/name");
     }
     return (
         <header className="w-full pt-[10px]  bg-[#481a54] text-[#fff]">

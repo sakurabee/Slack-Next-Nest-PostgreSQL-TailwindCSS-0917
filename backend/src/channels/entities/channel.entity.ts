@@ -13,7 +13,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-/** Legacy tenant scope; kept as a column for existing rows / uniqueness. No Workspace entity. */
 export const DEFAULT_CHANNEL_SCOPE_ID = 1;
 
 @Entity({ name: 'channels' })
@@ -34,20 +33,19 @@ export class Channel {
   @JoinColumn({ name: 'creator_id' })
   creator!: User;
 
-  @Column({ type: 'int', default: DEFAULT_CHANNEL_SCOPE_ID })
+  /**
+   * Plain integer column — stores the workspace ID without a FK constraint.
+   * This avoids FK violations from legacy rows and circular entity dependencies.
+   * Defaults to 0 (no workspace) for legacy channels.
+   */
+  @Column({ type: 'int', default: 0, nullable: true })
   workspace_id!: number;
 
   @ManyToMany(() => User, (user) => user.channels)
   @JoinTable({
     name: 'channel-users',
-    joinColumn: {
-      name: 'channel_id',
-      referencedColumnName: 'id',
-    },
-    inverseJoinColumn: {
-      name: 'user_id',
-      referencedColumnName: 'id',
-    },
+    joinColumn: { name: 'channel_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'user_id', referencedColumnName: 'id' },
   })
   members!: User[];
 

@@ -4,11 +4,13 @@ import { useChannel } from "@/hooks/useChannel";
 import { useMessage } from "@/hooks/useMessage";
 import type { ChannelMember, Channel } from "@/providers/channelProvider";
 import { resolveMediaUrl } from "@/lib/utils";
+import { useUserStatus } from "@/providers/userStatusContext";
 // @author: jjs
 
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { chatPath } from "@/lib/channelSlug";
 
 type Props = {
     type: string,
@@ -20,6 +22,8 @@ type Props = {
     /** Map from peer userId → existing DM channel id (for highlighting active DM) */
     peerChannelMap?: Record<number, number>;
 }
+
+function formatUnread(n: number): string { return n > 99 ? "99+" : String(n); }
 
 function peerStatusClass(status?: string) {
     switch (status) {
@@ -38,6 +42,7 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, dmPeers, onO
     const currentChannel = useChannel().currentChannel;
     const setCurrentChannel = useChannel().setCurrentChannel;
     const unreadByChannel = useMessage().unreadByChannel;
+    const { statuses } = useUserStatus();
 
     return (
         <div>
@@ -88,13 +93,13 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, dmPeers, onO
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={avatar} alt="" className="h-5 w-5 rounded object-cover" />
                                 <span
-                                    className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#3f0e40] ${peerStatusClass(peer.status)}`}
+                                    className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#3f0e40] ${peerStatusClass(statuses[peer.id] ?? peer.status)}`}
                                 />
                             </div>
                             <span className="truncate min-w-0 text-[13px] flex-1">{label}</span>
                             {unread > 0 && (
                                 <span className="ml-1 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#e01e5a] text-[11px] text-white font-semibold">
-                                    {unread}
+                                    {formatUnread(unread)}
                                 </span>
                             )}
                         </div>
@@ -109,14 +114,14 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, dmPeers, onO
                         className={`v-center h-7 px-1 pl-5 cursor-pointer item-hover ${currentChannel === channel.id ? "selected" : ""}`}
                         onClick={() => {
                             setCurrentChannel(channel.id);
-                            router.push(`/chat/${channel.id}`);
+                            router.push(chatPath(channel.id, channel.isDM));
                         }}
                     >
                         <Image width={8} height={8} className="fa-size mr-2" src="/faChannel.svg" alt="channel" />
                         <span className="truncate min-w-0 flex-1">{channel.displayName}</span>
                         {(unreadByChannel[channel.id] ?? 0) > 0 && (
                             <span className="ml-2 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#e01e5a] text-[11px] text-white font-semibold">
-                                {unreadByChannel[channel.id]}
+                                {formatUnread(unreadByChannel[channel.id] ?? 0)}
                             </span>
                         )}
                     </div>

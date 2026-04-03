@@ -2,77 +2,179 @@
 
 //KIH
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { api } from "@/services/api";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
+import { chatPath } from "@/lib/channelSlug";
+import { useChannel } from "@/hooks/useChannel";
 
-// ===== TYPES =====
 type Item =
   | "divider"
   | {
-      label: string;
-      icon?: string;
-      onClick?: () => void;
-      submenu?: ("divider" | { label: string; icon?: string; onClick?: () => void })[];
-    };
+    label: string;
+    icon?: string;
+    onClick?: () => void;
+    submenu?: ("divider" | { label: string; icon?: string; onClick?: () => void })[];
+  };
 
-// ===== DATA =====
-const menuList: Item[] = [
-  { label: "Invite people to MIDAS", onClick: () => alert("hello world") },
-  "divider",
-  { label: "Preferences" },
-  {
-    label: "Tools & settings",
-    submenu: [
-      { label: "Tools" },
-      { label: "Customize workspace" },
-      { label: "Workflow Builder" },
-      { label: "Workspace analytics", icon: "/images/WorkspaceMenu/menu-item(dark).svg" },
-      "divider",
-      { label: "Administration" },
-      { label: "Manage apps" },
-    ],
-  },
-  "divider",
-  { label: "Open the desktop app", icon: "/images/WorkspaceMenu/slack_hash_128-357251d.png" },
-  { label: "Get the mobile app", icon: "/images/WorkspaceMenu/phone.svg" },
-  "divider",
-  { label: "Sign out" },
-];
+type WorkspaceInfo = {
+  id: number;
+  name: string;
+  creator_email?: string | null;
+  creator_name?: string | null;
+  avatar?: string | null;
+  creator_id?: number | null;
+};
 
-// ===== UI =====
+type OtherWorkspace = {
+  id: number;
+  name: string;
+  avatar?: string | null;
+  creator_email?: string | null;
+};
+
 export const WorkspaceMenu: React.FC = () => {
   const [open, setOpen] = useState<string | null>(null);
+  const [workspaceInfo, setWorkspaceInfo] = useState<WorkspaceInfo | null>(null);
+  const [otherWorkspaces, setOtherWorkspaces] = useState<OtherWorkspace[]>([]);
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const { setCurrentWorkspaceId, setCurrentChannel } = useChannel();
+
+  useEffect(() => {
+    const wsId = localStorage.getItem("currentWorkspaceId");
+    if (!wsId) return;
+
+    // Fetch current workspace info
+    api.get(`/workspaces/${wsId}`)
+      .then((res: any) => {
+        if (res?.ok && res?.workspace) {
+          setWorkspaceInfo(res.workspace);
+        }
+      })
+      .catch(() => { });
+
+    // Fetch all workspaces for this user to show switcher list
+    const email = localStorage.getItem("userEmail");
+    if (!email) return;
+    api.get(`/workspaces?email=${encodeURIComponent(email)}`)
+      .then((res: any) => {
+        if (res?.ok && Array.isArray(res.workspaces)) {
+          const others = res.workspaces.filter((w: OtherWorkspace) => String(w.id) !== wsId);
+          setOtherWorkspaces(others);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
+  const workspaceName = workspaceInfo?.name ?? "Workspace";
+  const creatorEmail = workspaceInfo?.creator_email ?? (user?.email ?? "");
+  const initial = workspaceName.charAt(0).toUpperCase();
+
+  const switchWorkspace = (ws: OtherWorkspace) => {
+    // Update context so ChannelProvider re-fetches channels automatically
+    setCurrentWorkspaceId(ws.id);
+    setCurrentChannel(0 as any); // reset so the new workspace's first channel gets selected
+    api.get(`/workspaces/${ws.id}/channels`)
+      .then((res: any) => {
+        const firstChannel = res?.channels?.[0];
+        if (firstChannel?.id) {
+          setCurrentChannel(firstChannel.id);
+          router.push(chatPath(firstChannel.id, false));
+        } else {
+          router.push(chatPath(ws.id, false));
+        }
+      })
+      .catch(() => router.push(chatPath(ws.id, false)));
+  };
+
+  const menuList: Item[] = [
+    { label: `Invite people to ${workspaceName}`, onClick: () => { } },
+    "divider",
+    { label: "Preferences" },
+    {
+      label: "Tools & settings",
+      submenu: [
+        { label: "Tools" },
+        { label: "Customize workspace" },
+        { label: "Workflow Builder" },
+        { label: "Workspace analytics", icon: "/images/WorkspaceMenu/menu-item(dark).svg" },
+        "divider",
+        { label: "Administration" },
+        { label: "Manage apps" },
+      ],
+    },
+    "divider",
+    { label: "Open the desktop app", icon: "/images/WorkspaceMenu/slack_hash_128-357251d.png" },
+    { label: "Get the mobile app", icon: "/images/WorkspaceMenu/phone.svg" },
+    "divider",
+    {
+      label: "Sign out",
+      onClick: () => {
+        logout();
+        router.push("/auth/login");
+      },
+    },
+  ];
 
   return (
-    <div className="w-[344px] h-[455px] bg-[#faf8f8] text-[#4b4a4a] rounded-lg border border-[#e9e8e8d7] shadow-xl p-3">
-      {/* Header */}
+    <div className="w-[344px] bg-[#faf8f8] text-[#4b4a4a] rounded-lg border border-[#e9e8e8d7] shadow-xl p-3">
+      {/* Header — workspace name + creator email */}
       <div className="flex items-center gap-3 px-2 py-2">
-        <div className="w-[36px] h-[36px] rounded-md bg-[#8f8f8f] flex items-center justify-center text-[#dddbdb] text-sm font-semibold">
-          <p className="text-[20px] ">M</p>
+        <div className="w-[36px] h-[36px] rounded-md bg-[#8f8f8f] flex items-center justify-center text-[#dddbdb] text-sm font-semibold shrink-0">
+          <p className="text-[20px]">{initial}</p>
         </div>
-        <div>
-          <div className="text-[15px] font-semibold">MIDAS</div>
-          <div className="text-[13px] text-[#7a7979]">midas-djo6038.slack.com</div>
+        <div className="min-w-0">
+          <div className="text-[15px] font-semibold truncate">{workspaceName}</div>
+          <div className="text-[13px] text-[#7a7979] truncate">{creatorEmail}</div>
         </div>
       </div>
 
       <div className="border-t border-[#e6e1e1] my-2" />
 
-      {/* Promo */}
-      <div className="mb-2">
-        <div className="pt-1.5 pl-3 cursor-pointer hover:bg-[#1381ffaf] hover:text-white">
-          <p className="font-semibold text-[14px]">⏳ 5 days left on your Business+ Offer</p>
-          <p className="text-[14px] mb-2 pt-1">Get 50% off Slack Business+ on your first 3 months.</p>
-        </div>
+      {/* Workspace switcher section */}
+      <div className="mb-1">
+        <p className="text-[12px] text-[#7a7979] px-2 pb-1 font-medium">Never miss a notification</p>
+        <p className="text-[12px] text-[#1264a3] px-2 pb-2 cursor-pointer hover:underline">
+          Get the Slack app to see notifications from your other workspaces
+        </p>
 
-        <div className="flex justify-center hover:bg-[#1381ffaf]">
-          <button className="text-[13px] font-bold border border-[#b4b4b4] rounded-md py-[3px] bg-white flex w-[93%] justify-center">
-            <img src="/images/WorkspaceMenu/roket-dark.svg" className="w-4" />
-            <p className="pl-1">Upgrade Plan</p>
-          </button>
+        {/* Other workspaces */}
+        {otherWorkspaces.map((ws) => {
+          const wsInitial = ws.name.charAt(0).toUpperCase();
+          return (
+            <div
+              key={ws.id}
+              className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-[#f0eef0] cursor-pointer"
+              onClick={() => switchWorkspace(ws)}
+            >
+              <div className="w-[32px] h-[32px] rounded-md bg-[#611f69] flex items-center justify-center text-white text-sm font-semibold shrink-0">
+                {wsInitial}
+              </div>
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold truncate">{ws.name}</div>
+                <div className="text-[12px] text-[#7a7979] truncate">
+                  {ws.creator_email ?? ""}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Add a workspace */}
+        <div
+          className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-[#f0eef0] cursor-pointer"
+          onClick={() => router.push("/auth/workspace/name")}
+        >
+          <div className="w-[32px] h-[32px] rounded-md border-2 border-dashed border-[#aaa] flex items-center justify-center text-[#555] text-lg font-light shrink-0">
+            +
+          </div>
+          <span className="text-[14px] font-medium">Add a workspace</span>
         </div>
       </div>
 
-      <div className="border-t border-[#e6e1e1] mt-[11px]" />
+      <div className="border-t border-[#e6e1e1] mt-2" />
 
       {/* Menu */}
       <div className="mt-2">

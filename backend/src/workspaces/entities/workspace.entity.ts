@@ -2,8 +2,10 @@ import {
     Column,
     CreateDateColumn,
     Entity,
+    JoinColumn,
     JoinTable,
     ManyToMany,
+    ManyToOne,
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
@@ -19,6 +21,18 @@ export class Workspace {
 
     @Column({ type: 'text', nullable: true })
     avatar?: string | null;
+
+    /**
+     * The user who created this workspace — workspace admin.
+     * We store the FK as a plain @Column so it is always written on INSERT,
+     * and also load the full relation when needed.
+     */
+    @Column({ type: 'int', nullable: true })
+    creator_id!: number;
+
+    @ManyToOne(() => User, { nullable: true, eager: false, onDelete: 'SET NULL' })
+    @JoinColumn({ name: 'creator_id' })
+    creator?: User | null;
 
     @ManyToMany(() => User, (user) => user.workspaces)
     @JoinTable({

@@ -5,6 +5,7 @@ import { api } from "@/services/api";
 import { resolveMediaUrl } from "@/lib/utils";
 import { useChannel } from "@/hooks/useChannel";
 import { useRouter } from "next/navigation";
+import { chatPath } from "@/lib/channelSlug";
 
 type SentMessage = {
     id: number;
@@ -57,7 +58,9 @@ export default function DraftsPage() {
 
     const fetchSent = useCallback(() => {
         setSentLoading(true);
-        api.get<{ ok: boolean; items: SentMessage[] }>("/messages/sent")
+        const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+        const url = wsId ? `/messages/sent?workspace_id=${wsId}` : '/messages/sent';
+        api.get<{ ok: boolean; items: SentMessage[] }>(url)
             .then((res) => { if (res?.ok) setSentMessages(res.items ?? []); })
             .catch(console.error)
             .finally(() => setSentLoading(false));
@@ -69,7 +72,7 @@ export default function DraftsPage() {
 
     const handleOpenChannel = (channelId: number) => {
         setCurrentChannel(channelId);
-        router.push(`/chat/${channelId}`);
+        router.push(chatPath(channelId, false));
     };
 
     const groups = groupByDate(sentMessages);
@@ -86,8 +89,8 @@ export default function DraftsPage() {
                             key={t}
                             onClick={() => setTab(t)}
                             className={`px-4 py-2 text-[15px] font-medium capitalize border-b-2 transition-colors cursor-pointer ${tab === t
-                                    ? "border-[#611f69] text-[#1d1c1d]"
-                                    : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
+                                ? "border-[#611f69] text-[#1d1c1d]"
+                                : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
                                 }`}
                         >
                             {t.charAt(0).toUpperCase() + t.slice(1)}

@@ -9,9 +9,26 @@ import { WorkspaceCard } from "@/components/Layout/main/WorkspaceCard";
 import { DiscoverBox } from "@/components/Layout/main/DiscoverBox";
 import { Footer } from "@/components/Layout/main/Footer";
 import { LayoutGrid, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function WelcomePage() {
   const [isMenubar, setIsMenubar] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    // If user has never registered, redirect to register page
+    const registrationToken = localStorage.getItem("slack.com-!@#$%^&*()");
+    if (!registrationToken) {
+      router.replace("/auth/register");
+      return;
+    }
+    // If user is logged in and has a current workspace, redirect to chat
+    const accessToken = localStorage.getItem("accessToken");
+    const currentWorkspaceId = localStorage.getItem("currentWorkspaceId");
+    if (accessToken && currentWorkspaceId) {
+      // Don't auto-redirect — let them pick a workspace
+    }
+  }, [router]);
 
   useEffect(() => {
     const handleScroll = () => {

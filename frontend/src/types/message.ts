@@ -56,3 +56,10 @@ export type MessageCreatePayload = {
   channel_id: number;
   parent_id: number | null;
 };
+
+export type ThreadPreview = {
+  parent_id: number;
+  reply_count: number;
+  participants: { id: number; avatar: string | null; name: string }[];
+  latest_reply_at: string | null;
+};
