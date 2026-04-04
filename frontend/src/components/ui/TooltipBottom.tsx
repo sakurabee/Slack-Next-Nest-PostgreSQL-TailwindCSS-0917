@@ -25,7 +25,6 @@ export const TooltipBottom: React.FC<TooltipProps> = ({ text, children }) => {
             px-3 py-1.5
             text-xs text-white
             bg-[#1f2226]
-            border border-[#3b3f45]
             rounded-md
             shadow-lg
             whitespace-nowrap
@@ -36,9 +35,8 @@ export const TooltipBottom: React.FC<TooltipProps> = ({ text, children }) => {
           <div
             className="
               absolute bottom-full left-1/2 -translate-x-1/2
-              w-2 h-2
+              w-2 h-2 -top-1
               bg-[#1f2226]
-              border-r border-b border-[#3b3f45]
               rotate-45
             "
           />

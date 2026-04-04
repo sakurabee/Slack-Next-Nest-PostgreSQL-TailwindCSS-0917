@@ -68,18 +68,18 @@ function insertNodeAtCaret(node: Node, editorEl?: HTMLElement | null) {
 type ToolbarItem = { icon: string; alt: string } | "divider";
 
 const topToolbar: ToolbarItem[] = [
-  { icon: "/images/MessageInput/bold.svg", alt: "bold" },
-  { icon: "/images/MessageInput/italic.svg", alt: "italic" },
-  { icon: "/images/MessageInput/underline.svg", alt: "underline" },
-  { icon: "/images/MessageInput/crossword.svg", alt: "strike" },
+  { icon: "/images/MessageInput/bold.svg", alt: "Bold" },
+  { icon: "/images/MessageInput/italic.svg", alt: "Italic" },
+  { icon: "/images/MessageInput/underline.svg", alt: "Underline" },
+  { icon: "/images/MessageInput/crossword.svg", alt: "Strike" },
   "divider",
-  { icon: "/images/MessageInput/link.svg", alt: "link" },
-  { icon: "/images/MessageInput/orderedlist.svg", alt: "ordered list" },
-  { icon: "/images/MessageInput/bulletedlist.svg", alt: "bulleted list" },
+  { icon: "/images/MessageInput/link.svg", alt: "Link" },
+  { icon: "/images/MessageInput/orderedlist.svg", alt: "Ordered list" },
+  { icon: "/images/MessageInput/bulletedlist.svg", alt: "Bulleted list" },
   "divider",
-  { icon: "/images/MessageInput/blockquote.svg", alt: "quote" },
-  { icon: "/images/MessageInput/code.svg", alt: "code" },
-  { icon: "/images/MessageInput/codeblock.svg", alt: "code block" },
+  { icon: "/images/MessageInput/blockquote.svg", alt: "Quote" },
+  { icon: "/images/MessageInput/code.svg", alt: "Code" },
+  { icon: "/images/MessageInput/codeblock.svg", alt: "Code block" },
 ];
 
 type MessageInputProps = {
@@ -461,7 +461,7 @@ export default function MessageInput({
             <Tooltip text="Schedule send">
               <button
                 disabled={!canSend}
-                className={`flex items-center justify-center w-6 h-8 rounded-r-md border-l border-white/30 transition-colors ${canSend
+                className={`flex items-center justify-center w-6 rounded-r-md border-l border-white/30 transition-colors ${canSend
                     ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer"
                     : "text-gray-400 cursor-not-allowed"
                   }`}
