@@ -6,6 +6,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import { useChannel } from '@/hooks/useChannel';
 import { useAuth } from '@/hooks/useAuth';
 import IconButton from '../IconButton';
+import MoreIconButton from '../MoreIconButton ';
 import HuddleButton from '../HuddleButton';
 import { TooltipBottom } from '../TooltipBottom';
 import { Bell, Search, MoreVertical, Star, User } from 'lucide-react';
@@ -120,7 +121,7 @@ const ChannelHeader = () => {
                             <IconButton icon={<Bell size={16} />} />
                         </TooltipBottom>
                         <TooltipBottom text="More actions">
-                            <IconButton onClick={() => setOpenMoreActionPanel(!openMoreActionPanel)} icon={<MoreVertical size={16} />} />
+                            <MoreIconButton onClick={() => setOpenMoreActionPanel(!openMoreActionPanel)} icon={<MoreVertical size={19} />} />
                         </TooltipBottom>
                         {openMoreActionPanel && (
                             <div className="absolute top-5 right-0">
