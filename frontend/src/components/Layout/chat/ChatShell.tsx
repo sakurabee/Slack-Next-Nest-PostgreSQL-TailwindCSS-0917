@@ -89,9 +89,9 @@ export default function ChatShell({ sidebar, main, thread }: Props) {
   );
 
   return (
-    <div className="flex h-[calc(100vh-44px)] w-full min-w-0 overflow-hidden  border-gray-600">
+    <div className="flex rounded-r-md h-[calc(100vh-44px)] w-full min-w-0 overflow-hidden  border-gray-600">
       <div
-        className="shrink-0 overflow-hidden"
+        className="shrink-0 overflow-hidden rounded-l-md"
         style={{ width: sidebarW, minWidth: 200, maxWidth: 520 }}
       >
         {sidebar}
