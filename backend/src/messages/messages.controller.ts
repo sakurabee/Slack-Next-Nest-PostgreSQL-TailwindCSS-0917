@@ -92,6 +92,17 @@ export class MessagesController {
         res.download(filePath, safe);
     }
 
+    /** Workspace files uploaded in the last 7 days. */
+    @Get('workspace-files')
+    async getWorkspaceFiles(@Req() req: Request, @Query('workspace_id') workspaceIdStr?: string) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const workspaceId = Number(workspaceIdStr);
+        if (!Number.isFinite(workspaceId) || workspaceId <= 0) return { ok: false, error: 'workspace_id_required' };
+        const files = await this.messagesService.getWorkspaceFiles(userId, workspaceId);
+        return { ok: true, files };
+    }
+
     @Delete('channel/:channelId')
     async deleteAllChannelMessages(
         @Param('channelId', ParseIntPipe) channelId: number,
