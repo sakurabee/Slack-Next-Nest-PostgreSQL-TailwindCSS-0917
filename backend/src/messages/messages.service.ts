@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, In, Repository } from 'typeorm';
 import { Message } from './entities/message.entity';
@@ -184,6 +184,34 @@ export class MessagesService {
     if (!message) throw new NotFoundException('Message not found');
     await this.messageRepository.remove(message);
     return { deleted: true, id: payload.id, channel_id: message.channel_id };
+  }
+
+  async deleteAllChannelMessages(channelId: number, requesterId: number) {
+    const channel = await this.channelRepository.findOne({
+      where: { id: channelId },
+      relations: { creator: true },
+    });
+    if (!channel) throw new NotFoundException('Channel not found');
+    if (channel.creator?.id !== requesterId) {
+      throw new BadRequestException('Only the channel creator can delete all messages');
+    }
+
+    // Fetch all message ids for this channel first
+    const messages = await this.messageRepository.find({
+      where: { channel_id: channelId },
+      select: { id: true },
+    });
+
+    if (messages.length > 0) {
+      const ids = messages.map((m) => m.id);
+      // Delete child records first to avoid FK violations on DBs without cascade DDL applied
+      await this.mentionRepository.delete({ message_id: In(ids) });
+      await this.emoticonRepository.delete({ message_id: In(ids) });
+      await this.fileRepository.delete({ message_id: In(ids) });
+      await this.messageRepository.delete({ channel_id: channelId });
+    }
+
+    return { deleted: true, channel_id: channelId };
   }
 
   async createEmoticon(payload: { code: number; message_id: number; creator_id: number }) {
