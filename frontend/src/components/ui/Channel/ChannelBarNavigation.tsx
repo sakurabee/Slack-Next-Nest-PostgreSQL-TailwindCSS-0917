@@ -13,7 +13,7 @@ import { resolveMediaUrl } from "@/lib/utils";
 
 function CanvasDropdown({ onClose }: { onClose: () => void }) {
   return (
-    <div className="absolute top-full left-0 mt-1 w-[350px] py-3 rounded-[7px] bg-background shadow-xl border border-gray-200 z-50 text-sm text-foreground">
+    <div className="absolute top-full left-0 w-[350px] py-3 rounded-[7px] bg-background shadow-xl border border-gray-200 z-50 text-sm text-foreground">
       {[
         {
           icon: "/images/channel/New_blank_canvas.svg",
@@ -31,7 +31,7 @@ function CanvasDropdown({ onClose }: { onClose: () => void }) {
         <button
           key={item.label}
           onClick={onClose}
-          className="w-full group flex items-center gap-3 px-[20px] py-[5px] hover:bg-[#1264a3] hover:text-white transition-colors cursor-pointer text-left"
+          className="w-full group flex items-center gap-3 px-[20px] py-[3px] hover:bg-[#1264a3] hover:text-white transition-colors cursor-pointer text-left"
         >
           <img src={item.icon} alt={item.label} className="w-[18px] h-[18px] group-hover:brightness-0 group-hover:invert" />
           <span>{item.label}</span>
@@ -196,7 +196,12 @@ const TopBarNavigation = () => {
     <Tabs defaultValue="messages">
       <div className="flex items-center border-b border-gray-700">
         <TabsTrigger value="messages">
-          <img src="/images/channel/messages.svg" alt="Messages" className="w-4 m-1" /> Messages
+          <img
+            src="/images/channel/messages.svg"
+            alt="Messages"
+            className="w-4 m-1"
+          />{" "}
+          Messages
         </TabsTrigger>
 
         <div
@@ -206,7 +211,11 @@ const TopBarNavigation = () => {
           onMouseLeave={handleCanvasLeave}
         >
           <TabsTrigger value="canvas">
-            <img src="/images/channel/canvas.svg" alt="Canvas" className="w-4 h-6 m-1" />
+            <img
+              src="/images/channel/canvas.svg"
+              alt="Canvas"
+              className="w-4 h-6 m-1"
+            />
             Add canvas
           </TabsTrigger>
           {canvasHover && (
@@ -221,7 +230,11 @@ const TopBarNavigation = () => {
           onMouseLeave={handleFilesLeave}
         >
           <TabsTrigger value="file">
-            <img src="/images/channel/files.svg" alt="Files" className="w-4 h-4 m-1" />
+            <img
+              src="/images/channel/files.svg"
+              alt="Files"
+              className="w-4 h-4 m-1"
+            />
             Files
           </TabsTrigger>
           {filesHover && <FilesPreview images={imageFiles} />}
@@ -239,8 +252,6 @@ const TopBarNavigation = () => {
         </div>
       </div>
 
-      <TabsContent value="messages">Messages content</TabsContent>
-      <TabsContent value="canvas">Canvas content</TabsContent>
       <TabsContent value="file">
         <FilesView images={imageFiles} others={otherFiles} />
       </TabsContent>
