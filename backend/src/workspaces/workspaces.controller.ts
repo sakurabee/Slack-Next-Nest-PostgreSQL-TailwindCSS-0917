@@ -212,15 +212,17 @@ export class WorkspacesController {
         const members = await this.workspacesService.getMembers(id);
         return {
             ok: true,
-            members: members.map((m) => ({
-                id: m.id,
-                name: m.name,
-                email: m.email,
-                display_name: m.display_name,
-                avatar: m.avatar,
-                status: m.status ?? 'online',
-                title: m.title ?? null,
-            })),
+            members: members
+                .filter((m) => m.id !== requesterId)
+                .map((m) => ({
+                    id: m.id,
+                    name: m.name,
+                    email: m.email,
+                    display_name: m.display_name,
+                    avatar: m.avatar,
+                    status: m.status ?? 'online',
+                    title: m.title ?? null,
+                })),
         };
     }
 }

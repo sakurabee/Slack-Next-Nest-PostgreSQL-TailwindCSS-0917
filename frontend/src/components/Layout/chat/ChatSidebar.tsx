@@ -65,6 +65,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
     peers,
     refreshPeers,
     currentWorkspaceId,
+    currentChannel,
   } = useChannel();
   const channels = allChannels.filter((item) => !item.isDM);
   const dms = allChannels.filter((item) => item.isDM);
@@ -115,21 +116,22 @@ const ChatSidebar = ({ setOpen }: Props) => {
   const openDmWithPeer = useCallback(
     async (peerId: number) => {
       try {
-        const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+        const wsId = currentWorkspaceId;
+        if (!wsId) return;
         const res = await api.post<{ ok?: boolean; channel?: { id: number }; error?: string }>(
           "/channel/dm",
-          { peer_user_id: peerId, workspace_id: Number(wsId) },
+          { peer_user_id: peerId, workspace_id: wsId },
         );
         if (res?.ok === false || !res?.channel?.id) return;
         await refreshChannels();
         await refreshPeers();
         setCurrentChannel(res.channel.id);
-        router.push(chatPath(res.channel.id, true)); // DM channel
+        router.push(chatPath(res.channel.id, true));
       } catch (e) {
         console.error(e);
       }
     },
-    [refreshChannels, refreshPeers, router, setCurrentChannel],
+    [currentWorkspaceId, refreshChannels, refreshPeers, router, setCurrentChannel],
   );
 
   useClickOutside(workspaceMenuRef, closeWorkspace);

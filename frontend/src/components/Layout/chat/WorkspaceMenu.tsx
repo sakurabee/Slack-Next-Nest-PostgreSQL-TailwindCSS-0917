@@ -113,7 +113,7 @@ export const WorkspaceMenu: React.FC = () => {
       label: "Sign out",
       onClick: () => {
         logout();
-        router.push("/auth/login");
+        router.push("/auth");
       },
     },
   ];
