@@ -240,10 +240,10 @@ const TopBarNavigation = () => {
           {filesHover && <FilesPreview images={imageFiles} />}
         </div>
 
-        <div ref={plusRef} className="relative flex items-center">
+        <div ref={plusRef} className="relative flex items-center cursor-pointer">
           <button
             onClick={() => setPlusOpen((v) => !v)}
-            className={`flex items-center justify-center w-[30px] h-[30px] rounded-full hover:bg-(--dark-background) transition-transform duration-100 ease-in-out ${plusOpen ? "rotate-45" : "rotate-0"}`}
+            className={`flex items-center justify-center w-[30px] h-[30px] cursor-pointer rounded-full hover:bg-(--dark-background) transition-transform duration-100 ease-in-out ${plusOpen ? "rotate-45" : "rotate-0"}`}
             aria-label="Add tab"
           >
             <Plus className="w-4 h-4" />
