@@ -58,7 +58,7 @@ const ChannelHeader = () => {
                 {/* LEFT */}
                 <div className="flex items-center gap-2 cursor-pointer"  >
                     <TooltipBottom text="Move channel">
-                        <IconButton icon={<Star size={16} />} label="Favorite" />
+                        <IconButton icon={<Star size={16} />}/>
                     </TooltipBottom>
                     {isDm ? (
                         <div className="flex items-center gap-2 cursor-pointer">
@@ -84,13 +84,11 @@ const ChannelHeader = () => {
 
                             {channelInfo && (
                                 <>
-                                    {/* 🔲 Background overlay */}
                                     <div
                                         className="fixed inset-0 bg-black/30 z-40"
                                         onClick={() => setChannelInfo(false)}
                                     />
 
-                                    {/* 📦 ChannelInfo */}
                                     <div
                                         className="absolute w-150 top-full left-0 mt-2 z-50"
                                         onClick={(e) => e.stopPropagation()}
