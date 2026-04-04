@@ -6,7 +6,7 @@ import { Tabs } from "./ChannelBar/Taps";
 import { TabsContent } from "./ChannelBar/TapsContent";
 import { TabsTrigger } from "./ChannelBar/TapsTrigger";
 import ChannelMelu from "./ChannelBar/ChannelMenu";
-import { MessageCircle, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useMessage } from "@/hooks/useMessage";
 import { useChannel } from "@/hooks/useChannel";
 import { resolveMediaUrl } from "@/lib/utils";
@@ -196,7 +196,7 @@ const TopBarNavigation = () => {
     <Tabs defaultValue="messages">
       <div className="flex items-center border-b border-gray-700">
         <TabsTrigger value="messages">
-          <MessageCircle className="w-4 m-1" /> Messages
+          <img src="/images/channel/messages.svg" alt="Messages" className="w-4 m-1" /> Messages
         </TabsTrigger>
 
         <div
@@ -206,17 +206,7 @@ const TopBarNavigation = () => {
           onMouseLeave={handleCanvasLeave}
         >
           <TabsTrigger value="canvas">
-            <svg
-              viewBox="0 0 20 20"
-              className="w-4 h-6 m-1"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M4 1a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0v-1.5h-1.5a.75.75 0 0 1 0-1.5h1.5v-1.5A.75.75 0 0 1 4 1m5.25.5a.75.75 0 0 0 0 1.5h5.5A2.25 2.25 0 0 1 17 5.25v5.5h-4.75a1.5 1.5 0 0 0-1.5 1.5V17h-5.5A2.25 2.25 0 0 1 3 14.75v-5.5a.75.75 0 0 0-1.5 0v5.5a3.75 3.75 0 0 0 3.75 3.75h5.736c.729 0 1.428-.29 1.944-.805l4.765-4.765a2.75 2.75 0 0 0 .805-1.944V5.25a3.75 3.75 0 0 0-3.75-3.75zm3 14.753 4.003-4.003H12.25z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <img src="/images/channel/canvas.svg" alt="Canvas" className="w-4 h-6 m-1" />
             Add canvas
           </TabsTrigger>
           {canvasHover && (
@@ -231,13 +221,7 @@ const TopBarNavigation = () => {
           onMouseLeave={handleFilesLeave}
         >
           <TabsTrigger value="file">
-            <svg
-              viewBox="0 0 20 20"
-              className="w-4 h-4 m-1"
-              fill="currentColor"
-            >
-              <path d="M3 4a1 1 0 0 1 1-1h4.586a1 1 0 0 1 .707.293l4.414 4.414A1 1 0 0 1 14 8.414V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4z" />
-            </svg>
+            <img src="/images/channel/files.svg" alt="Files" className="w-4 h-4 m-1" />
             Files
           </TabsTrigger>
           {filesHover && <FilesPreview images={imageFiles} />}
