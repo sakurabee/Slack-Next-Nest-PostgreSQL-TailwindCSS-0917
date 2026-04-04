@@ -7,6 +7,7 @@ import MentionPicker, { MentionUser } from "./MentionPicker";
 import EmoticonSelector from "@/components/ui/Emoticon/EmoticonSelector";
 import { useSocket } from "@/providers/socketProvider";
 import { useChannel } from "@/hooks/useChannel";
+import {Tooltip} from "../Tooltip"; // adjust path if needed
 import { emoticonCatalog, emoticonImagePath } from "@/temp/emoticonCatalog";
 import {
   LuType, LuSmile, LuAtSign, LuVideo, LuMic, LuSlash, LuSend, LuChevronDown,
@@ -301,13 +302,18 @@ export default function MessageInput({
       <div className="w-full border border-gray-300 rounded-lg bg-[var(--background)] text-[var(--foreground)]">
 
         {/* Top formatting toolbar */}
-        <div className="flex items-center gap-2 px-3 pt-2 pb-1 border-b border-gray-200">
+        <div className="flex items-center gap-3 px-3 bg-gray-100 rounded-t-lg pt-2 pb-1 border-b border-gray-200">
           {topToolbar.map((item, i) => {
-            if (item === "divider") return <span key={i} className="text-gray-300 select-none">|</span>;
+            if (item === "divider") {
+              return <span key={i} className="text-gray-300 select-none">|</span>;
+            }
+
             return (
-              <button key={i} className="w-4 h-4 flex items-center justify-center hover:opacity-70 shrink-0">
-                <img src={item.icon} alt={item.alt} className="w-full h-full object-contain" />
-              </button>
+              <Tooltip key={i} text={item.alt}>
+                <button className="w-4 h-4 flex items-center justify-center hover:opacity-70 shrink-0">
+                  <img src={item.icon} alt={item.alt} className="w-full h-full object-contain" />
+                </button>
+              </Tooltip>
             );
           })}
         </div>
@@ -379,58 +385,90 @@ export default function MessageInput({
           <div className="flex items-center gap-1">
             <Attach onUpload={(f) => setAttachedFiles((p) => [...p, f])} />
 
-            <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500" title="Text formatting">
-              <LuType size={16} />
-            </button>
+            <Tooltip text="Text formatting">
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
+                <LuType size={16} />
+              </button>
+            </Tooltip>
 
-            <button
-              onMouseDown={(e) => { e.preventDefault(); saveSelection(); setEmojiOpen((o) => !o); }}
-              className={`flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 transition-colors ${emojiOpen ? "bg-gray-200 text-gray-700" : "text-gray-500"}`}
-              title="Emoji"
-            >
-              <LuSmile size={16} />
-            </button>
+            <Tooltip text="Emoji">
+              <button
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  saveSelection();
+                  setEmojiOpen((o) => !o);
+                }}
+                className={`flex items-center justify-center w-7 h-7 rounded transition-colors ${emojiOpen ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100"
+                  }`}
+              >
+                <LuSmile size={16} />
+              </button>
+            </Tooltip>
 
-            <button
-              onMouseDown={(e) => { e.preventDefault(); saveSelection(); openMentionPicker(); }}
-              className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500"
-              title="Mention someone"
-            >
-              <LuAtSign size={16} />
-            </button>
+            <Tooltip text="Mention someone">
+              <button
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  saveSelection();
+                  openMentionPicker();
+                }}
+                className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500"
+              >
+                <LuAtSign size={16} />
+              </button>
+            </Tooltip>
 
             <span className="text-gray-300 mx-1 select-none">|</span>
 
-            <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500" title="Video clip">
-              <LuVideo size={16} />
-            </button>
-            <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500" title="Voice message">
-              <LuMic size={16} />
-            </button>
+            <Tooltip text="Video clip">
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
+                <LuVideo size={16} />
+              </button>
+            </Tooltip>
+
+            <Tooltip text="Voice message">
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
+                <LuMic size={16} />
+              </button>
+            </Tooltip>
 
             <span className="text-gray-300 mx-1 select-none">|</span>
 
-            <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500" title="Shortcuts">
-              <LuSlash size={16} />
-            </button>
+            <Tooltip text="Shortcuts">
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
+                <LuSlash size={16} />
+              </button>
+            </Tooltip>
           </div>
 
           <div className="flex items-center">
-            <button
-              onMouseDown={(e) => { e.preventDefault(); sendMessage(); }}
-              disabled={!canSend}
-              className={`flex items-center justify-center w-8 rounded-l-md transition-colors ${canSend ? "bg-[#007a5a] hover:bg-[#148567] h-8 text-white cursor-pointer" : " border-gray-400 border-r text-gray-400 cursor-not-allowed"}`}
-              title="Send message"
-            >
-              <LuSend size={15} />
-            </button>
-            <button
-              disabled={!canSend}
-              className={`flex items-center justify-center w-6 h-8 rounded-r-md border-l border-white/30 transition-colors ${canSend ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer" : "text-gray-400 cursor-not-allowed"}`}
-              title="Schedule send"
-            >
-              <LuChevronDown size={13} />
-            </button>
+            <Tooltip text="Send message">
+              <button
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  sendMessage();
+                }}
+                disabled={!canSend}
+                className={`flex items-center justify-center w-8 rounded-l-md transition-colors ${canSend
+                    ? "bg-[#007a5a] hover:bg-[#148567] h-8 text-white cursor-pointer"
+                    : "border-gray-400 border-r text-gray-400 cursor-not-allowed"
+                  }`}
+              >
+                <LuSend size={15} />
+              </button>
+            </Tooltip>
+
+            <Tooltip text="Schedule send">
+              <button
+                disabled={!canSend}
+                className={`flex items-center justify-center w-6 h-8 rounded-r-md border-l border-white/30 transition-colors ${canSend
+                    ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer"
+                    : "text-gray-400 cursor-not-allowed"
+                  }`}
+              >
+                <LuChevronDown size={13} />
+              </button>
+            </Tooltip>
           </div>
         </div>
 
