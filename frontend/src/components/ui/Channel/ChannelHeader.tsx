@@ -100,6 +100,8 @@ const ChannelHeader = () => {
                                             channelName={`#${title}`}
                                             channelNumericId={currentCh?.id}
                                             creatorId={currentCh?.creator_id}
+                                            creatorName={currentCh?.creator_name ?? undefined}
+                                            createdAt={currentCh?.created_at ?? undefined}
                                         />
                                     </div>
                                 </>

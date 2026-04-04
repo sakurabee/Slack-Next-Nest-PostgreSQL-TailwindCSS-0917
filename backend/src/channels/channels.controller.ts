@@ -5,7 +5,6 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  Patch,
   Post,
   Query,
   Req,
@@ -111,6 +110,7 @@ export class ChannelsController {
         is_private: channel.isPrivate,
         is_member: (channel as any).isMember ?? true,
         creator_id: channel.creator?.id,
+        creator_name: channel.creator?.display_name ?? channel.creator?.name ?? null,
         isDM: channel.isDM,
         workspace_id: channel.workspace_id,
         members: (channel.members ?? []).map(mapMember),
@@ -128,7 +128,7 @@ export class ChannelsController {
     return { ok: true, ...result };
   }
 
-  @Patch(':id/rename')
+  @Post(':id/rename')
   async rename(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: RenameChannelDto,
