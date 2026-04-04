@@ -204,7 +204,7 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
             </button>
             {/* buttons list */}
             <div className='flex gap-2 pt-3 pb-2 pl-7'>
-                <div className='flex items-center gap-1 border border-gray-500 px-2 h-7 cursor-pointer rounded-sm'>
+                <div className='flex items-center gap-1 border border-gray-500 px-2 h-7 rounded-sm'>
                     <img src="/images/channelInfo/star.svg" alt="" className='w-3.75 h-3.75 text-gray-500' />
                     <img src="/images/channelInfo/downdirection.svg" alt="" className='w-3.75 h-3.75 text-gray-500' />
                 </div>
@@ -360,7 +360,7 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
                                             <button
                                                 disabled={removeLoadingId === m.id}
                                                 onClick={() => handleRemoveMember(m.id)}
-                                                className="text-xs text-red-500 hover:underline shrink-0 disabled:opacity-50"
+                                                className="text-sm cursor-pointer font-semibold text-red-500  hover:underline hover:text-red-600 shrink-0 disabled:opacity-50"
                                             >
                                                 {removeLoadingId === m.id ? '...' : 'Remove'}
                                             </button>
@@ -389,19 +389,19 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
                             <>
                                 {/* Rename */}
                                 <div className="bg-white rounded-xl border border-gray-300 p-4">
-                                    <p className="text-sm font-semibold text-gray-800 mb-2">Rename channel</p>
-                                    <div className="flex gap-2">
+                                    <p className="text-[16px] font-semibold text-gray-800 mb-2">Rename channel</p>
+                                    <div className="flex justify-between">
                                         <input
                                             type="text"
                                             placeholder="New channel name"
                                             value={newName}
                                             onChange={(e) => { setNewName(e.target.value); setRenameError(''); }}
-                                            className="flex-1 border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
+                                            className="min-w-100 border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
                                         />
                                         <button
                                             disabled={renameLoading || !newName.trim()}
                                             onClick={handleRename}
-                                            className="px-4 py-1.5 bg-[#1264A3] text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50"
+                                            className="w-15 cursor-pointer py-1.5  font-bold text-blue-300 hover:underline hover:text-blue-700 "
                                         >
                                             {renameLoading ? '...' : 'Save'}
                                         </button>
@@ -410,29 +410,33 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
                                 </div>
 
                                 {/* Clear messages */}
-                                <div className="bg-white rounded-xl border border-gray-300 p-4">
-                                    <p className="text-sm font-semibold text-gray-800 mb-1">Delete all messages</p>
-                                    <p className="text-xs text-gray-500 mb-3">Permanently delete every message in this channel. This cannot be undone.</p>
-                                    <button
-                                        disabled={clearLoading}
-                                        onClick={handleClearMessages}
-                                        className="px-4 py-1.5 bg-orange-500 text-white text-sm rounded hover:bg-orange-600 disabled:opacity-50"
-                                    >
-                                        {clearLoading ? 'Deleting...' : 'Delete all messages'}
-                                    </button>
+                                <div className=" bg-white rounded-xl border border-gray-300 p-4">
+                                    <p className="text-[16px] font-semibold text-gray-800 mb-1">Delete all messages</p>
+                                    <div className='flex justify-between items-center'>
+                                        <p className="max-w-[55%] text-xs text-gray-500 mb-3">Permanently delete every message in this channel. This cannot be undone.</p>
+                                        <button
+                                            disabled={clearLoading}
+                                            onClick={handleClearMessages}
+                                            className="w-15 cursor-pointer h-9 font-bold text-blue-300  hover:underline hover:text-blue-700 "
+                                        >
+                                            {clearLoading ? '...' : 'Delete'}
+                                        </button>
+                                    </div>
                                 </div>
 
                                 {/* Delete channel */}
-                                <div className="bg-white rounded-xl border border-red-200 p-4">
-                                    <p className="text-sm font-semibold text-gray-800 mb-1">Delete channel</p>
-                                    <p className="text-xs text-gray-500 mb-3">Permanently delete this channel and all its messages.</p>
-                                    <button
-                                        disabled={deleteLoading}
-                                        onClick={handleDeleteChannel}
-                                        className="px-4 py-1.5 bg-red-600 text-white text-sm rounded hover:bg-red-700 disabled:opacity-50"
-                                    >
-                                        {deleteLoading ? 'Deleting...' : 'Delete channel'}
-                                    </button>
+                                <div className="bg-white rounded-xl border border-gray-300 p-4">
+                                    <p className="text-[16px] font-semibold text-gray-800 mb-1">Delete channel</p>
+                                    <div className='flex justify-between items-center'>
+                                        <p className="text-xs text-gray-500 mb-3">Permanently delete this channel and all its messages.</p>
+                                        <button
+                                            disabled={deleteLoading}
+                                            onClick={handleDeleteChannel}
+                                            className="w-15 cursor-pointer h-9 font-bold text-blue-300 hover:underline hover:text-blue-700 "
+                                        >
+                                            {deleteLoading ? '...' : 'Delete'}
+                                        </button>
+                                    </div>
                                 </div>
                             </>
                         ) : (
