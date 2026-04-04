@@ -28,6 +28,8 @@ interface ChannelInfoProps {
     channelId?: string;
     channelNumericId?: number;
     creatorId?: number;
+    creatorName?: string;
+    createdAt?: string;
 }
 
 const statusDot: Record<string, string> = {
@@ -46,6 +48,8 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
     channelId = 'C0ALXM15XL7',
     channelNumericId,
     creatorId,
+    creatorName,
+    createdAt,
 }) => {
     const [activeTab, setActiveTab] = useState<Tab>('About');
     const { user } = useAuth();
@@ -54,6 +58,12 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
 
     const selfId = user?.id != null ? Number(user.id) : null;
     const isManager = selfId != null && creatorId != null && selfId === creatorId;
+
+    // Resolve display values — prefer live props, fall back to defaults
+    const resolvedCreatorName = creatorName ?? createdBy;
+    const resolvedCreatedDate = createdAt
+        ? new Date(createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+        : createdDate;
 
     // Members tab state
     const [members, setMembers] = useState<Member[]>([]);
@@ -135,7 +145,7 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
         setRenameError('');
         setSettingsMsg('');
         try {
-            const res = await api.patch(`/channel/${channelNumericId}/rename`, { name: newName }) as any;
+            const res = await api.post(`/channel/${channelNumericId}/rename`, { name: newName }) as any;
             if (res?.ok) {
                 setSettingsMsg(`Channel renamed to #${res.channel.name}`);
                 setNewName('');
@@ -239,11 +249,11 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
                                     <strong>Managed by</strong>
                                     <img src="/images/channelInfo/true.svg" alt="" className='w-3.75 h-3.75 text-gray-500' />
                                 </div>
-                                <span className="text-blue-600 cursor-pointer hover:underline">{managedBy}</span>
+                                <span className="text-blue-600 cursor-pointer hover:underline">{resolvedCreatorName}</span>
                             </div>
                             <div className='relative space-y-4 text-gray-700 py-3 border-b border-gray-300 px-5'>
                                 <strong>Created by</strong><br />
-                                <span className="text-gray-600 cursor-pointer font-medium hover:underline">{createdBy} on {createdDate}</span>
+                                <span className="text-gray-600 cursor-pointer font-medium hover:underline">{resolvedCreatorName} on {resolvedCreatedDate}</span>
                             </div>
                             <div className='relative space-y-4 text-gray-700 py-4 border-gray-300 px-5'>
                                 <button className="text-red-600 font-medium hover:underline">Leave channel</button>
