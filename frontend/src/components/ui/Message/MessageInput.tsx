@@ -419,14 +419,14 @@ export default function MessageInput({
             <button
               onMouseDown={(e) => { e.preventDefault(); sendMessage(); }}
               disabled={!canSend}
-              className={`flex items-center justify-center w-8 h-8 rounded-l-md transition-colors ${canSend ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer" : "bg-gray-200 text-gray-400 cursor-not-allowed"}`}
+              className={`flex items-center justify-center w-8 rounded-l-md transition-colors ${canSend ? "bg-[#007a5a] hover:bg-[#148567] h-8 text-white cursor-pointer" : " border-gray-400 border-r text-gray-400 cursor-not-allowed"}`}
               title="Send message"
             >
               <LuSend size={15} />
             </button>
             <button
               disabled={!canSend}
-              className={`flex items-center justify-center w-6 h-8 rounded-r-md border-l border-white/30 transition-colors ${canSend ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer" : "bg-gray-200 text-gray-400 cursor-not-allowed"}`}
+              className={`flex items-center justify-center w-6 h-8 rounded-r-md border-l border-white/30 transition-colors ${canSend ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer" : "text-gray-400 cursor-not-allowed"}`}
               title="Schedule send"
             >
               <LuChevronDown size={13} />
