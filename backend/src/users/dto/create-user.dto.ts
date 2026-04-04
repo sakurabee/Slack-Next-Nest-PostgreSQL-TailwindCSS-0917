@@ -13,4 +13,10 @@ export class CreateUserDto {
 
   @IsString()
   confirm!: string;
+
+  // avatar comes as a file upload, not a body field — mark optional to avoid
+  // "property should not exist" errors from forbidNonWhitelisted
+  @IsOptional()
+  @IsString()
+  avatar?: string;
 }

@@ -140,27 +140,29 @@ export const WorkspaceMenu: React.FC = () => {
           Get the Slack app to see notifications from your other workspaces
         </p>
 
-        {/* Other workspaces */}
-        {otherWorkspaces.map((ws) => {
-          const wsInitial = ws.name.charAt(0).toUpperCase();
-          return (
-            <div
-              key={ws.id}
-              className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-[#f0eef0] cursor-pointer"
-              onClick={() => switchWorkspace(ws)}
-            >
-              <div className="w-[32px] h-[32px] rounded-md bg-[#611f69] flex items-center justify-center text-white text-sm font-semibold shrink-0">
-                {wsInitial}
-              </div>
-              <div className="min-w-0">
-                <div className="text-[14px] font-semibold truncate">{ws.name}</div>
-                <div className="text-[12px] text-[#7a7979] truncate">
-                  {ws.creator_email ?? ""}
+        {/* Other workspaces — scrollable when total workspaces >= 3 */}
+        <div className={otherWorkspaces.length >= 2 ? "max-h-[200px] overflow-y-auto" : ""}>
+          {otherWorkspaces.map((ws) => {
+            const wsInitial = ws.name.charAt(0).toUpperCase();
+            return (
+              <div
+                key={ws.id}
+                className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-[#f0eef0] cursor-pointer"
+                onClick={() => switchWorkspace(ws)}
+              >
+                <div className="w-[32px] h-[32px] rounded-md bg-[#611f69] flex items-center justify-center text-white text-sm font-semibold shrink-0">
+                  {wsInitial}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold truncate">{ws.name}</div>
+                  <div className="text-[12px] text-[#7a7979] truncate">
+                    {ws.creator_email ?? ""}
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
 
         {/* Add a workspace */}
         <div

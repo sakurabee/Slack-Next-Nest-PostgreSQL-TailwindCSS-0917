@@ -7,8 +7,33 @@ const axiosClient = axios.create({
   baseURL: getApiBaseUrl(),
 });
 
+// Public routes that never need a token and must never trigger auth redirect
+const PUBLIC_URL_PATTERNS = [
+  /\/users\/login$/,
+  /\/users$/,
+  /\/auth\/login$/,
+  /\/auth$/,
+  /\/workspaces(\?.*)?$/,
+  /\/workspaces\/\d+(\/channels)?(\?.*)?$/,
+  /\/messages\/download\//,
+];
+
+function isPublicUrl(url: string): boolean {
+  return PUBLIC_URL_PATTERNS.some((p) => p.test(url));
+}
+
+// Once a 401 triggers a redirect, suppress further protected requests
+let isRedirectingToLogin = false;
+
 axiosClient.interceptors.request.use((config) => {
   if (typeof window === "undefined") return config;
+
+  const url = config.url ?? "";
+
+  // Never block public routes regardless of redirect state
+  if (!isPublicUrl(url) && isRedirectingToLogin) {
+    return Promise.reject(new axios.Cancel("Session expired")) as any;
+  }
 
   const token = localStorage.getItem("accessToken");
   if (token) {
@@ -20,13 +45,27 @@ axiosClient.interceptors.request.use((config) => {
 });
 
 axiosClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Reset flag on any successful response (e.g. after fresh login)
+    isRedirectingToLogin = false;
+    return response;
+  },
   (error: AxiosError) => {
+    if (axios.isCancel(error)) return Promise.reject(error);
+
     const status = error.response?.status;
-    if (typeof window !== "undefined" && status === 401) {
+    const url = error.config?.url ?? "";
+
+    // Only redirect on 401 for protected routes, and only once
+    if (
+      typeof window !== "undefined" &&
+      status === 401 &&
+      !isPublicUrl(url) &&
+      !isRedirectingToLogin
+    ) {
+      isRedirectingToLogin = true;
       localStorage.removeItem("accessToken");
       localStorage.removeItem("user");
-      // Avoid Next router hooks here (this module is used outside components).
       window.location.href = "/auth/login";
     }
     return Promise.reject(error);
@@ -51,4 +90,3 @@ export const api = {
     return res.data;
   },
 };
-

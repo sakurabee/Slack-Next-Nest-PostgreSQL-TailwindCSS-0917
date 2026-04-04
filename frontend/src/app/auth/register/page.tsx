@@ -43,6 +43,10 @@ const Register = () => {
         setServerError(null);
         setIsSubmitting(true);
 
+        // Clear any stale session so the request interceptor doesn't attach an expired token
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("user");
+
         const formData = new FormData();
         formData.append("name", data.name);
         formData.append("email", data.email);
@@ -61,13 +65,14 @@ const Register = () => {
 
         let json: any;
         try {
-            json = await api.post("/auth", formData);
+            json = await api.post("/users", formData);
         } catch (err: any) {
             const status = err?.response?.status;
+            const msg = err?.response?.data?.message;
             if (status === 409) {
                 setServerError("This email is already registered. Please sign in instead.");
             } else if (status === 400) {
-                setServerError(err?.response?.data?.message ?? "Invalid registration data.");
+                setServerError(Array.isArray(msg) ? msg.join(", ") : (msg ?? "Invalid registration data."));
             } else {
                 setServerError("Registration failed. Please try again.");
             }
