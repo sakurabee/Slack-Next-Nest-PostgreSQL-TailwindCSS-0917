@@ -35,7 +35,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ text, children }) => {
           {text}{/* Arrow */}
           <div
             className="
-              absolute top-full left-1/2 -translate-x-1/2
+              absolute top-6 left-1/2 -translate-x-1/2
               w-2 h-2
               bg-[#1f2226]
               border-r border-b border-[#3b3f45]
