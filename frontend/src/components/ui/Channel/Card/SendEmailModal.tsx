@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import EmailHelpModal from "./EmailHelpModal";
+import SendEmailResultModal from "./SendEmailResultModal";
 
 interface SendEmailModalProps {
   onClose: () => void;
@@ -9,6 +10,7 @@ interface SendEmailModalProps {
 
 export default function SendEmailModal({ onClose }: SendEmailModalProps) {
   const [showHelp, setShowHelp] = useState(false);
+  const [showResult, setShowResult] = useState(false);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       {/* Modal Box */}
@@ -52,7 +54,7 @@ export default function SendEmailModal({ onClose }: SendEmailModalProps) {
         <div className="mt-6 flex justify-end">
           <button
             className="bg-[rgb(0,122,90)] cursor-pointer hover:bg-[rgb(1,110,81)] text-white px-4 py-2 rounded-md font-medium"
-
+            onClick={() => setShowResult(true)}
           >
             Get Email Address
           </button>
@@ -62,6 +64,12 @@ export default function SendEmailModal({ onClose }: SendEmailModalProps) {
         <EmailHelpModal
           onClose={onClose}
           onBack={() => setShowHelp(false)}
+        />
+      )}
+      {showResult && (
+        <SendEmailResultModal
+          onClose={onClose}
+          onBack={() => setShowResult(false)}
         />
       )}
     </div>
