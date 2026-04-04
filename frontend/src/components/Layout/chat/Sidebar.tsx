@@ -10,6 +10,7 @@ import MenuItems from "@/components/ui/Menu/MenuItems";
 import SidebarCreateMenu from "@/components/ui/Menu/SidebarCreateMenu";
 import AdminToolsPanel from "@/components/ui/Admin/AdminToolsPanel";
 import { useAuth } from "@/hooks/useAuth";
+import { useChannel } from "@/hooks/useChannel";
 import { resolveMediaUrl } from "@/lib/utils";
 import InvitePeopleModal from "@/components/ui/Modal/InvitePeopleModal";
 import { api } from "@/services/api";
@@ -30,6 +31,7 @@ type Props = {
 
 export default function Sidebar({ onOpenProfile }: Props) {
   const { user } = useAuth();
+  const { currentWorkspaceId } = useChannel();
   const [activeMenu, setActiveMenu] = useState<MenuKey>("home");
   const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
   const [showMenuItems, setShowMenuItems] = useState(false);
@@ -46,7 +48,7 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const userId = user?.id != null ? Number(user.id) : null;
 
   useEffect(() => {
-    const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+    const wsId = currentWorkspaceId ?? (typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null);
     if (!wsId) return;
     api.get(`/workspaces/${wsId}`)
       .then((res: any) => {
@@ -59,7 +61,7 @@ export default function Sidebar({ onOpenProfile }: Props) {
         }
       })
       .catch(() => { });
-  }, [userId]);
+  }, [userId, currentWorkspaceId]);
 
   const handleMouseEnter = (key: MenuKey) => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
