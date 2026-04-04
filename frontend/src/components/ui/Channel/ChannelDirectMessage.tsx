@@ -129,9 +129,10 @@ const ChannelDirectMessage = ({ title, variant = 'dm' }: Props) => {
 
     const handleOpenDm = async (peerId: number) => {
         try {
-            const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+            const wsId = currentWorkspaceId;
+            if (!wsId) return;
             const res = await api.post<{ ok?: boolean; channel?: { id: number }; error?: string }>(
-                "/channel/dm", { peer_user_id: peerId, workspace_id: Number(wsId) }
+                "/channel/dm", { peer_user_id: peerId, workspace_id: wsId }
             );
             if (res?.ok === false || !res?.channel?.id) return;
             await refreshChannels();

@@ -158,7 +158,7 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
         setPeers([]);
         return;
       }
-      setPeers(Array.isArray(res?.members) ? res.members : []);
+      setPeers(Array.isArray(res?.members) ? res.members.filter((m) => m.id !== selfId) : []);
     } catch (err) {
       console.error("Failed to fetch members:", err);
       setPeers([]);

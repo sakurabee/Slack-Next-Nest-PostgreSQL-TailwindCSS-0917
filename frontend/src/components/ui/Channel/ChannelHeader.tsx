@@ -110,9 +110,19 @@ const ChannelHeader = () => {
                 </div>
                 {/* RIGHT */}
                 <div className="flex items-center gap-1">
-                    <TooltipBottom text="Members of this channel">
-                        <IconButton icon={<User size={16} />} label="17" />
-                    </TooltipBottom>
+                    {!isDm && (
+                        <TooltipBottom text="Members of this channel">
+                            <IconButton
+                                icon={<User size={16} />}
+                                label={String(currentCh?.members?.length ?? 0)}
+                            />
+                        </TooltipBottom>
+                    )}
+                    {isDm && (
+                        <TooltipBottom text="Members of this channel">
+                            <IconButton icon={<User size={16} />} />
+                        </TooltipBottom>
+                    )}
                     <div className="flex px-2 rounded-md cursor-pointer">
                         <TooltipBottom text='Start huddle'>
                             <HuddleButton label='Huddle' />
