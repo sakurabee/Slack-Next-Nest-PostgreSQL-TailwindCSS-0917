@@ -219,7 +219,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
                 <div className="my-3 border-b border-white/50"></div>
               ) : (
                 <div
-                  className="v-center cursor-pointer h-7 item-hover px-1"
+                  className="v-center cursor-pointer h-7 font-bold item-hover px-1"
                   onClick={() => {
                     if (item.label === "Thread") {
                       closePanel();
@@ -266,7 +266,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
         />
         <section className="header">
           {footerItems.map((item, index) => (
-            <div key={index} className={`v-center cursor-pointer h-7 item-hover px-1`}>
+            <div key={index} className={`v-center cursor-pointer font-bold h-7 item-hover px-1`}>
               <Image
                 width={8}
                 height={8}
