@@ -1,8 +1,9 @@
 import {
     Controller,
+    Delete,
     Get,
-    Post,
     Param,
+    Post,
     Query,
     Req,
     Res,
@@ -10,6 +11,7 @@ import {
     UseInterceptors,
     BadRequestException,
     NotFoundException,
+    ParseIntPipe,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
@@ -88,5 +90,16 @@ export class MessagesController {
             throw new NotFoundException('File not found');
         }
         res.download(filePath, safe);
+    }
+
+    @Delete('channel/:channelId')
+    async deleteAllChannelMessages(
+        @Param('channelId', ParseIntPipe) channelId: number,
+        @Req() req: Request,
+    ) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const result = await this.messagesService.deleteAllChannelMessages(channelId, userId);
+        return { ok: true, ...result };
     }
 }

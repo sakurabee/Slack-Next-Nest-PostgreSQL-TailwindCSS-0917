@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   Req,
@@ -13,6 +14,8 @@ import type { Request } from 'express';
 import { User } from '../users/entities/user.entity';
 import { CreateChannelDto } from './dto/create-channel.dto';
 import { CreateDmDto } from './dto/create-dm.dto';
+import { RenameChannelDto } from './dto/rename-channel.dto';
+import { AddMemberDto } from './dto/add-member.dto';
 import { ChannelsService } from './channels.service';
 
 function mapMember(m: User) {
@@ -118,8 +121,58 @@ export class ChannelsController {
   }
 
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number) {
-    const result = await this.channelsService.deleteChannel(id);
+  async remove(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+    const userId = Number((req as any)?.user?.sub);
+    if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+    const result = await this.channelsService.deleteChannel(id, userId);
     return { ok: true, ...result };
+  }
+
+  @Patch(':id/rename')
+  async rename(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: RenameChannelDto,
+    @Req() req: Request,
+  ) {
+    const userId = Number((req as any)?.user?.sub);
+    if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+    const channel = await this.channelsService.renameChannel(id, body.name, userId);
+    return { ok: true, channel: { id: channel.id, name: channel.name } };
+  }
+
+  @Get(':id/members')
+  async getMembers(@Param('id', ParseIntPipe) id: number) {
+    const result = await this.channelsService.getChannelMembers(id);
+    return { ok: true, ...result };
+  }
+
+  @Post(':id/members')
+  async addMember(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: AddMemberDto,
+    @Req() req: Request,
+  ) {
+    const userId = Number((req as any)?.user?.sub);
+    if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+    const channel = await this.channelsService.addMember(id, body.user_id, userId);
+    return {
+      ok: true,
+      members: (channel.members ?? []).map(mapMember),
+    };
+  }
+
+  @Delete(':id/members/:userId')
+  async removeMember(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('userId', ParseIntPipe) targetUserId: number,
+    @Req() req: Request,
+  ) {
+    const userId = Number((req as any)?.user?.sub);
+    if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+    const channel = await this.channelsService.removeMember(id, targetUserId, userId);
+    return {
+      ok: true,
+      members: (channel.members ?? []).map(mapMember),
+    };
   }
 }

@@ -22,6 +22,7 @@ export type Channel = {
   workspace_id?: number;
   members?: ChannelMember[];
   displayName: string;
+  creator_id?: number;
 };
 
 type ApiChannel = {
@@ -32,6 +33,7 @@ type ApiChannel = {
   isDM: boolean;
   workspace_id?: number;
   members?: ChannelMember[];
+  creator_id?: number;
 };
 
 function dmTitle(c: ApiChannel, selfId: number | null): string {
@@ -50,6 +52,7 @@ function normalizeChannels(list: ApiChannel[], selfId: number | null): Channel[]
     workspace_id: c.workspace_id,
     members: c.members,
     displayName: c.isDM ? dmTitle(c, selfId) : c.name,
+    creator_id: c.creator_id,
   }));
 }
 
