@@ -7,7 +7,7 @@ export const actioncard = [
         people: "h-[136.531px] w-[156px] pt-0 pr-4 pb-2 pl-3"
     },
     {
-        id:"channel",
+        id:"description",
         title: "Add channel description",
         image: "/channel overview/Add channel.png",
         bgClass: "bg-[#c5f6f7]",

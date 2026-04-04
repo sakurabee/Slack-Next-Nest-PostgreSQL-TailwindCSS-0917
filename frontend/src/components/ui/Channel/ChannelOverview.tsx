@@ -6,11 +6,13 @@ import Image from "next/image";
 import { useChannel } from "@/hooks/useChannel";
 import { actioncard } from "@/temp/actioncard";
 import AddPeopleModal from "@/components/ui/Channel/Card/AddPeopleModal";
+import AddDescriptionModal from "./Card/AddDescriptionModal";
 
 export default function ChannelOverview() {
     const { currentChannelTitle } = useChannel();
     const channelName = currentChannelTitle ?? "channel";
     const [openModal, setOpenModal] = useState<string | null>(null);
+console.log(setOpenModal);
 
     return (
         <div className="p-6 font-sans text-foreground">
@@ -44,6 +46,10 @@ export default function ChannelOverview() {
                                 if (item.id === "people") {
                                     setOpenModal("people");
                                 }
+                                if (item.id === "description"){
+                                    setOpenModal("description")
+                                }
+                                if (item.id === "")
                             }}
                         >
                             <p className="text-[15px] font-700 font-semibold flex tracking-tighter text-left">
@@ -67,6 +73,10 @@ export default function ChannelOverview() {
             {/* Modal Rendering */}
             {openModal === "people" && (
                 <AddPeopleModal onClose={() => setOpenModal(null)} />
+            )}
+
+            {openModal === "description" && (
+                <AddDescriptionModal onClose={()=> setOpenModal(null)} />
             )}
         </div>
     );
