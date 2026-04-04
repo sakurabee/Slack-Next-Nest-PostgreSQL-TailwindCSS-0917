@@ -47,7 +47,7 @@ export default function WelcomePage() {
   }, []);
 
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-white min-h-screen">
       <Navbar />
 
       <div className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-10">
@@ -86,6 +86,8 @@ export default function WelcomePage() {
                 buttonBg="bg-[#611f69]"
                 buttonTextColor="text-white"
                 buttonIcon={<Sparkles size={16} />}
+                image="/Invite-small@2x.png"
+                imageSize="w-20"
               />
 
               <DiscoverBox
@@ -95,7 +97,7 @@ export default function WelcomePage() {
                 height="150px"
                 bgColor="bg-white"
                 image="/workspace-file.png"
-                
+                imageSize="w-20"
               />
             </div>
           </div>
@@ -116,20 +118,26 @@ export default function WelcomePage() {
               title="Download Slack for Windows"
               description="Stay up to date on notifications."
               buttonText="Download App"
-              bgColor="bg-[#ffffff]"
+              bgColor="bg-[#f8f8f8]"
               height="230px"
+              image="/Download-mobile.png"
+              imageSize="w-30"
             />
             <DiscoverBox
               title="Connect your apps."
               description="Choose from over 2,600 apps, or build your own."
-              bgColor="bg-[#ffffff]"
+              bgColor="bg-[#f8f8f8]"
               buttonText="Browse Apps"
+              image="/Settings@2x.png"
+              imageSize="w-30"
             />
             <DiscoverBox
               title="Quick start guide to Slack"
               description="Learn the basics of using Slack."
-              bgColor="bg-[#ffffff]"
+              bgColor="bg-[#f8f8f8]"
               buttonText="Get started"
+              image="/Apps@2x.png"
+              imageSize="w-30"
             />
           </div>
 
