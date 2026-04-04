@@ -46,10 +46,10 @@ console.log(setOpenModal);
                                 if (item.id === "people") {
                                     setOpenModal("people");
                                 }
-                                if (item.id === "description"){
-                                    setOpenModal("description")
+                                else if (item.id === "description"){
+                                    setOpenModal("description");
                                 }
-                                if (item.id === "")
+                                
                             }}
                         >
                             <p className="text-[15px] font-700 font-semibold flex tracking-tighter text-left">
