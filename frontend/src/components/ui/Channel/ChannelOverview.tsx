@@ -12,7 +12,7 @@ export default function ChannelOverview() {
     const { currentChannelTitle } = useChannel();
     const channelName = currentChannelTitle ?? "channel";
     const [openModal, setOpenModal] = useState<string | null>(null);
-console.log(setOpenModal);
+    console.log(setOpenModal);
 
     return (
         <div className="p-6 font-sans text-foreground">
@@ -76,7 +76,7 @@ console.log(setOpenModal);
             )}
 
             {openModal === "description" && (
-                <AddDescriptionModal onClose={()=> setOpenModal(null)} />
+                <AddDescriptionModal onClose={() => setOpenModal(null)} />
             )}
         </div>
     );

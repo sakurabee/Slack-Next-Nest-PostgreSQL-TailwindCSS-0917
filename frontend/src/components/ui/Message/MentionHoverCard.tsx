@@ -1,0 +1,137 @@
+"use client";
+
+import { useRef } from "react";
+import { resolveMediaUrl } from "@/lib/utils";
+import { MentionUser } from "@/components/ui/Message/MentionPicker";
+import { useChannel } from "@/hooks/useChannel";
+import { useRouter } from "next/navigation";
+import { api } from "@/services/api";
+import { chatPath } from "@/lib/channelSlug";
+
+type Props = {
+    user: MentionUser;
+    anchorRect: DOMRect;
+    /** Called when the mouse leaves the card (after a short grace delay) */
+    onMouseLeave: () => void;
+    /** Called when the mouse enters the card — cancels any pending close */
+    onMouseEnter: () => void;
+    onViewProfile: () => void;
+    onClose: () => void;
+};
+
+function statusDot(status?: string) {
+    switch (status) {
+        case "away": return "bg-amber-400";
+        case "busy": return "bg-red-500";
+        case "offline": return "bg-gray-400";
+        default: return "bg-emerald-500";
+    }
+}
+
+function localTime() {
+    return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " local time";
+}
+
+export default function MentionHoverCard({ user, anchorRect, onMouseLeave, onMouseEnter, onViewProfile, onClose }: Props) {
+    const ref = useRef<HTMLDivElement>(null);
+    const router = useRouter();
+    const { currentWorkspaceId, refreshChannels, refreshPeers, setCurrentChannel } = useChannel();
+
+    const CARD_WIDTH = 330;
+
+    // Position ABOVE the anchor span
+    const top = anchorRect.top - 8; // will use transform to shift up
+    const left = Math.min(anchorRect.left, window.innerWidth - CARD_WIDTH - 8);
+
+    const style: React.CSSProperties = {
+        position: "fixed",
+        // Anchor to bottom of card = top of span
+        top: anchorRect.top,
+        left,
+        transform: "translateY(calc(-100% - 8px))",
+        zIndex: 9999,
+        width: CARD_WIDTH,
+    };
+
+    const displayName = user.display_name ?? user.name ?? "Unknown";
+    const avatarSrc = resolveMediaUrl(user.avatar) ?? "/init-avatar.png";
+
+    const handleMessage = async () => {
+        onClose();
+        if (!currentWorkspaceId) return;
+        try {
+            const res = await api.post<{ ok?: boolean; channel?: { id: number } }>(
+                "/channel/dm",
+                { peer_user_id: user.id, workspace_id: currentWorkspaceId }
+            );
+            if (!res?.channel?.id) return;
+            await refreshChannels();
+            await refreshPeers();
+            setCurrentChannel(res.channel.id);
+            router.push(chatPath(res.channel.id, true));
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
+    return (
+        <div
+            ref={ref}
+            style={style}
+            className="bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden"
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+        >
+            {/* Top section — avatar + name */}
+            <div className="flex items-start gap-3 p-4 pb-3">
+                <div className="relative shrink-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src={avatarSrc}
+                        alt={displayName}
+                        className="w-14 h-14 rounded-lg object-cover cursor-pointer"
+                        onClick={onViewProfile}
+                    />
+                    <span className={`absolute -right-1 -bottom-1 w-3.5 h-3.5 rounded-full border-2 border-white ${statusDot(user.status)}`} />
+                </div>
+                <div className="flex-1 min-w-0">
+                    <button
+                        onClick={onViewProfile}
+                        className="text-[16px] font-bold text-[#1d1c1d] hover:underline text-left leading-tight"
+                    >
+                        {displayName}
+                    </button>
+                    {user.status && user.status !== "online" && user.status !== "offline" && (
+                        <p className="text-[13px] text-gray-500 mt-0.5 truncate">{user.status}</p>
+                    )}
+                </div>
+            </div>
+
+            {/* Local time */}
+            <div className="flex items-center gap-2 px-4 pb-3 text-[13px] text-gray-600">
+                <span>🕐</span>
+                <span>{localTime()}</span>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex items-center gap-2 px-4 pb-4">
+                <button
+                    onClick={handleMessage}
+                    className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg text-[13px] font-semibold text-[#1d1c1d] hover:bg-gray-100 transition cursor-pointer"
+                >
+                    <span>💬</span> Message
+                </button>
+                <button
+                    className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg text-[13px] font-semibold text-[#1d1c1d] hover:bg-gray-100 transition cursor-pointer"
+                >
+                    <span>🎧</span> Huddle <span className="text-[10px] text-gray-400">▾</span>
+                </button>
+                <button
+                    className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg text-[13px] font-semibold text-[#1d1c1d] hover:bg-gray-100 transition cursor-pointer"
+                >
+                    <span>👤</span> VIP
+                </button>
+            </div>
+        </div>
+    );
+}

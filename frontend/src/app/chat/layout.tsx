@@ -109,7 +109,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const isThreadsPage = pathname === "/chat/threads";
   const isFullPage = pathname === "/chat/threads" || pathname === "/chat/huddles" || pathname === "/chat/drafts" || pathname === "/chat/directories";
-  const { activePanel, openProfile, closePanel } = usePanel();
+  const { activePanel, openProfile, closePanel, profileUser } = usePanel();
   const { closeThread } = useMessage();
 
   const chatAreaRef = useRef<HTMLDivElement>(null);
@@ -129,11 +129,19 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
 
   const handleOpenProfile = useCallback(() => {
     closeThread();
-    openProfile();
+    // Called from sidebar header — always opens own profile
+    openProfile({
+      isSelf: true,
+      name: user?.name ?? "User",
+      name1: user?.display_name ?? user?.name ?? "User",
+      avatar: resolveMediaUrl(user?.avatar) ?? DEFAULT_AVATAR,
+      email: user?.email ?? "",
+      status: (user?.status === "online" || user?.status === "offline") ? user.status : "online",
+      lastSeen: "local time",
+    });
     setShowEditor(false);
-    // If on threads/huddles page, navigate back to last channel
     if (isFullPage) router.back();
-  }, [closeThread, openProfile, pathname, router]);
+  }, [closeThread, openProfile, user, pathname, router]);
 
   const handleCloseProfile = useCallback(() => {
     closePanel();
@@ -218,7 +226,8 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
                 style={{ width: profileW }}
               >
                 <ProfilePanel
-                  user={{
+                  user={profileUser ?? {
+                    isSelf: true,
                     name: user?.name ?? "User",
                     name1: user?.display_name ?? user?.name ?? "User",
                     avatar: resolveMediaUrl(user?.avatar) ?? DEFAULT_AVATAR,
@@ -227,7 +236,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
                     lastSeen: "local time",
                   }}
                   onClose={handleCloseProfile}
-                  onEditProfile={handleOpenEditor}
+                  onEditProfile={profileUser?.isSelf !== false ? handleOpenEditor : undefined}
                 />
               </div>
             </>
