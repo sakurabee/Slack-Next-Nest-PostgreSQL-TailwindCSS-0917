@@ -68,9 +68,10 @@ export class ChannelsService {
 
   /**
    * Get channels for a user within a specific workspace.
-   * - Public (non-DM): visible to any workspace member.
-   * - Private (non-DM): members or creator only.
-   * - DM: must be a member.
+   * - Public (non-DM): visible to all workspace members.
+   * - Private (non-DM): visible to all workspace members in the sidebar,
+   *   but `isMember` flag indicates whether the user can actually enter.
+   * - DM: only visible to members.
    */
   async findChannelsForUser(userId: number, workspaceId: number) {
     const uid = Number(userId);
@@ -85,18 +86,20 @@ export class ChannelsService {
       order: { created_at: 'ASC' },
     });
 
-    return all.filter((c) => {
-      if (c.isDM) {
-        return (c.members ?? []).some((m) => m.id === uid);
-      }
-      if (c.isPrivate) {
+    return all
+      .filter((c) => {
+        // DMs are only visible to their members
+        if (c.isDM) {
+          return (c.members ?? []).some((m) => m.id === uid);
+        }
+        // All non-DM channels (public and private) are visible in the sidebar
+        return true;
+      })
+      .map((c) => {
         const inMembers = (c.members ?? []).some((m) => m.id === uid);
-        const creatorId = c.creator?.id;
-        const isCreator = creatorId != null && Number(creatorId) === uid;
-        return inMembers || isCreator;
-      }
-      return true;
-    });
+        const isCreator = c.creator?.id != null && Number(c.creator.id) === uid;
+        return { ...c, isMember: !c.isPrivate || inMembers || isCreator };
+      });
   }
 
   async createOrGetDirectMessage(userId: number, peerUserId: number, workspaceId: number) {
@@ -151,12 +154,90 @@ export class ChannelsService {
     return this.channelsRepository.save(channel);
   }
 
-  async deleteChannel(channelId: number) {
-    const channel = await this.channelsRepository.findOne({ where: { id: channelId } });
-    if (!channel) {
-      throw new NotFoundException('Channel not found');
+  async deleteChannel(channelId: number, requesterId: number) {
+    const channel = await this.channelsRepository.findOne({
+      where: { id: channelId },
+      relations: { creator: true },
+    });
+    if (!channel) throw new NotFoundException('Channel not found');
+    if (channel.creator?.id !== requesterId) {
+      throw new BadRequestException('Only the channel creator can delete this channel');
     }
     await this.channelsRepository.remove(channel);
     return { deleted: true, id: channelId };
+  }
+
+  async renameChannel(channelId: number, newName: string, requesterId: number) {
+    const channel = await this.channelsRepository.findOne({
+      where: { id: channelId },
+      relations: { creator: true },
+    });
+    if (!channel) throw new NotFoundException('Channel not found');
+    if (channel.creator?.id !== requesterId) {
+      throw new BadRequestException('Only the channel creator can rename this channel');
+    }
+    const normalized = newName.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '');
+    if (!normalized) throw new BadRequestException('Invalid channel name');
+    const existing = await this.channelsRepository.findOne({
+      where: { name: normalized, workspace_id: channel.workspace_id },
+      select: { id: true },
+    });
+    if (existing && existing.id !== channelId) {
+      throw new ConflictException({ error: 'name_taken', message: 'Channel name is taken' });
+    }
+    channel.name = normalized;
+    return this.channelsRepository.save(channel);
+  }
+
+  async addMember(channelId: number, targetUserId: number, requesterId: number) {
+    const channel = await this.channelsRepository.findOne({
+      where: { id: channelId },
+      relations: { creator: true, members: true },
+    });
+    if (!channel) throw new NotFoundException('Channel not found');
+    if (channel.creator?.id !== requesterId) {
+      throw new BadRequestException('Only the channel creator can add members');
+    }
+    const user = await this.usersRepository.findOneBy({ id: targetUserId });
+    if (!user) throw new NotFoundException('User not found');
+    const alreadyMember = (channel.members ?? []).some((m) => m.id === targetUserId);
+    if (alreadyMember) return channel;
+    channel.members = [...(channel.members ?? []), user];
+    return this.channelsRepository.save(channel);
+  }
+
+  async removeMember(channelId: number, targetUserId: number, requesterId: number) {
+    const channel = await this.channelsRepository.findOne({
+      where: { id: channelId },
+      relations: { creator: true, members: true },
+    });
+    if (!channel) throw new NotFoundException('Channel not found');
+    if (channel.creator?.id !== requesterId) {
+      throw new BadRequestException('Only the channel creator can remove members');
+    }
+    if (channel.creator?.id === targetUserId) {
+      throw new BadRequestException('Cannot remove the channel creator');
+    }
+    channel.members = (channel.members ?? []).filter((m) => m.id !== targetUserId);
+    return this.channelsRepository.save(channel);
+  }
+
+  async getChannelMembers(channelId: number) {
+    const channel = await this.channelsRepository.findOne({
+      where: { id: channelId },
+      relations: { members: true, creator: true },
+    });
+    if (!channel) throw new NotFoundException('Channel not found');
+    return {
+      members: (channel.members ?? []).map((u) => ({
+        id: u.id,
+        name: u.name,
+        display_name: u.display_name,
+        avatar: u.avatar,
+        status: u.status,
+        email: u.email,
+      })),
+      creator_id: channel.creator?.id ?? null,
+    };
   }
 }

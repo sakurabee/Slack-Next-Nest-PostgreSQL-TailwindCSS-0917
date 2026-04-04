@@ -95,7 +95,12 @@ const ChannelHeader = () => {
                                         className="absolute w-150 top-full left-0 mt-2 z-50"
                                         onClick={(e) => e.stopPropagation()}
                                     >
-                                        <ChannelInfo onClose={() => setChannelInfo(false)} />
+                                        <ChannelInfo
+                                            onClose={() => setChannelInfo(false)}
+                                            channelName={`#${title}`}
+                                            channelNumericId={currentCh?.id}
+                                            creatorId={currentCh?.creator_id}
+                                        />
                                     </div>
                                 </>
                             )}

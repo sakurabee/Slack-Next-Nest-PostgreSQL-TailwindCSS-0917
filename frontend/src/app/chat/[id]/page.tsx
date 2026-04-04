@@ -4,13 +4,14 @@ import MessageItem from "@/components/ui/Message/MessageItem";
 import { useChannel } from "@/hooks/useChannel";
 import { useMessage } from "@/hooks/useMessage";
 import { useEffect, useRef, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import ChannelOverview from "@/components/ui/Channel/ChannelOverview";
 import { ChannelMessage } from "@/types/message";
 import { usePanel } from "@/providers/panelProvider";
 import { useSocket } from "@/providers/socketProvider";
 import { MentionUser } from "@/components/ui/Message/MentionPicker";
 import { decodeChannelSlug } from "@/lib/channelSlug";
+import { chatPath } from "@/lib/channelSlug";
 
 function dateKey(iso?: string) {
   if (!iso) return new Date().toDateString();
@@ -47,7 +48,8 @@ function groupMessagesByDate(messages: ChannelMessage[]) {
 
 export default function Page() {
   const params = useParams<{ id: string }>();
-  const { currentChannel, setCurrentChannel, currentWorkspaceId, setCurrentWorkspaceId } = useChannel();
+  const router = useRouter();
+  const { channels, currentChannel, setCurrentChannel, currentWorkspaceId, setCurrentWorkspaceId } = useChannel();
   const { messagesByChannel, closeThread } = useMessage();
   const { closePanel } = usePanel();
   const { socket } = useSocket();
@@ -56,6 +58,20 @@ export default function Page() {
 
   const [channelMembers, setChannelMembers] = useState<MentionUser[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Access guard: redirect uninvited users away from private channels
+  useEffect(() => {
+    if (!channelId || channels.length === 0) return;
+    const channel = channels.find((c) => c.id === channelId);
+    if (channel && channel.is_private && channel.is_member === false) {
+      // Find first accessible channel to redirect to
+      const fallback = channels.find((c) => !c.isDM && c.is_member !== false);
+      if (fallback) {
+        setCurrentChannel(fallback.id);
+        router.replace(chatPath(fallback.id, fallback.isDM));
+      }
+    }
+  }, [channelId, channels]);
 
   useEffect(() => {
     if (channelId && !Number.isNaN(channelId) && currentChannel !== channelId) {
