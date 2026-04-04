@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import IconButton from '../IconButton';
 import HuddleButton from '../HuddleButton';
 import { TooltipBottom } from '../TooltipBottom';
-import { Bell, Search, MoreVertical, Star } from 'lucide-react';
+import { Bell, Search, MoreVertical, Star, User } from 'lucide-react';
 import MoreActionPannel from '../Menu/MoreActionPannel';
 import Moreactions from '../Menu/MoreActions';
 import { resolveMediaUrl } from '@/lib/utils';
@@ -58,7 +58,7 @@ const ChannelHeader = () => {
                 {/* LEFT */}
                 <div className="flex items-center gap-2 cursor-pointer"  >
                     <TooltipBottom text="Move channel">
-                        <IconButton icon={<Star size={16} />}/>
+                        <IconButton icon={<Star size={16} />} />
                     </TooltipBottom>
                     {isDm ? (
                         <div className="flex items-center gap-2 cursor-pointer">
@@ -68,12 +68,12 @@ const ChannelHeader = () => {
                                     className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white ${peerStatusClass(dmPeer?.status)}`}
                                 />
                             </div>
-                            <h1 className="font-semibold text-sm">{title}</h1>
+                            <h1 className="font-semibold text-lg">{title}</h1>
                         </div>
                     ) : (
                         <div className="relative">
                             <h1
-                                className="font-semibold text-sm cursor-pointer"
+                                className="font-bold text-xl cursor-pointer"
                                 onClick={() => setChannelInfo(true)}
                             >
                                 <TooltipBottom text={isDm ? 'View profile' : 'Get channel details'}>
@@ -106,21 +106,21 @@ const ChannelHeader = () => {
                     )}
                 </div>
                 {/* RIGHT */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                    <TooltipBottom text="Members of this channel">
+                        <IconButton icon={<User size={16} />} label="17" />
+                    </TooltipBottom>
                     <div className="flex px-2 rounded-md cursor-pointer">
                         <TooltipBottom text='Start huddle'>
-                            <HuddleButton />
+                            <HuddleButton label='Huddle' />
                         </TooltipBottom>
                     </div>
                     <div ref={moreActionsRef} className="flex items-center gap-2 relative">
                         <TooltipBottom text="Edit notifications">
-                            <IconButton icon={<Bell size={16} />} label="Notifications" />
-                        </TooltipBottom>
-                        <TooltipBottom text="Search Ctrl+F">
-                            <IconButton icon={<Search size={16} />} label="Search" />
+                            <IconButton icon={<Bell size={16} />} />
                         </TooltipBottom>
                         <TooltipBottom text="More actions">
-                            <IconButton onClick={() => setOpenMoreActionPanel(!openMoreActionPanel)} icon={<MoreVertical size={16} />} label="More" />
+                            <IconButton onClick={() => setOpenMoreActionPanel(!openMoreActionPanel)} icon={<MoreVertical size={16} />} />
                         </TooltipBottom>
                         {openMoreActionPanel && (
                             <div className="absolute top-5 right-0">

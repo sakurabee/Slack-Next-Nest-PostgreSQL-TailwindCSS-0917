@@ -21,7 +21,7 @@ export const TooltipBottom: React.FC<TooltipProps> = ({ text, children }) => {
       {visible && (
         <div
           className="
-            absolute  left-1/2 -translate-x-1/2 top-7
+            absolute  left-1/2 -translate-x-1/2 top-10
             px-3 py-1.5
             text-xs text-white
             bg-[#1f2226]
