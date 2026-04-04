@@ -46,9 +46,10 @@ export default function ChannelOverview() {
                                 if (item.id === "people") {
                                     setOpenModal("people");
                                 }
-                                if (item.id === "description") {
+                                else if (item.id === "description"){
                                     setOpenModal("description");
                                 }
+                                
                             }}
                         >
                             <p className="text-[15px] font-700 font-semibold flex tracking-tighter text-left">
