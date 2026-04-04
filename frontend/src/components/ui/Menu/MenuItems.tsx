@@ -129,7 +129,7 @@ const MenuItems = ({ onClose, onProfile }: MenuItemsProps) => {
         onClick={() => {
           logout();
           onClose();
-          router.push("/auth/login");
+          router.push("/auth");
         }}
       >
         Sign out

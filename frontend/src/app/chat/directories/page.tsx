@@ -47,7 +47,7 @@ export default function DirectoriesPage() {
     const [peopleSearch, setPeopleSearch] = useState("");
     const [channelsBannerDismissed, setChannelsBannerDismissed] = useState(false);
     const { user: self } = useAuth();
-    const { channels } = useChannel();
+    const { channels, currentWorkspaceId } = useChannel();
     const router = useRouter();
     const { openProfile } = usePanel();
     const { closeThread } = useMessage();
@@ -56,12 +56,32 @@ export default function DirectoriesPage() {
 
     useEffect(() => {
         if (tab !== "people") return;
+        const wsId = currentWorkspaceId ?? (typeof window !== "undefined" ? Number(localStorage.getItem("currentWorkspaceId")) || null : null);
+        if (!wsId) return;
         setUsersLoading(true);
-        api.get<WorkspaceUser[]>("/users")
-            .then((res) => setUsers(Array.isArray(res) ? res : []))
+        // Fetch all workspace members (including self for "That's you!" card)
+        api.get<{ ok: boolean; members: WorkspaceUser[] }>(`/workspaces/${wsId}/members`)
+            .then((res) => {
+                const list = Array.isArray(res?.members) ? res.members : [];
+                // Re-insert self at the front so the user sees themselves first
+                if (self && !list.some((u) => u.id === selfId)) {
+                    const selfEntry: WorkspaceUser = {
+                        id: Number(self.id),
+                        name: self.name ?? '',
+                        display_name: self.display_name ?? null,
+                        avatar: self.avatar ?? null,
+                        status: self.status ?? null,
+                        email: self.email,
+                        title: null,
+                    };
+                    setUsers([selfEntry, ...list]);
+                } else {
+                    setUsers(list);
+                }
+            })
             .catch(console.error)
             .finally(() => setUsersLoading(false));
-    }, [tab]);
+    }, [tab, selfId, currentWorkspaceId]);
 
     const publicChannels = channels.filter((c) => !c.isDM && !c.is_private);
     const filteredChannels = publicChannels.filter((c) =>
@@ -72,12 +92,12 @@ export default function DirectoriesPage() {
         return (u.display_name ?? u.name).toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
     });
 
-    const tabs: { key: Tab; label: string}[] = [
-        { key: "people", label: "People"},
+    const tabs: { key: Tab; label: string }[] = [
+        { key: "people", label: "People" },
         { key: "channels", label: "Channels" },
-        { key: "groups", label: "User Groups"},
-        { key: "external", label: "External"},
-        { key: "invitations", label: "Invitations"},
+        { key: "groups", label: "User Groups" },
+        { key: "external", label: "External" },
+        { key: "invitations", label: "Invitations" },
     ];
 
     return (
@@ -89,20 +109,20 @@ export default function DirectoriesPage() {
                     {tabs.map((t) => {
                         const def = "/images/chats/";
                         return (
-                        <>
-                        <button
-                            key={t.key}
-                            onClick={() => setTab(t.key)}
-                            className={`flex items-center gap-1.5 px-4 py-2 text-[14px] font-medium border-b-2 transition-colors cursor-pointer ${tab === t.key
-                                ? "border-[#611f69] text-[#1d1c1d]"
-                                : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
-                                }`}
-                        >
-                            <img src={def as any + `${t.label}` as any + ".svg" as any} className="w-4"/>
-                            {t.label}
-                        </button>
-                        </>
-                        ) 
+                            <>
+                                <button
+                                    key={t.key}
+                                    onClick={() => setTab(t.key)}
+                                    className={`flex items-center gap-1.5 px-4 py-2 text-[14px] font-medium border-b-2 transition-colors cursor-pointer ${tab === t.key
+                                        ? "border-[#611f69] text-[#1d1c1d]"
+                                        : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
+                                        }`}
+                                >
+                                    <img src={def as any + `${t.label}` as any + ".svg" as any} className="w-4" />
+                                    {t.label}
+                                </button>
+                            </>
+                        )
                     })}
                 </div>
             </div>
@@ -246,7 +266,7 @@ export default function DirectoriesPage() {
                                 </button>
                             ))}
                             <button className="flex items-center gap-1 px-3 py-1.5 text-[13px] text-[#1264a3] hover:underline cursor-pointer">
-                                 <img src="/images/chats/three_line.svg" alt="" className="w-4" /> Filters</button>
+                                <img src="/images/chats/three_line.svg" alt="" className="w-4" /> Filters</button>
                             <div className="ml-auto">
                                 <button className="flex items-center pr-1 pl-2 py-1.5 border border-gray-300 rounded-md text-[13px] text-[#1d1c1d] hover:bg-gray-100 cursor-pointer font-bold">
                                     Most recommended <span className="text-[10px] ml-1">
@@ -410,4 +430,3 @@ export default function DirectoriesPage() {
         </div>
     );
 }
- 

@@ -65,6 +65,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
     peers,
     refreshPeers,
     currentWorkspaceId,
+    currentChannel,
   } = useChannel();
   const channels = allChannels.filter((item) => !item.isDM);
   const dms = allChannels.filter((item) => item.isDM);
@@ -115,21 +116,22 @@ const ChatSidebar = ({ setOpen }: Props) => {
   const openDmWithPeer = useCallback(
     async (peerId: number) => {
       try {
-        const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+        const wsId = currentWorkspaceId;
+        if (!wsId) return;
         const res = await api.post<{ ok?: boolean; channel?: { id: number }; error?: string }>(
           "/channel/dm",
-          { peer_user_id: peerId, workspace_id: Number(wsId) },
+          { peer_user_id: peerId, workspace_id: wsId },
         );
         if (res?.ok === false || !res?.channel?.id) return;
         await refreshChannels();
         await refreshPeers();
         setCurrentChannel(res.channel.id);
-        router.push(chatPath(res.channel.id, true)); // DM channel
+        router.push(chatPath(res.channel.id, true));
       } catch (e) {
         console.error(e);
       }
     },
-    [refreshChannels, refreshPeers, router, setCurrentChannel],
+    [currentWorkspaceId, refreshChannels, refreshPeers, router, setCurrentChannel],
   );
 
   useClickOutside(workspaceMenuRef, closeWorkspace);
@@ -177,13 +179,13 @@ const ChatSidebar = ({ setOpen }: Props) => {
         <div className="v-center">
           <button
             ref={cogBtnRef}
-            className="w-9 h-9 p-2 flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg cursor-pointer"
+            className="w-6 h-6 flex border-1 border-gray-500 rounded-md mr-1 justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg cursor-pointer"
             onClick={openChannelOptions}
           >
-            <Image width={9} height={9} className="w-9 h-9" src="/faCog.svg" alt="icon" />
+              <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faCog.svg" alt="icon" />
           </button>
-          <button className="w-9 h-9 p-2 flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg">
-            <Image width={9} height={9} className="w-9 h-9" src="/faEdit.svg" alt="icon" />
+          <button className="w-6 h-6 border-1 border-gray-500 rounded-md flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg">
+              <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faEdit.svg" alt="icon" />
           </button>
         </div>
       </section>

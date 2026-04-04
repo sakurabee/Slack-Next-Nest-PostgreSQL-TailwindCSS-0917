@@ -239,7 +239,7 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
             <div className="relative group inline-block">
               <span className="text-xs cursor-pointer hover:underline">{time}</span>
               <div className="absolute left-1/2 -translate-x-1/2 -top-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-150 pointer-events-none z-50">
-                <div className="bg-black text-(var(--foreground)) text-[11px] px-2 py-1 rounded shadow-md whitespace-nowrap">{time}</div>
+                <div className="bg-black text-(var(--foreground)) text-white text-[11px] px-2 py-1 rounded shadow-md whitespace-nowrap">{time}</div>
                 <div className="w-2 h-2 bg-black rotate-45 mx-auto -mt-1"></div>
               </div>
             </div>
