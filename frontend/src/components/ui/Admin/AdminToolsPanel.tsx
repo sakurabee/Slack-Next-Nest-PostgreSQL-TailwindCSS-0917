@@ -17,7 +17,7 @@ export default function AdminToolsPanel() {
     return (
         <div className="w-[320px] p-3 font-sans rounded-xl bg-white shadow-2xl border border-gray-200 overflow-hidden py-3">
             {/* Header */}
-            <div className="px-4 pb-2">
+            <div className="px-4 pb-2"> 
                 <p className="text-xl font-bold text-gray-900">Admin Tools</p>
             </div>
             <div className="my-1 border-t border-gray-100" />
