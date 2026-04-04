@@ -462,7 +462,7 @@ export default function MessageInput({
               <button
                 disabled={!canSend}
                 className={`flex items-center justify-center w-6 rounded-r-md border-l border-white/30 transition-colors ${canSend
-                    ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer"
+                    ? "bg-[#007a5a] hover:bg-[#148567] h-8 text-white cursor-pointer"
                     : "text-gray-400 cursor-not-allowed"
                   }`}
               >
