@@ -1,23 +1,28 @@
-"use client";
-
 import React, { useState } from "react";
+import CreateChannelModal from "../../Modal/CreateChannelModal";
 
 interface AddPeopleModalProps {
   onClose: () => void;
-  channelName?: string; // Optional channel name prop
+  channelName?: string;
 }
 
-export default function AddPeopleModal({ onClose, channelName = "task-news" }: AddPeopleModalProps) {
+export default function AddPeopleModal({
+  onClose,
+  channelName = "task-news",
+}: AddPeopleModalProps) {
   const [selectedOption, setSelectedOption] = useState<string>("add");
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
-  const handleContinue = () => {
-    if (selectedOption === "add") {
-      console.log("Adding to existing channel");
-    } else {
-      console.log("Creating new channel");
-    }
-    onClose();
-  };
+  // 👉 If switching to create modal, hide this one
+  if (showCreateModal) {
+    return (
+      <CreateChannelModal
+        modal={true}
+        onClose={() => setShowCreateModal(false)}
+      />
+    );
+  }
+
 
   return (
     <>
@@ -98,14 +103,27 @@ export default function AddPeopleModal({ onClose, channelName = "task-news" }: A
               Cancel
             </button>
             <button
-              onClick={handleContinue}
+              onClick={() => {
+              if (selectedOption === "create") {
+                setShowCreateModal(true); // ✅ switch modal
+              }
+              else if (selectedOption === "add") {
+                setShowCreateModal(true);
+              }
+              else {
+                console.log("Add people flow");
+                onClose(); // optional: close after action
+              }
+            }}
               className="px-4 cursor-pointer py-2 text-sm font-medium text-white bg-[#007a5a] rounded-md hover:bg-[#017053] transition-colors"
             >
               Continue
             </button>
           </div>
         </div>
+
       </div>
     </>
   );
 }
+
