@@ -179,13 +179,13 @@ const ChatSidebar = ({ setOpen }: Props) => {
         <div className="v-center">
           <button
             ref={cogBtnRef}
-            className="w-9 h-9 p-2 flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg cursor-pointer"
+            className="w-6 h-6 flex border-1 border-gray-500 rounded-md mr-1 justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg cursor-pointer"
             onClick={openChannelOptions}
           >
-            <Image width={9} height={9} className="w-9 h-9" src="/faCog.svg" alt="icon" />
+              <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faCog.svg" alt="icon" />
           </button>
-          <button className="w-9 h-9 p-2 flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg">
-            <Image width={9} height={9} className="w-9 h-9" src="/faEdit.svg" alt="icon" />
+          <button className="w-6 h-6 border-1 border-gray-500 rounded-md flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg">
+              <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faEdit.svg" alt="icon" />
           </button>
         </div>
       </section>
