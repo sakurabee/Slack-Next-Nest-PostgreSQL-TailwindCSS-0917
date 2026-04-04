@@ -378,7 +378,7 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
                       {/* Badge button */}
                       <button
                         onClick={() => handleReactionClick(item.code)}
-                        className="flex justify-center items-center gap-1 px-2 h-6 border border-[var(--background)] bg-[var(--dark-background)] hover:bg-[var(--background)] rounded-[20px]"
+                        className="flex justify-center items-center gap-1 px-2 h-6 border border-[var(--background)] bg-[var(--dark-background)] hover:bg-[var(--background)] rounded-[20px] cursor-pointer"
                       >
                         {iconSrc ? (
                           <img className="w-4 h-4 inline-block" src={iconSrc} alt="" />
@@ -395,7 +395,7 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
                     <button
                       ref={addBtnRef}
                       onClick={() => setSelectorOpen((v) => !v)}
-                      className="group flex justify-center items-center w-8 h-6 bg-[#d8d7d8] hover:bg-[#c4c3c4] rounded-[20px] transition"
+                      className="group flex justify-center items-center w-8 h-6 bg-[#d8d7d8] hover:bg-[#c4c3c4] rounded-[20px] transition cursor-pointer"
                     >
                       <MdOutlineAddReaction size={16} className="text-gray-500 group-hover:text-yellow-500 transition" />
                     </button>

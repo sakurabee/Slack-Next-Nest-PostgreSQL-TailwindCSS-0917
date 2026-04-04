@@ -184,7 +184,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
           >
               <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faCog.svg" alt="icon" />
           </button>
-          <button className="w-6 h-6 border-1 border-gray-500 rounded-md flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg">
+          <button className="w-6 h-6 border-1 border-gray-500 rounded-md flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg cursor-pointer">
               <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faEdit.svg" alt="icon" />
           </button>
         </div>
