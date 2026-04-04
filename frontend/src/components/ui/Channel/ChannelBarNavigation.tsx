@@ -83,9 +83,9 @@ function FilesView({
     f.name.toLowerCase().includes(search.toLowerCase()),
   );
   return (
-    <div className="h-full overflow-y-auto bg-white px-4 py-4">
-      <div className="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 mb-5 focus-within:border-[#1264a3] focus-within:ring-1 focus-within:ring-[#1264a3]">
-        <span className="text-gray-400 text-sm">🔍</span>
+    <div className="h-[100vh] overflow-y-auto bg-white px-4 py-4">
+      <div className="flex items-center gap-4 border border-gray-300 rounded-md px-3 py-1.5 mb-5 focus-within:border-[#1264a3] focus-within:ring-4 focus-within:ring-[#B2CBDE]">
+        <img src={"/images/channel/search.svg"} className={"w-[20px] h-[20px] opacity-65"}/>
         <input
           type="text"
           placeholder="Search files"
@@ -95,7 +95,7 @@ function FilesView({
         />
       </div>
       {filteredImgs.length > 0 && (
-        <div className="mb-6">
+        <div className="mb-6 mt-8">
           <p className="text-[14px] font-semibold text-[#1d1c1d] mb-3">
             Photos and videos
           </p>
@@ -132,7 +132,7 @@ function FilesView({
       )}
       {filteredImgs.length === 0 && filteredOthers.length === 0 && (
         <div className="flex flex-col items-center justify-center py-16 text-gray-400 gap-2">
-          <span className="text-4xl">📂</span>
+          {/* <span className="text-4xl">📂</span> */}
           <p className="text-sm">No files in this channel yet.</p>
         </div>
       )}
