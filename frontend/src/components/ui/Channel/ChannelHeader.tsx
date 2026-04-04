@@ -57,7 +57,7 @@ const ChannelHeader = () => {
         <div>
             <div className="flex items-center justify-between px-4 p-2.5 h-12 bg-[var(--background)] text-[var(--foreground)]" style={{ padding: '10px 20px' }}>
                 {/* LEFT */}
-                <div className="flex items-center gap-2 cursor-pointer"  >
+                <div className="flex items-center gap-2"  >
                     <TooltipBottom text="Move channel">
                         <IconButton icon={<Star size={16} />} />
                     </TooltipBottom>
@@ -86,7 +86,7 @@ const ChannelHeader = () => {
                             {channelInfo && (
                                 <>
                                     <div
-                                        className="fixed inset-0 bg-black/30 z-40"
+                                        className="fixed inset-0 bg-black/30 z-40 "
                                         onClick={() => setChannelInfo(false)}
                                     />
 
