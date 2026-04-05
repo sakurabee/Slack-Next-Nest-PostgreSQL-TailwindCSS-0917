@@ -3,19 +3,25 @@ import {
   MessageBody,
   OnGatewayConnection,
   OnGatewayDisconnect,
+  OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { MessagesService } from './messages.service';
 import { UsersService } from '../users/users.service';
+import { WorkspaceMemberSuspension, RestrictionFlag, isActionBlocked } from '../workspaces/entities/workspace-member-suspension.entity';
+import { Channel } from '../channels/entities/channel.entity';
+import { SocketStateService } from '../shared/socket-state.service';
 
 @WebSocketGateway({
   cors: { origin: true, credentials: true },
 })
-export class MessagesGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;
 
@@ -23,7 +29,16 @@ export class MessagesGateway implements OnGatewayConnection, OnGatewayDisconnect
     private readonly messagesService: MessagesService,
     private readonly jwtService: JwtService,
     private readonly usersService: UsersService,
+    @InjectRepository(WorkspaceMemberSuspension)
+    private readonly suspensionsRepo: Repository<WorkspaceMemberSuspension>,
+    @InjectRepository(Channel)
+    private readonly channelRepo: Repository<Channel>,
+    private readonly socketStateService: SocketStateService,
   ) { }
+
+  afterInit(server: Server) {
+    this.socketStateService.setServer(server);
+  }
 
   /** Verify JWT on connect; store sender_id on the socket for all handlers. */
   handleConnection(client: Socket) {
@@ -70,11 +85,36 @@ export class MessagesGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.server.to(this.getChannelRoom(channelId)).emit(event, payload);
   }
 
+  /** Returns true if the given action is blocked for the user in the workspace that owns the channel */
+  private async isActionBlocked(userId: number, channelId: number, flag: RestrictionFlag): Promise<boolean> {
+    const channel = await this.channelRepo.findOne({ where: { id: channelId }, select: { workspace_id: true, isDM: true } });
+    if (!channel) return false;
+    const suspension = await this.suspensionsRepo.findOne({
+      where: { workspace_id: channel.workspace_id, user_id: userId },
+    });
+    if (!suspension) return false;
+    if (suspension.expires_at !== null && suspension.expires_at <= new Date()) {
+      await this.suspensionsRepo.remove(suspension);
+      return false;
+    }
+    // For DM channels, check DM flag (or ALL)
+    if (channel.isDM) {
+      return isActionBlocked(suspension.flags, RestrictionFlag.DM);
+    }
+    return isActionBlocked(suspension.flags, flag);
+  }
+
   @SubscribeMessage('MESSAGE_CREATE')
   async messageCreate(@ConnectedSocket() client: Socket, @MessageBody() payload: any) {
     const senderId = this.getSenderId(client);
     if (!senderId) {
       client.emit('ERROR', { event: 'MESSAGE_CREATE', message: 'Unauthorized: invalid or missing token. Please log in again.' });
+      return;
+    }
+
+    // Check if the user is blocked from sending messages in this channel
+    if (await this.isActionBlocked(senderId, payload.channel_id, RestrictionFlag.CHANNEL_CHAT)) {
+      client.emit('ERROR', { event: 'MESSAGE_CREATE', message: 'You are restricted from sending messages in this workspace.' });
       return;
     }
 

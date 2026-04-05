@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useChannel } from "@/hooks/useChannel";
 import { resolveMediaUrl } from "@/lib/utils";
 import InvitePeopleModal from "@/components/ui/Modal/InvitePeopleModal";
+import ManageMembersModal from "@/components/ui/Admin/ManageMembersModal";
 import { api } from "@/services/api";
 
 const menus = [
@@ -41,6 +42,7 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const [workspaceId, setWorkspaceId] = useState<number | undefined>(undefined);
   const [workspaceName, setWorkspaceName] = useState<string | undefined>(undefined);
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [showManageMembers, setShowManageMembers] = useState(false);
   const [isWorkspaceAdmin, setIsWorkspaceAdmin] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const adminHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -190,7 +192,9 @@ export default function Sidebar({ onOpenProfile }: Props) {
                 onMouseEnter={handleAdminEnter}
                 onMouseLeave={handleAdminLeave}
               >
-                <AdminToolsPanel />
+                <AdminToolsPanel
+                  onManageMembers={() => { setShowAdmin(false); setShowManageMembers(true); }}
+                />
               </div>
             )}
           </div>
@@ -230,6 +234,15 @@ export default function Sidebar({ onOpenProfile }: Props) {
         onClose={() => setShowInviteModal(false)}
         workspaceId={workspaceId}
         workspaceName={workspaceName}
+      />
+
+      {/* ManageMembersModal */}
+      <ManageMembersModal
+        open={showManageMembers}
+        onClose={() => setShowManageMembers(false)}
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+        currentUserId={userId}
       />
 
       {/* MenuItems — anchored above avatar, left-aligned to right edge of sidebar */}

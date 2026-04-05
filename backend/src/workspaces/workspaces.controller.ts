@@ -1,6 +1,7 @@
 import {
     Body,
     Controller,
+    Delete,
     Get,
     Param,
     ParseIntPipe,
@@ -19,6 +20,8 @@ import { WorkspacesService } from './workspaces.service';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { InviteMembersDto } from './dto/invite-members.dto';
+import { SocketStateService } from '../shared/socket-state.service';
+import { RestrictionFlag } from './entities/workspace-member-suspension.entity';
 
 function mapMember(m: any) {
     return {
@@ -47,7 +50,10 @@ function mapWorkspace(w: any) {
 
 @Controller('workspaces')
 export class WorkspacesController {
-    constructor(private readonly workspacesService: WorkspacesService) { }
+    constructor(
+        private readonly workspacesService: WorkspacesService,
+        private readonly socketState: SocketStateService,
+    ) { }
 
     /** POST /workspaces — create workspace (Step 1) */
     @Post()
@@ -208,13 +214,13 @@ export class WorkspacesController {
     /** GET /workspaces/:id/members — all members of a workspace */
     @Get(':id/members')
     async getMembers(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
-        const requesterId = Number((req as any)?.user?.sub);
-        const members = await this.workspacesService.getMembers(id);
+        const { members, suspensionMap, creatorId } = await this.workspacesService.getMembersWithStatus(id);
         return {
             ok: true,
-            members: members
-                .filter((m) => m.id !== requesterId)
-                .map((m) => ({
+            creatorId,
+            members: members.map((m) => {
+                const s = suspensionMap.get(m.id);
+                return {
                     id: m.id,
                     name: m.name,
                     email: m.email,
@@ -222,7 +228,103 @@ export class WorkspacesController {
                     avatar: m.avatar,
                     status: m.status ?? 'online',
                     title: m.title ?? null,
-                })),
+                    restriction_flags: s?.flags ?? 0,
+                    suspended_until: s?.expires_at ?? null,
+                };
+            }),
         };
+    }
+
+    /** DELETE /workspaces/:id/members/:userId — remove a member and revoke their invite */
+    @Delete(':id/members/:userId')
+    async removeMember(
+        @Param('id', ParseIntPipe) id: number,
+        @Param('userId', ParseIntPipe) userId: number,
+        @Req() req: Request,
+    ) {
+        const requesterId = Number((req as any)?.user?.sub);
+        const workspace = await this.workspacesService.findOne(id);
+        if (!workspace) return { ok: false, error: 'not_found' };
+        if (Number(workspace.creator_id) !== requesterId) return { ok: false, error: 'forbidden' };
+        await this.workspacesService.removeMember(id, userId);
+        this.socketState.notifyUserRemoved(userId, id);
+        return { ok: true };
+    }
+
+    /**
+     * PATCH /workspaces/:id/members/:userId/restrictions
+     * Body: { flags: number, durationMs: number | null }
+     * flags = 0 lifts all restrictions.
+     */
+    @Patch(':id/members/:userId/restrictions')
+    async setRestrictions(
+        @Param('id', ParseIntPipe) id: number,
+        @Param('userId', ParseIntPipe) userId: number,
+        @Body('flags') flags: number,
+        @Body('durationMs') durationMs: number | null,
+        @Req() req: Request,
+    ) {
+        const requesterId = Number((req as any)?.user?.sub);
+        const workspace = await this.workspacesService.findOne(id);
+        if (!workspace) return { ok: false, error: 'not_found' };
+        if (Number(workspace.creator_id) !== requesterId) return { ok: false, error: 'forbidden' };
+
+        const result = await this.workspacesService.setRestrictions(id, userId, flags ?? 0, durationMs ?? null);
+
+        if (flags === 0) {
+            this.socketState.notifyUserUnblocked(userId, id);
+        } else {
+            this.socketState.notifyUserBlocked(userId, id, result.expires_at);
+        }
+
+        return { ok: true, ...result };
+    }
+
+    /** PATCH /workspaces/:id/members/:userId/block — legacy: full block */
+    @Patch(':id/members/:userId/block')
+    async blockMember(
+        @Param('id', ParseIntPipe) id: number,
+        @Param('userId', ParseIntPipe) userId: number,
+        @Body('durationMs') durationMs: number | null,
+        @Req() req: Request,
+    ) {
+        const requesterId = Number((req as any)?.user?.sub);
+        const workspace = await this.workspacesService.findOne(id);
+        if (!workspace) return { ok: false, error: 'not_found' };
+        if (Number(workspace.creator_id) !== requesterId) return { ok: false, error: 'forbidden' };
+        const result = await this.workspacesService.blockMember(id, userId, durationMs ?? null);
+        this.socketState.notifyUserBlocked(userId, id, result.expires_at);
+        return { ok: true, ...result };
+    }
+
+    /** PATCH /workspaces/:id/members/:userId/unblock — legacy: lift all restrictions */
+    @Patch(':id/members/:userId/unblock')
+    async unblockMember(
+        @Param('id', ParseIntPipe) id: number,
+        @Param('userId', ParseIntPipe) userId: number,
+        @Req() req: Request,
+    ) {
+        const requesterId = Number((req as any)?.user?.sub);
+        const workspace = await this.workspacesService.findOne(id);
+        if (!workspace) return { ok: false, error: 'not_found' };
+        if (Number(workspace.creator_id) !== requesterId) return { ok: false, error: 'forbidden' };
+        const result = await this.workspacesService.unblockMember(id, userId);
+        this.socketState.notifyUserUnblocked(userId, id);
+        return { ok: true, ...result };
+    }
+
+    /** @deprecated */
+    @Patch(':id/members/:userId/suspend')
+    async suspendMember(
+        @Param('id', ParseIntPipe) id: number,
+        @Param('userId', ParseIntPipe) userId: number,
+        @Req() req: Request,
+    ) {
+        const requesterId = Number((req as any)?.user?.sub);
+        const workspace = await this.workspacesService.findOne(id);
+        if (!workspace) return { ok: false, error: 'not_found' };
+        if (Number(workspace.creator_id) !== requesterId) return { ok: false, error: 'forbidden' };
+        const result = await this.workspacesService.toggleSuspendMember(id, userId);
+        return { ok: true, ...result };
     }
 }

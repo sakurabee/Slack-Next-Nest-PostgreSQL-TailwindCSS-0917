@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Workspace } from './entities/workspace.entity';
 import { WorkspaceInvite } from './entities/workspace-invite.entity';
+import { WorkspaceMemberSuspension, RestrictionFlag, isActionBlocked } from './entities/workspace-member-suspension.entity';
 import { User } from '../users/entities/user.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
@@ -14,6 +15,8 @@ export class WorkspacesService {
         private readonly workspacesRepo: Repository<Workspace>,
         @InjectRepository(WorkspaceInvite)
         private readonly invitesRepo: Repository<WorkspaceInvite>,
+        @InjectRepository(WorkspaceMemberSuspension)
+        private readonly suspensionsRepo: Repository<WorkspaceMemberSuspension>,
         @InjectRepository(User)
         private readonly usersRepo: Repository<User>,
         @InjectRepository(Channel)
@@ -249,5 +252,149 @@ export class WorkspacesService {
         });
         if (!workspace) throw new NotFoundException('Workspace not found');
         return workspace.members;
+    }
+
+    /** Get workspace members with restriction status */
+    async getMembersWithStatus(workspaceId: number) {
+        const workspace = await this.workspacesRepo.findOne({
+            where: { id: workspaceId },
+            relations: { members: true, creator: true },
+        });
+        if (!workspace) throw new NotFoundException('Workspace not found');
+
+        const now = new Date();
+        const suspensions = await this.suspensionsRepo.find({ where: { workspace_id: workspaceId } });
+
+        // Auto-expire: remove records whose expires_at has passed
+        const expired = suspensions.filter((s) => s.expires_at !== null && s.expires_at <= now);
+        if (expired.length > 0) {
+            await this.suspensionsRepo.remove(expired);
+        }
+
+        const active = suspensions.filter((s) => s.expires_at === null || s.expires_at > now);
+        const suspensionMap = new Map(active.map((s) => [s.user_id, s]));
+
+        return {
+            members: workspace.members,
+            suspensionMap,
+            creatorId: workspace.creator_id,
+        };
+    }
+
+    /** Remove a member from a workspace and delete their invite so they must be re-invited */
+    async removeMember(workspaceId: number, targetUserId: number) {
+        const workspace = await this.workspacesRepo.findOne({
+            where: { id: workspaceId },
+            relations: { members: true },
+        });
+        if (!workspace) throw new NotFoundException('Workspace not found');
+
+        const user = await this.usersRepo.findOne({ where: { id: targetUserId } });
+
+        workspace.members = workspace.members.filter((m) => m.id !== targetUserId);
+        await this.workspacesRepo.save(workspace);
+
+        await this.suspensionsRepo.delete({ workspace_id: workspaceId, user_id: targetUserId });
+
+        if (user?.email) {
+            await this.invitesRepo.delete({
+                workspace_id: workspaceId,
+                email: user.email.toLowerCase(),
+            });
+        }
+
+        return { ok: true };
+    }
+
+    /**
+     * Set restriction flags for a workspace member.
+     * flags = bitmask of RestrictionFlag values.
+     * durationMs = null means indefinite.
+     * Passing flags = 0 removes all restrictions.
+     */
+    async setRestrictions(
+        workspaceId: number,
+        targetUserId: number,
+        flags: number,
+        durationMs: number | null,
+    ): Promise<{ flags: number; expires_at: Date | null }> {
+        // flags = 0 means lift all restrictions
+        if (flags === 0) {
+            await this.suspensionsRepo.delete({ workspace_id: workspaceId, user_id: targetUserId });
+            return { flags: 0, expires_at: null };
+        }
+
+        const expires_at = durationMs != null ? new Date(Date.now() + durationMs) : null;
+
+        const existing = await this.suspensionsRepo.findOne({
+            where: { workspace_id: workspaceId, user_id: targetUserId },
+        });
+
+        if (existing) {
+            existing.flags = flags;
+            existing.expires_at = expires_at;
+            existing.suspended_at = new Date();
+            await this.suspensionsRepo.save(existing);
+        } else {
+            const suspension = this.suspensionsRepo.create({
+                workspace_id: workspaceId,
+                user_id: targetUserId,
+                flags,
+                expires_at,
+            });
+            await this.suspensionsRepo.save(suspension);
+        }
+
+        return { flags, expires_at };
+    }
+
+    /** Get active restriction record for a user (null if none / expired) */
+    async getActiveRestriction(workspaceId: number, userId: number): Promise<WorkspaceMemberSuspension | null> {
+        const existing = await this.suspensionsRepo.findOne({
+            where: { workspace_id: workspaceId, user_id: userId },
+        });
+        if (!existing) return null;
+        if (existing.expires_at !== null && existing.expires_at <= new Date()) {
+            await this.suspensionsRepo.remove(existing);
+            return null;
+        }
+        return existing;
+    }
+
+    /** Check if a specific action is blocked for a user */
+    async isActionBlocked(workspaceId: number, userId: number, flag: RestrictionFlag): Promise<boolean> {
+        const rec = await this.getActiveRestriction(workspaceId, userId);
+        if (!rec) return false;
+        return isActionBlocked(rec.flags, flag);
+    }
+
+    // ── Legacy compat ──────────────────────────────────────────────────────────
+
+    /** @deprecated use setRestrictions */
+    async blockMember(workspaceId: number, targetUserId: number, durationMs: number | null) {
+        const result = await this.setRestrictions(workspaceId, targetUserId, RestrictionFlag.ALL, durationMs);
+        return { suspended: true, expires_at: result.expires_at };
+    }
+
+    /** @deprecated use setRestrictions with flags=0 */
+    async unblockMember(workspaceId: number, targetUserId: number) {
+        await this.setRestrictions(workspaceId, targetUserId, 0, null);
+        return { suspended: false };
+    }
+
+    /** @deprecated */
+    async isMemberSuspended(workspaceId: number, userId: number): Promise<boolean> {
+        return this.isActionBlocked(workspaceId, userId, RestrictionFlag.ALL);
+    }
+
+    /** @deprecated */
+    async toggleSuspendMember(workspaceId: number, targetUserId: number): Promise<{ suspended: boolean }> {
+        const rec = await this.getActiveRestriction(workspaceId, targetUserId);
+        if (rec) {
+            await this.unblockMember(workspaceId, targetUserId);
+            return { suspended: false };
+        }
+        await this.blockMember(workspaceId, targetUserId, null);
+        return { suspended: true };
     }
 }
