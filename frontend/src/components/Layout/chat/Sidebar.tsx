@@ -43,9 +43,8 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const [showAdmin, setShowAdmin] = useState(false);
   const [workspaceInitial, setWorkspaceInitial] = useState("W");
   const [workspaceId, setWorkspaceId] = useState<number | undefined>(undefined);
-  const [workspaceName, setWorkspaceName] = useState<string | undefined>(
-    undefined,
-  );
+  const [workspaceName, setWorkspaceName] = useState<string | undefined>(undefined);
+  const [workspaceAvatar, setWorkspaceAvatar] = useState<string | null>(null);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showManageMembers, setShowManageMembers] = useState(false);
   const [showEditWorkspace, setShowEditWorkspace] = useState(false);
@@ -69,12 +68,13 @@ export default function Sidebar({ onOpenProfile }: Props) {
           setWorkspaceInitial(res.workspace.name.charAt(0).toUpperCase());
           setWorkspaceId(res.workspace.id);
           setWorkspaceName(res.workspace.name);
+          setWorkspaceAvatar(res.workspace.avatar ?? null);
           const creatorId =
             res.workspace.creator?.id ?? res.workspace.creator_id;
           setIsWorkspaceAdmin(userId != null && Number(creatorId) === userId);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [userId, currentWorkspaceId]);
 
   // React to real-time workspace updates from socket
@@ -146,9 +146,8 @@ export default function Sidebar({ onOpenProfile }: Props) {
                 onClick={() => setActiveMenu(key)}
               >
                 <div
-                  className={`w-10 h-10 p-2 flex items-center justify-center rounded-lg ${
-                    isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"
-                  }`}
+                  className={`w-10 h-10 p-2 flex items-center justify-center rounded-lg ${isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"
+                    }`}
                 >
                   <Image
                     src={isActive ? activeIcon : icon}
