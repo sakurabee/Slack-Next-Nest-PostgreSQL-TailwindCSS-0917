@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { X, Search, UserMinus, ShieldOff, ShieldCheck, AlertCircle, ChevronDown } from "lucide-react";
 import { api } from "@/services/api";
 import { resolveMediaUrl } from "@/lib/utils";
+import { useChannel } from "@/hooks/useChannel";
 
 // ── Restriction flags (must match backend RestrictionFlag enum) ──────────────
 export const RF = {
@@ -61,6 +62,8 @@ export default function ManageMembersModal({ open, onClose, workspaceId, workspa
     const [search, setSearch] = useState("");
     const [actionLoading, setActionLoading] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
+
+    const { refreshChannels } = useChannel();
 
     // restrict dialog state
     const [restrictTarget, setRestrictTarget] = useState<Member | null>(null);
@@ -130,6 +133,7 @@ export default function ManageMembersModal({ open, onClose, workspaceId, workspa
                         : m
                 ));
                 setRestrictTarget(null);
+                void refreshChannels();
             } else setError("Failed to save restrictions: " + (res as any)?.error);
         } catch (e: any) {
             setError(e?.response?.data?.message ?? "Request failed.");
@@ -141,8 +145,10 @@ export default function ManageMembersModal({ open, onClose, workspaceId, workspa
         setActionLoading(member.id); setError(null);
         try {
             const res = await api.patch<{ ok: boolean }>(`/workspaces/${workspaceId}/members/${member.id}/restrictions`, { flags: 0, durationMs: null });
-            if (res?.ok) setMembers((prev) => prev.map((m) => m.id === member.id ? { ...m, restriction_flags: 0, suspended_until: null } : m));
-            else setError("Failed to lift restrictions.");
+            if (res?.ok) {
+                setMembers((prev) => prev.map((m) => m.id === member.id ? { ...m, restriction_flags: 0, suspended_until: null } : m));
+                void refreshChannels();
+            } else setError("Failed to lift restrictions.");
         } catch (e: any) { setError(e?.response?.data?.message ?? "Request failed."); }
         finally { setActionLoading(null); }
     };
@@ -153,8 +159,12 @@ export default function ManageMembersModal({ open, onClose, workspaceId, workspa
         setActionLoading(targetId); setError(null);
         try {
             const res = await api.delete<{ ok: boolean }>(`/workspaces/${workspaceId}/members/${targetId}`);
-            if (res?.ok) { setMembers((prev) => prev.filter((m) => m.id !== targetId)); setConfirmRemove(null); }
-            else setError("Remove failed: " + (res as any)?.error);
+            if (res?.ok) {
+                setMembers((prev) => prev.filter((m) => m.id !== targetId));
+                setConfirmRemove(null);
+                // Refresh channel member lists so the header count updates immediately
+                void refreshChannels();
+            } else setError("Remove failed: " + (res as any)?.error);
         } catch (e: any) { setError(e?.response?.data?.message ?? "Remove request failed."); }
         finally { setActionLoading(null); }
     };

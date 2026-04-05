@@ -159,7 +159,8 @@ export class MessagesController {
         return { ok: true, scheduled: false, message_id: message.id };
     }
 
-    /** DELETE /messages/channel/:channelId */
+    /** DELETE /messages/channel/:channelId — delete all messages in a channel (creator only) */
+    @Delete('channel/:channelId')
     async deleteAllChannelMessages(
         @Param('channelId', ParseIntPipe) channelId: number,
         @Req() req: Request,
@@ -167,6 +168,21 @@ export class MessagesController {
         const userId = Number((req as any)?.user?.sub);
         if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
         const result = await this.messagesService.deleteAllChannelMessages(channelId, userId);
+        return { ok: true, ...result };
+    }
+
+    /** DELETE /messages/:id — delete a single message (sender only) */
+    @Delete(':id')
+    async deleteMessage(
+        @Param('id', ParseIntPipe) messageId: number,
+        @Req() req: Request,
+    ) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const message = await this.messagesService.findMessageById(messageId);
+        if (!message) return { ok: false, error: 'not_found' };
+        if (message.sender_id !== userId) return { ok: false, error: 'forbidden' };
+        const result = await this.messagesService.deleteMessage({ id: messageId });
         return { ok: true, ...result };
     }
 

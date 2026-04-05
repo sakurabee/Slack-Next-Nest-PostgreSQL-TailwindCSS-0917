@@ -163,11 +163,13 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     if (created.parent_id) await this.broadcastThreadPreview(payload.channel_id, created.parent_id);
     try {
       const mentionResults = await this.messagesService.processMentions(created.id, payload.channel_id, payload.content ?? '');
-      const [channelName, senderName, workspaceCreatorId] = await Promise.all([
+      const [channelName, senderName, workspaceCreatorId, channelInfo] = await Promise.all([
         this.messagesService.getChannelName(payload.channel_id),
         this.messagesService.getSenderName(senderId),
         this.messagesService.getWorkspaceCreatorId(payload.channel_id),
+        this.channelRepo.findOne({ where: { id: payload.channel_id }, select: { isDM: true } }),
       ]);
+      const isDM = channelInfo?.isDM ?? false;
       for (const result of mentionResults) {
         for (const uid of result.userIds) {
           if (uid === senderId) continue;
@@ -180,6 +182,7 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
             mention_type: result.type,
             message_id: created.id,
             channel_id: payload.channel_id,
+            is_dm: isDM,
             sender_id: senderId,
             sender_name: senderName,
             channel_name: channelName,
