@@ -129,4 +129,30 @@ export class MessagesController {
         const result = await this.messagesService.deleteAllChannelMessages(channelId, userId);
         return { ok: true, ...result };
     }
+
+    /** POST /messages/:id/bookmark — toggle bookmark for the current user */
+    @Post(':id/bookmark')
+    async toggleBookmark(
+        @Param('id', ParseIntPipe) messageId: number,
+        @Req() req: Request,
+    ) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const result = await this.messagesService.toggleBookmark(userId, messageId);
+        return { ok: true, ...result };
+    }
+
+    /** GET /messages/bookmarks?workspace_id=X — get bookmarked message IDs for current user */
+    @Get('bookmarks')
+    async getBookmarks(
+        @Req() req: Request,
+        @Query('workspace_id') workspaceIdStr?: string,
+    ) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const workspaceId = Number(workspaceIdStr);
+        if (!Number.isFinite(workspaceId) || workspaceId <= 0) return { ok: false, error: 'workspace_id_required' };
+        const messageIds = await this.messagesService.getBookmarkedMessageIds(userId, workspaceId);
+        return { ok: true, messageIds };
+    }
 }

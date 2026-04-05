@@ -104,6 +104,8 @@ type MessageItemProps = {
   /** When `thread`, nested threads are disabled and the thread action is hidden. */
   variant?: "channel" | "thread";
   members?: MentionUser[];
+  isBookmarked?: boolean;
+  onToggleBookmark?: (messageId: number) => void;
 };
 
 function senderStatusDotClass(status?: string) {
@@ -119,7 +121,7 @@ function senderStatusDotClass(status?: string) {
   }
 }
 
-const MessageItem = ({ message, variant = "channel", members = [] }: MessageItemProps) => {
+const MessageItem = ({ message, variant = "channel", members = [], isBookmarked = false, onToggleBookmark }: MessageItemProps) => {
   const [messageAction, setMessageAction] = useState(false);
   const [isToolbarActive, setIsToolbarActive] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -277,10 +279,23 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
   return (
     <>
       <div
-        className="relative px-5 py-2 flex gap-2 hover:bg-[var(--dark-background)] text-[var(--forground)]"
+        className={`relative px-5 flex gap-2 hover:bg-[var(--dark-background)] text-[var(--forground)] ${isBookmarked ? "pt-5 pb-2" : "py-2"}`}
         onMouseOver={() => { if (!isToolbarActive && !isEditing) setMessageAction(true); }}
         onMouseLeave={() => { if (!isToolbarActive) setMessageAction(false); }}
       >
+        {/* "Saved for later" badge — shown above the message when bookmarked */}
+        {isBookmarked && (
+          <div
+            className="absolute -top-3 left-5 flex items-center gap-1 text-[11px] font-semibold text-[#1264a3] cursor-pointer select-none z-10"
+            onClick={() => onToggleBookmark?.(message.id)}
+            title="Remove from saved"
+          >
+            <svg className="w-3 h-3 fill-[#1264a3]" viewBox="0 0 24 24">
+              <path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z" />
+            </svg>
+            Saved for later
+          </div>
+        )}
         <div className="mr-2 mt-0 relative shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -439,6 +454,8 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
               hideThreadAction={hideThreadAction}
               onEditMessage={handleStartEdit}
               onDeleteMessage={handleDelete}
+              isBookmarked={isBookmarked}
+              onToggleBookmark={() => onToggleBookmark?.(message.id)}
             />
           </div>
         )}

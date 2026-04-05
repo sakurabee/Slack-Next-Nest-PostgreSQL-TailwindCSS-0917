@@ -40,22 +40,21 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     this.socketStateService.setServer(server);
   }
 
-  /** Verify JWT on connect; store sender_id on the socket for all handlers. */
   handleConnection(client: Socket) {
     try {
       const token =
         (client.handshake.auth as any)?.token ||
         client.handshake.headers?.authorization?.replace('Bearer ', '');
-
       if (token) {
         const payload = this.jwtService.verify(token) as any;
         (client as any).senderId = Number(payload.sub);
+        const wsId = Number((client.handshake.auth as any)?.workspaceId);
+        if (wsId) client.join(`workspace:${wsId}`);
       }
     } catch {
-      // No valid token — senderId stays undefined; handlers will reject writes.
+      // unauthenticated — senderId stays undefined
     }
     client.emit('CONNECTED', { ok: true });
-    // Join personal room for mention notifications
     const sid = this.getSenderId(client);
     if (sid) client.join(this.getUserRoom(sid));
   }
@@ -73,34 +72,23 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     return typeof id === 'number' && !isNaN(id) ? id : null;
   }
 
-  private getChannelRoom(channelId: number) {
-    return `channel:${channelId}`;
-  }
-
-  private getUserRoom(userId: number) {
-    return `user:${userId}`;
-  }
+  private getChannelRoom(channelId: number) { return `channel:${channelId}`; }
+  private getUserRoom(userId: number) { return `user:${userId}`; }
 
   private broadcastToChannel(channelId: number, event: string, payload: unknown) {
     this.server.to(this.getChannelRoom(channelId)).emit(event, payload);
   }
 
-  /** Returns true if the given action is blocked for the user in the workspace that owns the channel */
   private async isActionBlocked(userId: number, channelId: number, flag: RestrictionFlag): Promise<boolean> {
     const channel = await this.channelRepo.findOne({ where: { id: channelId }, select: { workspace_id: true, isDM: true } });
     if (!channel) return false;
-    const suspension = await this.suspensionsRepo.findOne({
-      where: { workspace_id: channel.workspace_id, user_id: userId },
-    });
+    const suspension = await this.suspensionsRepo.findOne({ where: { workspace_id: channel.workspace_id, user_id: userId } });
     if (!suspension) return false;
     if (suspension.expires_at !== null && suspension.expires_at <= new Date()) {
       await this.suspensionsRepo.remove(suspension);
       return false;
     }
-    // For DM channels, check DM flag (or ALL)
-    if (channel.isDM) {
-      return isActionBlocked(suspension.flags, RestrictionFlag.DM);
-    }
+    if (channel.isDM) return isActionBlocked(suspension.flags, RestrictionFlag.DM);
     return isActionBlocked(suspension.flags, flag);
   }
 
@@ -108,20 +96,17 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   async messageCreate(@ConnectedSocket() client: Socket, @MessageBody() payload: any) {
     const senderId = this.getSenderId(client);
     if (!senderId) {
-      client.emit('ERROR', { event: 'MESSAGE_CREATE', message: 'Unauthorized: invalid or missing token. Please log in again.' });
+      client.emit('ERROR', { event: 'MESSAGE_CREATE', message: 'Unauthorized: invalid or missing token.' });
       return;
     }
-
-    // Check if the user is blocked from sending messages in this channel
     if (await this.isActionBlocked(senderId, payload.channel_id, RestrictionFlag.CHANNEL_CHAT)) {
       client.emit('ERROR', { event: 'MESSAGE_CREATE', message: 'You are restricted from sending messages in this workspace.' });
       return;
     }
-
     let created: any;
     try {
       created = await this.messagesService.createMessage({
-        sender_id: senderId,          // always from verified JWT, never from client
+        sender_id: senderId,
         channel_id: payload.channel_id,
         parent_id: payload.parent_id ?? null,
         content: payload.content ?? '',
@@ -130,64 +115,32 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       client.emit('ERROR', { event: 'MESSAGE_CREATE', message: err?.message ?? 'Failed to create message' });
       return;
     }
-
     if (Array.isArray(payload.files) && payload.files.length > 0) {
       for (const file of payload.files) {
         try {
-          await this.messagesService.createFile({
-            path: file.path,
-            message_id: created.id,
-            creator_id: senderId,
-            original_name: file.originalName ?? null,
-            mimetype: file.mimetype ?? null,
-          });
-        } catch (err: any) {
-          console.error('Failed to save file record:', err?.message);
-        }
+          await this.messagesService.createFile({ path: file.path, message_id: created.id, creator_id: senderId, original_name: file.originalName ?? null, mimetype: file.mimetype ?? null });
+        } catch (err: any) { console.error('Failed to save file record:', err?.message); }
       }
     }
-
     client.emit('MESSAGE_CREATED', created);
     const messages = await this.messagesService.getChannelMessages(payload.channel_id);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', messages);
-
-    // Broadcast the individual new message so other clients can increment unread counts
     const fullMessage = messages.find((m: any) => m.id === created.id) ?? created;
     this.broadcastToChannel(payload.channel_id, 'SEND_MESSAGE', fullMessage);
-
-    // If this is a thread reply, broadcast updated thread preview to the channel
-    if (created.parent_id) {
-      await this.broadcastThreadPreview(payload.channel_id, created.parent_id);
-    }
-
-    // Process @mentions and notify mentioned users
+    if (created.parent_id) await this.broadcastThreadPreview(payload.channel_id, created.parent_id);
     try {
-      const mentionResults = await this.messagesService.processMentions(
-        created.id,
-        payload.channel_id,
-        payload.content ?? '',
-      );
+      const mentionResults = await this.messagesService.processMentions(created.id, payload.channel_id, payload.content ?? '');
       const [channelName, senderName] = await Promise.all([
         this.messagesService.getChannelName(payload.channel_id),
         this.messagesService.getSenderName(senderId),
       ]);
       for (const result of mentionResults) {
         for (const uid of result.userIds) {
-          // Don't notify the sender about their own mention
           if (uid === senderId) continue;
-          this.server.to(this.getUserRoom(uid)).emit('MENTION_NOTIFY', {
-            type: result.type,
-            message_id: created.id,
-            channel_id: payload.channel_id,
-            sender_id: senderId,
-            sender_name: senderName,
-            channel_name: channelName,
-          });
+          this.server.to(this.getUserRoom(uid)).emit('MENTION_NOTIFY', { type: result.type, message_id: created.id, channel_id: payload.channel_id, sender_id: senderId, sender_name: senderName, channel_name: channelName });
         }
       }
-    } catch (err: any) {
-      console.error('processMentions error:', err?.message);
-    }
+    } catch (err: any) { console.error('processMentions error:', err?.message); }
   }
 
   @SubscribeMessage('MESSAGE_GET')
@@ -204,10 +157,8 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     if (!senderId) { client.emit('ERROR', { event: 'MESSAGE_UPDATE', message: 'Unauthorized' }); return; }
     const updated = await this.messagesService.updateMessage(payload);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_UPDATED', updated);
-    // Refresh top-level messages
     const messages = await this.messagesService.getChannelMessages(payload.channel_id);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', messages);
-    // If this is a thread reply, also refresh the thread
     if (updated && (updated as any).parent_id) {
       const threadMessages = await this.messagesService.getThreadMessages((updated as any).parent_id);
       this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', threadMessages);
@@ -218,14 +169,12 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   async messageDelete(@ConnectedSocket() client: Socket, @MessageBody() payload: { id: number; channel_id?: number }) {
     const senderId = this.getSenderId(client);
     if (!senderId) { client.emit('ERROR', { event: 'MESSAGE_DELETE', message: 'Unauthorized' }); return; }
-    // Fetch the message before deleting so we know its parent_id
     const msgBefore = await this.messagesService.findMessageById(payload.id);
     const result = await this.messagesService.deleteMessage(payload);
     const channelId = payload.channel_id ?? result.channel_id;
     this.broadcastToChannel(channelId, 'MESSAGE_DELETED', result);
     const messages = await this.messagesService.getChannelMessages(channelId);
     this.broadcastToChannel(channelId, 'MESSAGE_SEND', messages);
-    // If it was a thread reply, refresh the thread and broadcast updated preview
     if (msgBefore?.parent_id) {
       const threadMessages = await this.messagesService.getThreadMessages(msgBefore.parent_id);
       this.broadcastToChannel(channelId, 'MESSAGE_SEND', threadMessages);
@@ -234,20 +183,14 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   }
 
   @SubscribeMessage('MESSAGE_THREAD_GET')
-  async messageThreadGet(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() payload: { parent_id: number; channel_id: number },
-  ) {
+  async messageThreadGet(@ConnectedSocket() client: Socket, @MessageBody() payload: { parent_id: number; channel_id: number }) {
     client.join(this.getChannelRoom(payload.channel_id));
     const messages = await this.messagesService.getThreadMessages(payload.parent_id);
     this.broadcastToChannel(payload.channel_id, 'MESSAGE_SEND', messages);
   }
 
   @SubscribeMessage('MESSAGE_THREAD_PREVIEW_GET')
-  async messageThreadPreviewGet(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() payload: { parent_id: number; channel_id: number },
-  ) {
+  async messageThreadPreviewGet(@ConnectedSocket() client: Socket, @MessageBody() payload: { parent_id: number; channel_id: number }) {
     const preview = await this.messagesService.getThreadPreview(payload.parent_id);
     client.emit('MESSAGE_THREAD_PREVIEW', preview);
   }
@@ -301,5 +244,11 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     if (!senderId) return;
     await this.usersService.updateStatus(senderId, payload.status);
     this.server.emit('USER_STATUS_CHANGED', { user_id: senderId, status: payload.status });
+  }
+
+  @SubscribeMessage('JOIN_WORKSPACE')
+  joinWorkspace(@ConnectedSocket() client: Socket, @MessageBody() payload: { workspace_id: number }) {
+    const wsId = Number(payload.workspace_id);
+    if (wsId) client.join(`workspace:${wsId}`);
   }
 }

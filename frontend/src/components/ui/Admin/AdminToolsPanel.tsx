@@ -4,6 +4,7 @@
 
 type Props = {
     onManageMembers?: () => void;
+    onEditWorkspace?: () => void;
 };
 
 const adminMenuItems = [
@@ -16,7 +17,7 @@ const adminMenuItems = [
     "Workspace analytics",
 ];
 
-export default function AdminToolsPanel({ onManageMembers }: Props) {
+export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Props) {
     return (
         <div className="w-[350px] p-3 font-sans rounded-xl bg-white shadow-2xl border border-gray-200 overflow-hidden py-3">
             {/* Header */}

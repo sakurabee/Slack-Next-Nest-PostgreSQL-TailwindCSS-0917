@@ -16,6 +16,7 @@ import { api } from "@/services/api";
 import { usePanel } from "@/providers/panelProvider";
 import { useMessage } from "@/hooks/useMessage";
 import { chatPath } from "@/lib/channelSlug";
+import { useSocket } from "@/providers/socketProvider";
 
 type Props = {
   setOpen: () => void;
@@ -89,6 +90,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
   const [workspacePos, setWorkspacePos] = useState({ top: 0, left: 0 });
   const [channelOptionsPos, setChannelOptionsPos] = useState({ top: 0, left: 0 });
   const [workspaceName, setWorkspaceName] = useState("Workspace");
+  const { workspaceUpdate } = useSocket();
 
   // Load workspace name from API — re-run when workspace changes
   useEffect(() => {
@@ -104,6 +106,15 @@ const ChatSidebar = ({ setOpen }: Props) => {
       })
       .catch(() => { });
   }, [currentWorkspaceId]);
+
+  // React to real-time workspace name updates
+  useEffect(() => {
+    if (!workspaceUpdate) return;
+    const wsId = currentWorkspaceId ?? (typeof window !== "undefined" ? Number(localStorage.getItem("currentWorkspaceId")) : null);
+    if (workspaceUpdate.workspace_id === wsId) {
+      setWorkspaceName(workspaceUpdate.name);
+    }
+  }, [workspaceUpdate, currentWorkspaceId]);
 
   const workspaceBtnRef = useRef<HTMLButtonElement>(null);
   const cogBtnRef = useRef<HTMLButtonElement>(null);
@@ -182,10 +193,10 @@ const ChatSidebar = ({ setOpen }: Props) => {
             className="w-6 h-6 flex border-1 border-gray-500 rounded-md mr-1 justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg cursor-pointer"
             onClick={openChannelOptions}
           >
-              <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faCog.svg" alt="icon" />
+            <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faCog.svg" alt="icon" />
           </button>
           <button className="w-6 h-6 border-1 border-gray-500 rounded-md flex justify-center items-center hover:bg-[rgb(49,34,52)] hover:rounded-lg cursor-pointer">
-              <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faEdit.svg" alt="icon" />
+            <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faEdit.svg" alt="icon" />
           </button>
         </div>
       </section>
