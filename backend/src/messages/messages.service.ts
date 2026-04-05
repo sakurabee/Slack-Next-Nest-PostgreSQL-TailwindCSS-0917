@@ -275,18 +275,29 @@ export class MessagesService {
     messageId: number,
     channelId: number,
     content: string,
-  ): Promise<{ type: MentionType; userIds: number[] }[]> {
-    const results: { type: MentionType; userIds: number[] }[] = [];
+    senderId?: number,
+  ): Promise<{ type: MentionType; userIds: number[]; notifyType?: string }[]> {
+    const results: { type: MentionType; userIds: number[]; notifyType?: string }[] = [];
 
-    // Get channel to find workspace members for @everyone
+    // Load channel with members and workspace creator info
     const channel = await this.channelRepository.findOne({
       where: { id: channelId },
       relations: { members: true },
     });
 
+    const workspaceId = channel?.workspace_id;
+
+    // Resolve workspace creator id for @everyone vs @here distinction
+    let workspaceCreatorId: number | null = null;
+    if (workspaceId) {
+      const wsChannels = await this.channelRepository.find({
+        where: { workspace_id: workspaceId, name: 'general' },
+        relations: { creator: true },
+      });
+      workspaceCreatorId = wsChannels[0]?.creator?.id ?? null;
+    }
+
     if (/@everyone\b/.test(content)) {
-      // @everyone notifies all workspace members (via channel's workspace)
-      const workspaceId = channel?.workspace_id;
       let ids: number[] = [];
       if (workspaceId) {
         const wsChannels = await this.channelRepository.find({
@@ -303,7 +314,7 @@ export class MessagesService {
       await this.mentionRepository.save(
         ids.map((uid) => this.mentionRepository.create({ message_id: messageId, mentioned_user_id: uid, type: 'everyone' })),
       );
-      results.push({ type: 'everyone', userIds: ids });
+      results.push({ type: 'everyone', userIds: ids, notifyType: 'everyone' });
     }
 
     if (/@channel\b/.test(content)) {
@@ -311,15 +322,30 @@ export class MessagesService {
       await this.mentionRepository.save(
         members.map((uid) => this.mentionRepository.create({ message_id: messageId, mentioned_user_id: uid, type: 'channel' })),
       );
-      results.push({ type: 'channel', userIds: members });
+      results.push({ type: 'channel', userIds: members, notifyType: 'channel' });
     }
 
+    // @here — notify only online channel members
+    if (/@here\b/.test(content)) {
+      const channelMembers = channel?.members ?? [];
+      const onlineIds = channelMembers
+        .filter((u) => u.status === 'online' || u.status === 'away')
+        .map((u) => u.id);
+      if (onlineIds.length > 0) {
+        await this.mentionRepository.save(
+          onlineIds.map((uid) => this.mentionRepository.create({ message_id: messageId, mentioned_user_id: uid, type: 'channel' })),
+        );
+        results.push({ type: 'channel', userIds: onlineIds, notifyType: 'here' });
+      }
+    }
+
+    // @username mentions — match against display_name and name, with and without spaces
     const userMentionRegex = /@([\w.-]+)/g;
     const names = new Set<string>();
     let m: RegExpExecArray | null;
     while ((m = userMentionRegex.exec(content)) !== null) {
       const tag = m[1].toLowerCase();
-      if (tag === 'channel' || tag === 'everyone') continue;
+      if (tag === 'channel' || tag === 'everyone' || tag === 'here') continue;
       names.add(tag);
     }
 
@@ -327,16 +353,29 @@ export class MessagesService {
       const channelMembers = channel?.members ?? [];
       const matched: number[] = [];
       for (const member of channelMembers) {
-        const memberName = (member.display_name ?? member.name ?? '').toLowerCase().replace(/\s+/g, '');
-        const memberNameRaw = (member.display_name ?? member.name ?? '').toLowerCase();
-        if (names.has(memberName) || names.has(memberNameRaw)) {
+        const displayName = (member.display_name ?? member.name ?? '').toLowerCase();
+        // Match with spaces removed (e.g. "John Doe" → "johndoe")
+        const nameNoSpaces = displayName.replace(/\s+/g, '');
+        // Match with spaces replaced by dots or dashes
+        const nameDot = displayName.replace(/\s+/g, '.');
+        const nameDash = displayName.replace(/\s+/g, '-');
+        // Also match first word only (first name)
+        const firstName = displayName.split(/\s+/)[0];
+
+        if (
+          names.has(displayName) ||
+          names.has(nameNoSpaces) ||
+          names.has(nameDot) ||
+          names.has(nameDash) ||
+          names.has(firstName)
+        ) {
           matched.push(member.id);
           await this.mentionRepository.save(
             this.mentionRepository.create({ message_id: messageId, mentioned_user_id: member.id, type: 'user' }),
           );
         }
       }
-      if (matched.length > 0) results.push({ type: 'user', userIds: matched });
+      if (matched.length > 0) results.push({ type: 'user', userIds: matched, notifyType: 'user' });
     }
 
     return results;
@@ -402,6 +441,18 @@ export class MessagesService {
   async getSenderName(userId: number): Promise<string> {
     const user = await this.userRepository.findOne({ where: { id: userId } });
     return user?.display_name ?? user?.name ?? 'Unknown';
+  }
+
+  /** Returns the creator_id of the workspace that owns the given channel, or null. */
+  async getWorkspaceCreatorId(channelId: number): Promise<number | null> {
+    const channel = await this.channelRepository.findOne({ where: { id: channelId }, select: { workspace_id: true } });
+    if (!channel?.workspace_id) return null;
+    // Find the general channel creator as workspace admin proxy
+    const general = await this.channelRepository.findOne({
+      where: { workspace_id: channel.workspace_id, name: 'general' },
+      relations: { creator: true },
+    });
+    return general?.creator?.id ?? null;
   }
 
   async getChannelMembers(channelId: number) {
