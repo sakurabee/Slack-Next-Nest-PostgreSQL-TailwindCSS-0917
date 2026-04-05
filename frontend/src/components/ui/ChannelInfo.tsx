@@ -122,6 +122,7 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
                 setMembers(res.members ?? []);
                 setShowAddPeople(false);
                 setAddQuery('');
+                await refreshChannels();
             }
         } finally {
             setAddLoading(false);
@@ -133,7 +134,11 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
         setRemoveLoadingId(userId);
         try {
             const res = await api.delete(`/channel/${channelNumericId}/members/${userId}`) as any;
-            if (res?.ok) setMembers(res.members ?? []);
+            if (res?.ok) {
+                setMembers(res.members ?? []);
+                // Refresh channel list so the header member count updates immediately
+                await refreshChannels();
+            }
         } finally {
             setRemoveLoadingId(null);
         }
