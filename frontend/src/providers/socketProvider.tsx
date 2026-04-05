@@ -3,11 +3,15 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 
+type WorkspaceUpdate = { workspace_id: number; name: string; avatar: string | null };
+
 type SocketContextType = {
   socket: Socket | null;
+  /** Latest workspace update received via socket */
+  workspaceUpdate: WorkspaceUpdate | null;
 };
 
-const SocketContext = createContext<SocketContextType>({ socket: null });
+const SocketContext = createContext<SocketContextType>({ socket: null, workspaceUpdate: null });
 
 export const useSocket = () => useContext(SocketContext);
 
@@ -21,10 +25,10 @@ function socketBaseUrl() {
 export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const [socket, setSocket] = useState<Socket | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [workspaceUpdate, setWorkspaceUpdate] = useState<WorkspaceUpdate | null>(null);
   const lastEmittedStatus = useRef<string | null>(null);
   const lastEmitTime = useRef<number>(0);
 
-  // Read token from localStorage and watch for changes (login/logout)
   useEffect(() => {
     const read = () => setToken(localStorage.getItem("accessToken"));
     read();
@@ -36,13 +40,16 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  // Re-create socket whenever the token changes
   useEffect(() => {
+    const workspaceId = typeof window !== "undefined"
+      ? localStorage.getItem("currentWorkspaceId")
+      : null;
+
     const instance = io(socketBaseUrl(), {
       transports: ["polling", "websocket"],
       withCredentials: true,
       reconnection: true,
-      auth: { token },
+      auth: { token, workspaceId: workspaceId ? Number(workspaceId) : undefined },
     });
 
     setSocket(instance);
@@ -57,6 +64,11 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
     instance.on("connect", () => {
       emitStatus("online");
+      // Also join workspace room explicitly after connect
+      const wsId = typeof window !== "undefined"
+        ? Number(localStorage.getItem("currentWorkspaceId"))
+        : 0;
+      if (wsId) instance.emit("JOIN_WORKSPACE", { workspace_id: wsId });
     });
 
     // Admin removed this user from the workspace — force logout
@@ -66,6 +78,20 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       localStorage.removeItem("user");
       localStorage.removeItem("currentWorkspaceId");
       window.location.href = "/auth/login?reason=removed";
+    });
+
+    // Workspace was deleted by admin
+    instance.on("WORKSPACE_DELETED", () => {
+      instance.disconnect();
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("user");
+      localStorage.removeItem("currentWorkspaceId");
+      window.location.href = "/auth/login?reason=workspace_deleted";
+    });
+
+    // Workspace name/avatar updated
+    instance.on("WORKSPACE_UPDATED", (data: WorkspaceUpdate) => {
+      setWorkspaceUpdate(data);
     });
 
     // Admin blocked this user — reload so UI reflects blocked state
@@ -97,7 +123,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   }, [token]);
 
   return (
-    <SocketContext.Provider value={{ socket }}>
+    <SocketContext.Provider value={{ socket, workspaceUpdate }}>
       {children}
     </SocketContext.Provider>
   );

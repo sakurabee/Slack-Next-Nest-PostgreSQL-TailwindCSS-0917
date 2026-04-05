@@ -4,6 +4,7 @@
 
 type Props = {
     onManageMembers?: () => void;
+    onEditWorkspace?: () => void;
 };
 
 const adminMenuItems = [
@@ -16,7 +17,7 @@ const adminMenuItems = [
     "Workspace analytics",
 ];
 
-export default function AdminToolsPanel({ onManageMembers }: Props) {
+export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Props) {
     return (
         <div className="w-[320px] p-3 font-sans rounded-xl bg-white shadow-2xl border border-gray-200 overflow-hidden py-3">
             {/* Header */}
@@ -53,7 +54,9 @@ export default function AdminToolsPanel({ onManageMembers }: Props) {
                 Workspace settings
             </button>
 
-            <button className="flex w-full items-center justify-between px-4 py-1.5 text-[15px] text-gray-800 hover:bg-gray-100">
+            <button
+                onClick={onEditWorkspace}
+                className="flex w-full items-center justify-between px-4 py-1.5 text-[15px] text-gray-800 hover:bg-gray-100">
                 <span className="flex items-center gap-2">
                     <svg className="h-4 w-4 shrink-0 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H9v-2a2 2 0 01.586-1.414z" />

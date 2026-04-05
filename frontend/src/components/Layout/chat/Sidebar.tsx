@@ -14,6 +14,8 @@ import { useChannel } from "@/hooks/useChannel";
 import { resolveMediaUrl } from "@/lib/utils";
 import InvitePeopleModal from "@/components/ui/Modal/InvitePeopleModal";
 import ManageMembersModal from "@/components/ui/Admin/ManageMembersModal";
+import EditWorkspaceModal from "@/components/ui/Admin/EditWorkspaceModal";
+import { useSocket } from "@/providers/socketProvider";
 import { api } from "@/services/api";
 
 const menus = [
@@ -33,6 +35,7 @@ type Props = {
 export default function Sidebar({ onOpenProfile }: Props) {
   const { user } = useAuth();
   const { currentWorkspaceId } = useChannel();
+  const { workspaceUpdate } = useSocket();
   const [activeMenu, setActiveMenu] = useState<MenuKey>("home");
   const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
   const [showMenuItems, setShowMenuItems] = useState(false);
@@ -41,8 +44,10 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const [workspaceInitial, setWorkspaceInitial] = useState("W");
   const [workspaceId, setWorkspaceId] = useState<number | undefined>(undefined);
   const [workspaceName, setWorkspaceName] = useState<string | undefined>(undefined);
+  const [workspaceAvatar, setWorkspaceAvatar] = useState<string | null>(null);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showManageMembers, setShowManageMembers] = useState(false);
+  const [showEditWorkspace, setShowEditWorkspace] = useState(false);
   const [isWorkspaceAdmin, setIsWorkspaceAdmin] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const adminHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -58,12 +63,21 @@ export default function Sidebar({ onOpenProfile }: Props) {
           setWorkspaceInitial(res.workspace.name.charAt(0).toUpperCase());
           setWorkspaceId(res.workspace.id);
           setWorkspaceName(res.workspace.name);
+          setWorkspaceAvatar(res.workspace.avatar ?? null);
           const creatorId = res.workspace.creator?.id ?? res.workspace.creator_id;
           setIsWorkspaceAdmin(userId != null && Number(creatorId) === userId);
         }
       })
       .catch(() => { });
   }, [userId, currentWorkspaceId]);
+
+  // React to real-time workspace updates from socket
+  useEffect(() => {
+    if (!workspaceUpdate || workspaceUpdate.workspace_id !== workspaceId) return;
+    setWorkspaceName(workspaceUpdate.name);
+    setWorkspaceInitial(workspaceUpdate.name.charAt(0).toUpperCase());
+    setWorkspaceAvatar(workspaceUpdate.avatar);
+  }, [workspaceUpdate, workspaceId]);
 
   const handleMouseEnter = (key: MenuKey) => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -103,8 +117,13 @@ export default function Sidebar({ onOpenProfile }: Props) {
   return (
     <aside className="h-[calc(100vh-40px)] w-18 bg-[#3f0e40] flex flex-col items-center py-4 justify-between relative">
       <div className="flex flex-col items-center">
-        <div className="w-10 h-10 rounded-lg bg-[#877688] flex items-center justify-center font-semibold cursor-pointer">
-          {workspaceInitial}
+        <div className="w-10 h-10 rounded-lg bg-[#877688] flex items-center justify-center font-semibold cursor-pointer overflow-hidden">
+          {workspaceAvatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={resolveMediaUrl(workspaceAvatar) ?? ""} alt="workspace"
+              className="w-full h-full object-cover"
+              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+          ) : workspaceInitial}
         </div>
 
         <nav className="flex flex-col items-center gap-2 mt-4">
@@ -194,6 +213,7 @@ export default function Sidebar({ onOpenProfile }: Props) {
               >
                 <AdminToolsPanel
                   onManageMembers={() => { setShowAdmin(false); setShowManageMembers(true); }}
+                  onEditWorkspace={() => { setShowAdmin(false); setShowEditWorkspace(true); }}
                 />
               </div>
             )}
@@ -243,6 +263,26 @@ export default function Sidebar({ onOpenProfile }: Props) {
         workspaceId={workspaceId}
         workspaceName={workspaceName}
         currentUserId={userId}
+      />
+
+      {/* EditWorkspaceModal */}
+      <EditWorkspaceModal
+        open={showEditWorkspace}
+        onClose={() => setShowEditWorkspace(false)}
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+        workspaceAvatar={workspaceAvatar}
+        onUpdated={(name, avatar) => {
+          setWorkspaceName(name);
+          setWorkspaceInitial(name.charAt(0).toUpperCase());
+          setWorkspaceAvatar(avatar);
+        }}
+        onDeleted={() => {
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("user");
+          localStorage.removeItem("currentWorkspaceId");
+          window.location.href = "/auth/login?reason=workspace_deleted";
+        }}
       />
 
       {/* MenuItems — anchored above avatar, left-aligned to right edge of sidebar */}
