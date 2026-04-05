@@ -429,6 +429,23 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       console.error('[socket error]', err);
     });
 
+    socket.on('MEMBER_JOINED', (data: { channel_id: number; channel_name: string; user_id: number; user_name: string }) => {
+      if (!data?.channel_id) return;
+      const systemMessage: ChannelMessage = {
+        id: Date.now() * -1, // negative id to avoid collision with real messages
+        content: `joined new member ( ${data.user_name})#${data.channel_name}`,
+        sender_id: data.user_id,
+        channel_id: data.channel_id,
+        parent_id: null,
+        created_at: new Date().toISOString(),
+        is_system: true,
+      } as ChannelMessage & { is_system: boolean };
+      setMessagesByChannel((prev) => ({
+        ...prev,
+        [data.channel_id]: [...(prev[data.channel_id] ?? []), systemMessage],
+      }));
+    });
+
     return () => {
       socket.off(EVENT.MESSAGE_CREATED, handleMessageCreated);
       socket.off(EVENT.MESSAGE_UPDATED, handleMessageUpdated);
@@ -439,6 +456,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       socket.off('MESSAGE_THREAD_PREVIEW', handleThreadPreview);
       socket.off('MENTION_NOTIFY');
       socket.off('ERROR');
+      socket.off('MEMBER_JOINED');
     };
   }, [socket, activeThreadParent]);
 

@@ -48,6 +48,8 @@ export type ChannelMessage = {
   /** Nest returns `emoticons` relation from DB */
   emoticons?: MessageEmoticon[];
   files?: MessageFile[];
+  /** True for synthetic system notifications (e.g. member joined) — never persisted */
+  is_system?: boolean;
 };
 
 export type MessageCreatePayload = {

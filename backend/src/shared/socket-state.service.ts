@@ -53,4 +53,13 @@ export class SocketStateService {
             this._server?.to(this.userRoom(uid)).emit('WORKSPACE_DELETED', { workspace_id: workspaceId });
         }
     }
+
+    notifyMemberJoined(channelId: number, channelName: string, userId: number, userName: string) {
+        this._server?.to(`channel:${channelId}`).emit('MEMBER_JOINED', {
+            channel_id: channelId,
+            channel_name: channelName,
+            user_id: userId,
+            user_name: userName,
+        });
+    }
 }

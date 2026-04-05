@@ -19,6 +19,7 @@ import { RenameChannelDto } from './dto/rename-channel.dto';
 import { AddMemberDto } from './dto/add-member.dto';
 import { ChannelsService } from './channels.service';
 import { WorkspaceMemberSuspension, RestrictionFlag, isActionBlocked } from '../workspaces/entities/workspace-member-suspension.entity';
+import { SocketStateService } from '../shared/socket-state.service';
 
 function mapMember(m: User) {
   return {
@@ -37,6 +38,7 @@ export class ChannelsController {
     private readonly channelsService: ChannelsService,
     @InjectRepository(WorkspaceMemberSuspension)
     private readonly suspensionsRepo: Repository<WorkspaceMemberSuspension>,
+    private readonly socketStateService: SocketStateService,
   ) { }
 
   private async isActionBlocked(userId: number, workspaceId: number, flag: RestrictionFlag): Promise<boolean> {
@@ -182,6 +184,12 @@ export class ChannelsController {
     const userId = Number((req as any)?.user?.sub);
     if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
     const channel = await this.channelsService.addMember(id, body.user_id, userId);
+    // Notify all users currently in the channel room
+    const newMember = (channel.members ?? []).find((m) => m.id === body.user_id);
+    if (newMember) {
+      const displayName = (newMember as any).display_name ?? newMember.name ?? `User ${newMember.id}`;
+      this.socketStateService.notifyMemberJoined(id, channel.name, newMember.id, displayName);
+    }
     return {
       ok: true,
       members: (channel.members ?? []).map(mapMember),
