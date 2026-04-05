@@ -161,7 +161,7 @@ export class WorkspacesService {
     }
 
     async deleteWorkspace(workspaceId: number) {
-        const workspace = await this.workspacesRepo.findOne({ where: { id: workspaceId } });
+        const workspace = await this.workspacesRepo.findOne({ where: { id: workspaceId }, relations: { members: true } });
         if (!workspace) throw new NotFoundException('Workspace not found');
         await this.channelsRepo.delete({ workspace_id: workspaceId });
         await this.invitesRepo.delete({ workspace_id: workspaceId });

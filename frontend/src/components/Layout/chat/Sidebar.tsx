@@ -197,6 +197,10 @@ export default function Sidebar({ onOpenProfile }: Props) {
                     setShowAdmin(false);
                     setShowManageMembers(true);
                   }}
+                  onEditWorkspace={() => {
+                    setShowAdmin(false);
+                    setShowEditWorkspace(true);
+                  }}
                 />
               </div>
             )}

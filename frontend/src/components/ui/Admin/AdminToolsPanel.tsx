@@ -30,7 +30,7 @@ export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Pr
             <div className="mx-3 mb-2 flex items-center justify-between rounded-lg px-1 py-2">
                 <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#ffffff] shadow-lg">
-                        <img src="/slack.png" alt="" width={16} height={16}/>
+                        <img src="/slack.png" alt="" width={16} height={16} />
                     </div>
                     <div>
                         <p className="text-[12px] text-gray-500 leading-none">Current plan</p>
@@ -47,13 +47,13 @@ export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Pr
 
             {/* Static items */}
             <button className="flex w-full items-center gap-2 px-4 py-1.5 text-[15px] font-medium text-[#1D1C1D] hover:bg-gray-100">
-                <img src="/sidebar/workspace.svg" alt="" width={16} height={16} className="opacity-70"/>
+                <img src="/sidebar/workspace.svg" alt="" width={16} height={16} className="opacity-70" />
                 Workspace settings
             </button>
 
-            <button className="flex w-full items-center justify-between px-4 py-1.5 text-[15px] font-medium text-[#1D1C1D] hover:bg-gray-100">
+            <button onClick={onEditWorkspace} className="flex w-full items-center justify-between px-4 py-1.5 text-[15px] font-medium text-[#1D1C1D] hover:bg-gray-100">
                 <span className="flex items-center gap-2">
-                    <img src="/sidebar/edit_workspace.svg" alt="" width={16} height={16} className="opacity-70"/>
+                    <img src="/sidebar/edit_workspace.svg" alt="" width={16} height={16} className="opacity-70" />
                     Edit workspace
                 </span>
                 <svg className="h-3.5 w-3.5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
