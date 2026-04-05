@@ -9,9 +9,6 @@ import { useSocket } from "@/providers/socketProvider";
 import { useChannel } from "@/hooks/useChannel";
 import { Tooltip } from "../Tooltip"; // adjust path if needed
 import { emoticonCatalog, emoticonImagePath } from "@/temp/emoticonCatalog";
-import {
-  LuType, LuSmile, LuAtSign, LuVideo, LuMic, LuSlash, LuSend, LuChevronDown,
-} from "react-icons/lu";
 
 /* ── emoji lookup ── */
 const emoticonByCode = new Map(emoticonCatalog.map((e) => [e.code, e]));
@@ -325,15 +322,15 @@ export default function MessageInput({
     setIsEmpty(true);
     savedRangeRef.current = null;
   }
-
+  const [isKeyDown, setIsKeyDown] = useState(false)
   const canSend = !isEmpty || attachedFiles.length > 0;
 
   return (
-    <div className="px-5 pb-6">
-      <div className="w-full border h-29.5 border-gray-300 rounded-lg bg-[var(--background)] text-[var(--foreground)]">
+    <div className="px-5 pb-6 ">
+      <div className="w-full border border-[#E2E2E2] rounded-lg bg-[var(--background)] text-[var(--foreground)] transition-colors focus-within:border-gray-400">
 
         {/* Top formatting toolbar */}
-        <div className="flex items-center gap-3 px-3 h-9.5 bg-gray-100 rounded-t-lg pt-2 pb-1 border-b border-[#F8F8F8]">
+        <div className="flex items-center gap-3 px-3 bg-[#F8F8F8] rounded-t-lg pt-2 pb-1 ">
           {topToolbar.map((item, i) => {
             if (item === "divider") {
               return <span key={i} className="text-gray-300 text-xl select-none">|</span>;
@@ -391,6 +388,7 @@ export default function MessageInput({
             onKeyUp={saveSelection}
             onMouseUp={saveSelection}
             onKeyDown={(e) => {
+            setIsKeyDown(true)
               if (e.key === "Escape") { setMentionQuery(null); setEmojiOpen(false); return; }
 
               // Mention picker keyboard navigation
@@ -440,8 +438,8 @@ export default function MessageInput({
             <Attach onUpload={(f) => setAttachedFiles((p) => [...p, f])} />
 
             <Tooltip text="Text formatting">
-              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
-                <img src="/images/MessageInput/Aa.svg" alt="" className="w-4.5 h-4.5" />
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500 cursor-pointer">
+                <img src="/images/MessageInput/Aa.svg" alt="" className="w-4.5 h-4.5 border-b border-black opacity-80 " />
               </button>
             </Tooltip>
 
@@ -452,10 +450,10 @@ export default function MessageInput({
                   saveSelection();
                   setEmojiOpen((o) => !o);
                 }}
-                className={`flex items-center justify-center w-7 h-7 rounded transition-colors ${emojiOpen ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100"
+                className={`flex items-center justify-center w-7 h-7 cursor-pointer rounded transition-colors ${emojiOpen ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100"
                   }`}
               >
-                <img src="/images/MessageInput/smile.svg" alt="" className="w-4.5 h-4.5" />
+                <img src="/images/MessageInput/smile.svg" alt="" className="w-4.5 h-4.5 opacity-80" />
               </button>
             </Tooltip>
 
@@ -466,31 +464,31 @@ export default function MessageInput({
                   saveSelection();
                   openMentionPicker();
                 }}
-                className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500"
+                className="flex items-center justify-center w-7 h-7 rounded cursor-pointer hover:bg-gray-100  text-gray-500"
               >
-                <img src="/images/MessageInput/LuAtSign.svg" alt="" className="w-4.5 h-4.5" />
+                <img src="/images/MessageInput/LuAtSign.svg" alt="" className="w-4.5 h-4.5 opacity-80" />
               </button>
             </Tooltip>
 
             <span className="text-gray-300 mx-1 text-xl select-none">|</span>
 
             <Tooltip text="Video clip">
-              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
-                <img src="/images/MessageInput/LuVideo.svg" alt="" className="w-4.5 h-4.5" />
+              <button className="flex items-center justify-center w-7 h-7 rounded cursor-pointer hover:bg-gray-100 text-gray-500">
+                <img src="/images/MessageInput/LuVideo.svg" alt="" className="w-4.5 h-4.5 opacity-80" />
               </button>
             </Tooltip>
 
             <Tooltip text="Voice message">
-              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
-                <img src="/images/MessageInput/LuMic.svg" alt="" className="w-4.5 h-4.5" />
+              <button className="flex items-center justify-center w-7 h-7 rounded  cursor-pointer hover:bg-gray-100 text-gray-500">
+                <img src="/images/MessageInput/LuMic.svg" alt="" className="w-4.5 h-4.5 opacity-80" />
               </button>
             </Tooltip>
 
             <span className="text-gray-300 mx-1 text-xl select-none">|</span>
 
             <Tooltip text="Shortcuts">
-              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
-                <img src="/images/MessageInput/LuSlash.svg" alt="" className="w-4.5 h-4.5" />
+              <button className="flex items-center justify-center w-7 h-7 rounded cursor-pointer hover:bg-gray-100 text-gray-500">
+                <img src="/images/MessageInput/LuSlash.svg" alt="" className="w-4.5 h-4.5 opacity-80" />
               </button>
             </Tooltip>
           </div>
@@ -504,11 +502,16 @@ export default function MessageInput({
                 }}
                 disabled={!canSend}
                 className={`flex items-center justify-center w-8 rounded-l-md transition-colors ${canSend
-                  ? "bg-[#007a5a] hover:bg-[#148567] h-8 text-white cursor-pointer"
-                  : "border-gray-400 border-r text-gray-400 cursor-not-allowed"
+                  ? "bg-[#007a5a] hover:bg-[#148567] h-7 text-white cursor-pointer"
+                  : "border-gray-500 border-r opacity-30 text-gray-400 cursor-not-allowed"
                   }`}
               >
-                <img src="/images/MessageInput/Lusend.svg" alt="" className="w-4.5 h-4.5" />
+                <img
+                  src="/images/MessageInput/Lusend.svg"
+                  alt=""
+                  className={`w-4.5 h-4.5 ${canSend ? "invert" : ""
+                    }`}
+                />
               </button>
             </Tooltip>
 
@@ -516,11 +519,16 @@ export default function MessageInput({
               <button
                 disabled={!canSend}
                 className={`flex items-center justify-center w-6 rounded-r-md border-l border-white/30 transition-colors ${canSend
-                  ? "bg-[#007a5a] hover:bg-[#148567] h-8 text-white cursor-pointer"
-                  : "text-gray-400  cursor-not-allowed"
+                  ? "bg-[#007a5a] hover:bg-[#148567] h-7 text-white cursor-pointer"
+                  : "opacity-30 cursor-not-allowed"
                   }`}
               >
-                <img src="/images/MessageInput/downdirection.svg" alt="" className="w-4.5 h-4.5" />
+                <img
+                  src="/images/MessageInput/downdirection.svg"
+                  alt=""
+                  className={`w-4.5 h-4.5 ${canSend ? "invert" : ""
+                    }`}
+                />
               </button>
             </Tooltip>
           </div>

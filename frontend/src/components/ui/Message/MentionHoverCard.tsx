@@ -83,23 +83,23 @@ export default function MentionHoverCard({ user, anchorRect, onMouseLeave, onMou
             onMouseLeave={onMouseLeave}
         >
             {/* Top section — avatar + name */}
-            <div className="flex items-start gap-3 p-4 pb-3">
-                <div className="relative shrink-0">
+            <div className="flex items-center gap-3 p-4 pb-3 border-b border-gray-200 my-3">
+                <div className="relative shrink-0 ">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         src={avatarSrc}
                         alt={displayName}
-                        className="w-14 h-14 rounded-lg object-cover cursor-pointer"
+                        className="w-18 h-18 rounded-lg object-cover cursor-pointer"
                         onClick={onViewProfile}
                     />
-                    <span className={`absolute -right-1 -bottom-1 w-3.5 h-3.5 rounded-full border-2 border-white ${statusDot(user.status)}`} />
                 </div>
                 <div className="flex-1 min-w-0">
                     <button
                         onClick={onViewProfile}
-                        className="text-[16px] font-bold text-[#1d1c1d] hover:underline text-left leading-tight"
+                        className="relative text-[16px] font-bold text-[#1d1c1d] hover:underline text-left leading-tight"
                     >
                         {displayName}
+                    <span className={`absolute -right-5 bottom-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${statusDot(user.status)}`} />
                     </button>
                     {user.status && user.status !== "online" && user.status !== "offline" && (
                         <p className="text-[13px] text-gray-500 mt-0.5 truncate">{user.status}</p>
@@ -109,7 +109,9 @@ export default function MentionHoverCard({ user, anchorRect, onMouseLeave, onMou
 
             {/* Local time */}
             <div className="flex items-center gap-2 px-4 pb-3 text-[13px] text-gray-600">
-                <span>🕐</span>
+                <span>
+                    <img src="/images/profilePanel/clock.svg" alt="" className="w-5 h-5"/>
+                </span>
                 <span>{localTime()}</span>
             </div>
 
@@ -119,17 +121,23 @@ export default function MentionHoverCard({ user, anchorRect, onMouseLeave, onMou
                     onClick={handleMessage}
                     className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg text-[13px] font-semibold text-[#1d1c1d] hover:bg-gray-100 transition cursor-pointer"
                 >
-                    <span>💬</span> Message
+                    <span>
+                        <img src="/images/profilePanel/message.svg" alt="" className="w-5 h-5"/>
+                    </span> Message
                 </button>
                 <button
                     className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg text-[13px] font-semibold text-[#1d1c1d] hover:bg-gray-100 transition cursor-pointer"
                 >
-                    <span>🎧</span> Huddle <span className="text-[10px] text-gray-400">▾</span>
+                    <span>
+                        <img src="/images/profilePanel/resiba.svg" alt="" className="w-5 h-5"/>    
+                    </span> Huddle <span className="text-[10px] text-gray-400">▾</span>
                 </button>
                 <button
                     className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg text-[13px] font-semibold text-[#1d1c1d] hover:bg-gray-100 transition cursor-pointer"
                 >
-                    <span>👤</span> VIP
+                    <span>
+                        <img src="/images/profilePanel/plusUser.svg" alt="" className="w-5 h-5"/>    
+                    </span> VIP
                 </button>
             </div>
         </div>
