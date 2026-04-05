@@ -357,8 +357,8 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
               <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
                 <span>Press <kbd className="bg-gray-100 border border-gray-300 rounded px-1">Enter</kbd> to save, <kbd className="bg-gray-100 border border-gray-300 rounded px-1">Esc</kbd> to cancel</span>
                 <div className="ml-auto flex gap-2">
-                  <button onClick={handleCancelEdit} className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-100 text-[#1d1c1d]">Cancel</button>
-                  <button onClick={handleSaveEdit} className="px-3 py-1 rounded bg-[#007a5a] hover:bg-[#006649] text-white font-medium">Save</button>
+                  <button onClick={handleCancelEdit} className="px-3 py-1 rounded border border-gray-300 hover:bg-gray-100 text-[#1d1c1d] cursor-pointer">Cancel</button>
+                  <button onClick={handleSaveEdit} className="px-3 py-1 rounded bg-[#007a5a] hover:bg-[#006649] text-white font-medium cursor-pointer">Save</button>
                 </div>
               </div>
             </div>

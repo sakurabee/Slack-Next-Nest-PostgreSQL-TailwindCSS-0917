@@ -63,7 +63,7 @@ export default function MessageContextMenu({
           <Divider />
           <button
             onClick={onDelete}
-            className="group w-full flex items-center justify-between px-3 h-[32px] hover:bg-[#e01e5a]"
+            className="group w-full flex items-center justify-between px-3 h-[32px] hover:bg-[#e01e5a] cursor-pointer"
           >
             <span className="text-[#e01e5a] group-hover:text-white font-medium">
               Delete message…
@@ -94,7 +94,7 @@ function MenuItem({
   return (
     <button
       onClick={onClick}
-      className="group w-full flex items-center justify-between px-3 h-[32px] hover:bg-[#1264a3]"
+      className="group w-full flex items-center justify-between px-3 h-[32px] hover:bg-[#1264a3] cursor-pointer"
     >
       <div className="flex items-center gap-2">
         {children && <IconWrapper>{children}</IconWrapper>}

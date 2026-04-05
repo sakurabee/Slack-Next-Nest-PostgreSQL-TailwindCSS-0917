@@ -58,7 +58,7 @@ function useClickOutside(ref: React.RefObject<HTMLElement | null>, onClose: () =
 const ChatSidebar = ({ setOpen }: Props) => {
   const router = useRouter();
   const { closePanel } = usePanel();
-  const { closeThread } = useMessage();
+  const { closeThread, unreadByChannel } = useMessage();
   const {
     channels: allChannels,
     refreshChannels,
@@ -84,6 +84,32 @@ const ChatSidebar = ({ setOpen }: Props) => {
     }
     return map;
   }, [dms, peers]);
+
+  // Sort channels: unread first (by unread count desc), then alphabetical
+  const sortedChannels = useMemo(() => {
+    return [...channels].sort((a, b) => {
+      const ua = unreadByChannel[a.id] ?? 0;
+      const ub = unreadByChannel[b.id] ?? 0;
+      if (ua > 0 && ub === 0) return -1;
+      if (ub > 0 && ua === 0) return 1;
+      return a.displayName.localeCompare(b.displayName);
+    });
+  }, [channels, unreadByChannel]);
+
+  // Sort DM peers: unread first, then alphabetical by display name
+  const sortedPeers = useMemo(() => {
+    return [...peers].sort((a, b) => {
+      const dmA = peerChannelMap[a.id];
+      const dmB = peerChannelMap[b.id];
+      const ua = dmA != null ? (unreadByChannel[dmA] ?? 0) : 0;
+      const ub = dmB != null ? (unreadByChannel[dmB] ?? 0) : 0;
+      if (ua > 0 && ub === 0) return -1;
+      if (ub > 0 && ua === 0) return 1;
+      const nameA = a.display_name || a.name || "";
+      const nameB = b.display_name || b.name || "";
+      return nameA.localeCompare(nameB);
+    });
+  }, [peers, peerChannelMap, unreadByChannel]);
 
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [showChannelOptions, setShowChannelOptions] = useState(false);
@@ -208,7 +234,7 @@ const ChatSidebar = ({ setOpen }: Props) => {
           className="fixed z-[9999]"
           style={{ top: workspacePos.top, left: workspacePos.left }}
         >
-          <WorkspaceMenu />
+          <WorkspaceMenu onClose={closeWorkspace} />
         </div>,
         document.body
       )}
@@ -269,11 +295,11 @@ const ChatSidebar = ({ setOpen }: Props) => {
             </div>
           ))}
         </section>
-        <ChannelList type={"Channel"} channels={channels} onPlusClick={setOpen} />
+        <ChannelList type={"Channel"} channels={sortedChannels} onPlusClick={setOpen} />
         <ChannelList
           type={"DirectMsg"}
           channels={[]}
-          dmPeers={peers}
+          dmPeers={sortedPeers}
           peerChannelMap={peerChannelMap}
           onOpenDmWithPeer={(id) => void openDmWithPeer(id)}
         />

@@ -34,7 +34,7 @@ type OtherWorkspace = {
   creator_email?: string | null;
 };
 
-export const WorkspaceMenu: React.FC = () => {
+export const WorkspaceMenu: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
   const [open, setOpen] = useState<string | null>(null);
   const [workspaceInfo, setWorkspaceInfo] = useState<WorkspaceInfo | null>(null);
   const [otherWorkspaces, setOtherWorkspaces] = useState<OtherWorkspace[]>([]);
@@ -73,6 +73,7 @@ export const WorkspaceMenu: React.FC = () => {
   const initial = workspaceName.charAt(0).toUpperCase();
 
   const switchWorkspace = (ws: OtherWorkspace) => {
+    onClose?.();
     // Update context so ChannelProvider re-fetches channels automatically
     setCurrentWorkspaceId(ws.id);
     setCurrentChannel(0 as any); // reset so the new workspace's first channel gets selected
@@ -90,28 +91,29 @@ export const WorkspaceMenu: React.FC = () => {
   };
 
   const menuList: Item[] = [
-    { label: `Invite people to ${workspaceName}`, onClick: () => { } },
+    { label: `Invite people to ${workspaceName}`, onClick: () => { onClose?.(); } },
     "divider",
-    { label: "Preferences" },
+    { label: "Preferences", onClick: () => { onClose?.(); } },
     {
       label: "Tools & settings",
       submenu: [
-        { label: "Tools" },
-        { label: "Customize workspace" },
-        { label: "Workflow Builder" },
-        { label: "Workspace analytics", icon: "/images/WorkspaceMenu/menu-item(dark).svg" },
+        { label: "Tools", onClick: () => { onClose?.(); } },
+        { label: "Customize workspace", onClick: () => { onClose?.(); } },
+        { label: "Workflow Builder", onClick: () => { onClose?.(); } },
+        { label: "Workspace analytics", icon: "/images/WorkspaceMenu/menu-item(dark).svg", onClick: () => { onClose?.(); } },
         "divider",
-        { label: "Administration" },
-        { label: "Manage apps" },
+        { label: "Administration", onClick: () => { onClose?.(); } },
+        { label: "Manage apps", onClick: () => { onClose?.(); } },
       ],
     },
     "divider",
-    { label: "Open the desktop app", icon: "/images/WorkspaceMenu/slack_hash_128-357251d.png" },
-    { label: "Get the mobile app", icon: "/images/WorkspaceMenu/phone.svg" },
+    { label: "Open the desktop app", icon: "/images/WorkspaceMenu/slack_hash_128-357251d.png", onClick: () => { onClose?.(); } },
+    { label: "Get the mobile app", icon: "/images/WorkspaceMenu/phone.svg", onClick: () => { onClose?.(); } },
     "divider",
     {
       label: "Sign out",
       onClick: () => {
+        onClose?.();
         logout();
         router.push("/auth");
       },
@@ -119,7 +121,10 @@ export const WorkspaceMenu: React.FC = () => {
   ];
 
   return (
-    <div className="w-[344px] bg-[#faf8f8] text-[#4b4a4a] rounded-lg border border-[#e9e8e8d7] shadow-xl p-3">
+    <div
+      className="w-[344px] bg-[#faf8f8] text-[#4b4a4a] rounded-lg border border-[#e9e8e8d7] shadow-xl p-3"
+      onMouseLeave={() => { setOpen(null); onClose?.(); }}
+    >
       {/* Header — workspace name + creator email */}
       <div className="flex items-center gap-3 px-2 py-2">
         <div className="w-[36px] h-[36px] rounded-md bg-[#8f8f8f] flex items-center justify-center text-[#dddbdb] text-sm font-semibold shrink-0">
@@ -167,7 +172,7 @@ export const WorkspaceMenu: React.FC = () => {
         {/* Add a workspace */}
         <div
           className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-[#f0eef0] cursor-pointer"
-          onClick={() => router.push("/auth/workspace/name")}
+          onClick={() => { onClose?.(); router.push("/auth/workspace/name"); }}
         >
           <div className="w-[32px] h-[32px] rounded-md border-2 border-dashed border-[#aaa] flex items-center justify-center text-[#555] text-lg font-light shrink-0">
             +
@@ -220,6 +225,7 @@ export const WorkspaceMenu: React.FC = () => {
                           onClick={(e) => {
                             e.stopPropagation();
                             sub.onClick?.();
+                            onClose?.();
                           }}
                         >
                           <p className="pl-3">{sub.label}</p>

@@ -80,14 +80,14 @@ export default function HuddlesPage() {
     } catch (e) { console.error(e); }
   };
 
+  const [mounted, setMounted] = useState(false);
   const [images, setImages] = useState<string[]>([]);
 
   useEffect(() => {
+    setMounted(true);
     fetch("/api/images")
       .then(async (res) => {
-        if (!res.ok) {
-          throw new Error("API failed");
-        }
+        if (!res.ok) throw new Error("API failed");
         return res.json();
       })
       .then(setImages)
@@ -97,11 +97,11 @@ export default function HuddlesPage() {
   }, []);
 
   function getRandomImageForUser(userId: number, images: string[]) {
-  if (images.length === 0) return "/JunCen-Birdsong.jpg";
+    if (images.length === 0) return "/JunCen-Birdsong.jpg";
 
-  const index = userId % images.length;
-  return images[index];
-}
+    const index = userId % images.length;
+    return images[index];
+  }
 
 
   return (
@@ -137,7 +137,9 @@ export default function HuddlesPage() {
               </button>
             </div>
             <div className="absolete w-100 h-auto top-10 right-10 cursor-pointer">
-              <img src="/huddle.gif" alt="" className="rounded-2xl" />
+              {/* suppressHydrationWarning: browser extensions (e.g. ad blockers) mutate this img */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/huddle.gif" alt="" className="rounded-2xl" suppressHydrationWarning />
             </div>
           </div>
         </div>
@@ -170,11 +172,13 @@ export default function HuddlesPage() {
                   {/* Avatar area */}
                   <div className="relative h-[134px] bg-gray-100 flex items-center justify-center overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={getRandomImageForUser(u.id, images)}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
+                    {mounted && (
+                      <img
+                        src={getRandomImageForUser(u.id, images)}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                     <div className="absolute flex items-center gap-2">
                       <img
                         src={resolveMediaUrl(user?.avatar ?? undefined) ?? "/sidebar/init-avatar.png"}
