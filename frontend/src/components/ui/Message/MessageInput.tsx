@@ -329,20 +329,20 @@ export default function MessageInput({
   const canSend = !isEmpty || attachedFiles.length > 0;
 
   return (
-    <div className="px-4 pb-4">
-      <div className="w-full border border-gray-300 rounded-lg bg-[var(--background)] text-[var(--foreground)]">
+    <div className="px-5 pb-6">
+      <div className="w-full border h-29.5 border-gray-300 rounded-lg bg-[var(--background)] text-[var(--foreground)]">
 
         {/* Top formatting toolbar */}
-        <div className="flex items-center gap-3 px-3 bg-gray-100 rounded-t-lg pt-2 pb-1 border-b border-gray-200">
+        <div className="flex items-center gap-3 px-3 h-9.5 bg-gray-100 rounded-t-lg pt-2 pb-1 border-b border-[#F8F8F8]">
           {topToolbar.map((item, i) => {
             if (item === "divider") {
-              return <span key={i} className="text-gray-300 select-none">|</span>;
+              return <span key={i} className="text-gray-300 text-xl select-none">|</span>;
             }
 
             return (
               <Tooltip key={i} text={item.alt}>
                 <button className="w-4 h-4 flex items-center justify-center hover:opacity-70 shrink-0">
-                  <img src={item.icon} alt={item.alt} className="w-full h-full object-contain" />
+                  <img src={item.icon} alt={item.alt} className="w-full h-full opacity-40 cursor-pointer hover:opacity-90 object-contain" />
                 </button>
               </Tooltip>
             );
@@ -441,7 +441,7 @@ export default function MessageInput({
 
             <Tooltip text="Text formatting">
               <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
-                <LuType size={16} />
+                <img src="/images/MessageInput/Aa.svg" alt="" className="w-4.5 h-4.5" />
               </button>
             </Tooltip>
 
@@ -455,7 +455,7 @@ export default function MessageInput({
                 className={`flex items-center justify-center w-7 h-7 rounded transition-colors ${emojiOpen ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100"
                   }`}
               >
-                <LuSmile size={16} />
+                <img src="/images/MessageInput/smile.svg" alt="" className="w-4.5 h-4.5" />
               </button>
             </Tooltip>
 
@@ -468,29 +468,29 @@ export default function MessageInput({
                 }}
                 className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500"
               >
-                <LuAtSign size={16} />
+                <img src="/images/MessageInput/LuAtSign.svg" alt="" className="w-4.5 h-4.5" />
               </button>
             </Tooltip>
 
-            <span className="text-gray-300 mx-1 select-none">|</span>
+            <span className="text-gray-300 mx-1 text-xl select-none">|</span>
 
             <Tooltip text="Video clip">
               <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
-                <LuVideo size={16} />
+                <img src="/images/MessageInput/LuVideo.svg" alt="" className="w-4.5 h-4.5" />
               </button>
             </Tooltip>
 
             <Tooltip text="Voice message">
               <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
-                <LuMic size={16} />
+                <img src="/images/MessageInput/LuMic.svg" alt="" className="w-4.5 h-4.5" />
               </button>
             </Tooltip>
 
-            <span className="text-gray-300 mx-1 select-none">|</span>
+            <span className="text-gray-300 mx-1 text-xl select-none">|</span>
 
             <Tooltip text="Shortcuts">
               <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
-                <LuSlash size={16} />
+                <img src="/images/MessageInput/LuSlash.svg" alt="" className="w-4.5 h-4.5" />
               </button>
             </Tooltip>
           </div>
@@ -508,7 +508,7 @@ export default function MessageInput({
                   : "border-gray-400 border-r text-gray-400 cursor-not-allowed"
                   }`}
               >
-                <LuSend size={15} />
+                <img src="/images/MessageInput/Lusend.svg" alt="" className="w-4.5 h-4.5" />
               </button>
             </Tooltip>
 
@@ -516,11 +516,11 @@ export default function MessageInput({
               <button
                 disabled={!canSend}
                 className={`flex items-center justify-center w-6 rounded-r-md border-l border-white/30 transition-colors ${canSend
-                  ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer"
-                  : "text-gray-400 cursor-not-allowed"
+                  ? "bg-[#007a5a] hover:bg-[#148567] h-8 text-white cursor-pointer"
+                  : "text-gray-400  cursor-not-allowed"
                   }`}
               >
-                <LuChevronDown size={13} />
+                <img src="/images/MessageInput/downdirection.svg" alt="" className="w-4.5 h-4.5" />
               </button>
             </Tooltip>
           </div>

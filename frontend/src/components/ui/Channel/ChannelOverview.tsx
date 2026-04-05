@@ -7,6 +7,7 @@ import { useChannel } from "@/hooks/useChannel";
 import { actioncard } from "@/temp/actioncard";
 import AddPeopleModal from "@/components/ui/Channel/Card/AddPeopleModal";
 import AddDescriptionModal from "./Card/AddDescriptionModal";
+import SendEmailModal from "./Card/SendEmailModal";
 
 export default function ChannelOverview() {
     const { currentChannelTitle, channels, currentChannel } = useChannel();
@@ -58,6 +59,9 @@ export default function ChannelOverview() {
                                 else if (item.id === "description") {
                                     setOpenModal("description");
                                 }
+                                else if (item.id === "email") {
+                                    setOpenModal("email");
+                                }
 
                             }}
                         >
@@ -86,6 +90,10 @@ export default function ChannelOverview() {
 
             {openModal === "description" && (
                 <AddDescriptionModal onClose={() => setOpenModal(null)} />
+            )}
+
+            {openModal === "email" && (
+                <SendEmailModal onClose={() => setOpenModal(null)} />
             )}
         </div>
     );
