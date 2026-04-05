@@ -7,12 +7,23 @@ import { useSocket } from "@/providers/socketProvider";
 import { ChannelMessage, MessageCreatePayload, ThreadPreview } from "@/types/message";
 import { getApiBaseUrl } from "@/config/publicBackend";
 import { usePanel } from "@/providers/panelProvider";
+import { chatPath } from "@/lib/channelSlug";
+import { useRouter } from "next/navigation";
 
-/** Fire a browser desktop notification if permission is granted. */
-function fireDesktopNotification(title: string, body: string) {
+/** Fire a browser desktop notification if permission is granted.
+ *  When clicked, focuses the app window and navigates to `targetUrl` if provided.
+ */
+function fireDesktopNotification(title: string, body: string, targetUrl?: string) {
   if (typeof window === "undefined") return;
-  if (Notification.permission === "granted") {
-    new Notification(title, { body, icon: "/auth/slack_rgb.png" });
+  if (Notification.permission !== "granted") return;
+  const n = new Notification(title, { body, icon: "/auth/slack_rgb.png" });
+  if (targetUrl) {
+    n.onclick = () => {
+      window.focus();
+      // Use the Next.js router via a custom event so we can navigate from outside React
+      window.dispatchEvent(new CustomEvent("notification-navigate", { detail: { url: targetUrl } }));
+      n.close();
+    };
   }
 }
 
@@ -67,7 +78,8 @@ const EVENT = {
 export const MessageProvider = ({ children }: { children: React.ReactNode }) => {
   const { socket } = useSocket();
   const { user } = useAuth();
-  const { currentChannel } = useChannel();
+  const { currentChannel, setCurrentChannel } = useChannel();
+  const router = useRouter();
   const [messagesByChannel, setMessagesByChannel] = useState<Record<number, ChannelMessage[]>>({});
   const [threadMessagesByParent, setThreadMessagesByParent] = useState<Record<number, ChannelMessage[]>>({});
   const [threadPreviewsByParent, setThreadPreviewsByParent] = useState<Record<number, ThreadPreview>>({});
@@ -83,6 +95,16 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
   useEffect(() => {
     requestNotificationPermission();
   }, []);
+
+  // Listen for notification click navigation events dispatched by fireDesktopNotification
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const url = (e as CustomEvent<{ url: string }>).detail?.url;
+      if (url) router.push(url);
+    };
+    window.addEventListener("notification-navigate", handler);
+    return () => window.removeEventListener("notification-navigate", handler);
+  }, [router]);
 
   const senderId = useMemo(() => {
     const rawId = user?.id;
@@ -384,18 +406,23 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     socket.on(EVENT.MESSAGE_SEND, handleMessageSend);
     socket.on(EVENT.SEND_MESSAGE, handleBroadcastMessage);
     socket.on('MESSAGE_THREAD_PREVIEW', handleThreadPreview);
-    socket.on('MENTION_NOTIFY', (data: { type: string; mention_type?: string; channel_id: number; sender_id: number; sender_name?: string; channel_name?: string }) => {
+    socket.on('MENTION_NOTIFY', (data: { type: string; mention_type?: string; channel_id: number; message_id?: number; sender_id: number; sender_name?: string; channel_name?: string; is_dm?: boolean }) => {
       setMentionCount((c) => c + 1);
       const senderName = data.sender_name ?? 'Someone';
       const channelName = data.channel_name ?? 'unknown channel';
+      // Build the deep-link URL: navigate to the channel and scroll to the specific message
+      const isDM = data.is_dm ?? false;
+      const targetUrl = data.channel_id
+        ? `${chatPath(data.channel_id, isDM)}${data.message_id ? `?messageId=${data.message_id}` : ''}`
+        : undefined;
       if (data.type === 'user') {
-        fireDesktopNotification(`${senderName} mentioned you`, `in #${channelName}`);
+        fireDesktopNotification(`${senderName} mentioned you`, `in #${channelName}`, targetUrl);
       } else if (data.type === 'channel') {
-        fireDesktopNotification(`New message in #${channelName}`, `${senderName}: @channel`);
+        fireDesktopNotification(`New message in #${channelName}`, `${senderName}: @channel`, targetUrl);
       } else if (data.type === 'here') {
-        fireDesktopNotification(`New message in #${channelName}`, `${senderName}: @here`);
+        fireDesktopNotification(`New message in #${channelName}`, `${senderName}: @here`, targetUrl);
       } else if (data.type === 'everyone') {
-        fireDesktopNotification(`${senderName} notified @everyone`, `in #${channelName}`);
+        fireDesktopNotification(`${senderName} notified @everyone`, `in #${channelName}`, targetUrl);
       }
     });
     socket.on('ERROR', (err: { event?: string; message?: string }) => {
