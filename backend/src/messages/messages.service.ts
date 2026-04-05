@@ -9,6 +9,7 @@ import { Bookmark } from './entities/bookmark.entity';
 import { ScheduledMessage } from './entities/scheduled-message.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { User } from '../users/entities/user.entity';
+import { Workspace } from '../workspaces/entities/workspace.entity';
 
 type CreateMessagePayload = {
   sender_id: number;
@@ -45,6 +46,8 @@ export class MessagesService {
     private readonly channelRepository: Repository<Channel>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(Workspace)
+    private readonly workspaceRepository: Repository<Workspace>,
   ) { }
 
   private publicUser(user: User | null | undefined) {
@@ -198,8 +201,12 @@ export class MessagesService {
       relations: { creator: true },
     });
     if (!channel) throw new NotFoundException('Channel not found');
-    if (channel.creator?.id !== requesterId) {
-      throw new BadRequestException('Only the channel creator can delete all messages');
+
+    // Allow channel creator OR workspace admin (workspace creator)
+    const isChannelCreator = channel.creator?.id === requesterId;
+    const isWorkspaceAdmin = await this.isWorkspaceAdmin(channel.workspace_id, requesterId);
+    if (!isChannelCreator && !isWorkspaceAdmin) {
+      throw new BadRequestException('Only the channel creator or workspace admin can delete all messages');
     }
 
     // Fetch all message ids for this channel first
@@ -218,6 +225,43 @@ export class MessagesService {
     }
 
     return { deleted: true, channel_id: channelId };
+  }
+
+  /** Delete a single message — allowed for: message sender, channel creator, workspace admin */
+  async deleteMessageAsAdmin(messageId: number, requesterId: number) {
+    const message = await this.messageRepository.findOne({ where: { id: messageId } });
+    if (!message) throw new NotFoundException('Message not found');
+
+    if (message.sender_id === requesterId) {
+      // Own message — always allowed
+      await this.messageRepository.remove(message);
+      return { deleted: true, id: messageId, channel_id: message.channel_id };
+    }
+
+    // Check if requester is channel creator or workspace admin
+    const channel = await this.channelRepository.findOne({
+      where: { id: message.channel_id },
+      relations: { creator: true },
+    });
+    const isChannelCreator = channel?.creator?.id === requesterId;
+    const isWorkspaceAdmin = channel ? await this.isWorkspaceAdmin(channel.workspace_id, requesterId) : false;
+
+    if (!isChannelCreator && !isWorkspaceAdmin) {
+      throw new BadRequestException('You do not have permission to delete this message');
+    }
+
+    await this.messageRepository.remove(message);
+    return { deleted: true, id: messageId, channel_id: message.channel_id };
+  }
+
+  /** Check if a user is the workspace admin (workspace creator) */
+  private async isWorkspaceAdmin(workspaceId: number, userId: number): Promise<boolean> {
+    if (!workspaceId || !userId) return false;
+    const workspace = await this.workspaceRepository.findOne({
+      where: { id: workspaceId },
+      select: { creator_id: true },
+    });
+    return workspace?.creator_id === userId;
   }
 
   async createEmoticon(payload: { code: number; message_id: number; creator_id: number }) {

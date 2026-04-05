@@ -38,6 +38,8 @@ interface Props {
   isBookmarked?: boolean;
   onToggleBookmark?: () => void;
   onForward?: () => void;
+  /** Whether the current user is a workspace admin or channel creator (can delete any message) */
+  isPrivileged?: boolean;
 }
 
 const MessageActionToolbar = ({
@@ -52,6 +54,7 @@ const MessageActionToolbar = ({
   isBookmarked = false,
   onToggleBookmark,
   onForward,
+  isPrivileged = false,
 }: Props) => {
   const { user } = useAuth();
   const { toggleEmoticon } = useMessage();
@@ -151,6 +154,7 @@ const MessageActionToolbar = ({
             senderId={messageSenderId}
             currentUserId={currentUserId}
             channelId={messageChannelId}
+            isPrivileged={isPrivileged}
             onEdit={() => { closeMenu(); onEditMessage(); }}
             onDelete={() => { closeMenu(); onDeleteMessage(); }}
           />

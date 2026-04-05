@@ -7,6 +7,7 @@ import { MdOutlineAddReaction } from "react-icons/md";
 import { ChannelMessage, MessageFile } from "@/types/message";
 import { useMessage } from "@/hooks/useMessage";
 import { useAuth } from "@/hooks/useAuth";
+import { useChannel } from "@/hooks/useChannel";
 import { emoticonByNumericCode, emoticonImagePath } from "@/temp/emoticonCatalog";
 import { resolveMediaUrl } from "@/lib/utils";
 import { getApiBaseUrl } from "@/config/publicBackend";
@@ -142,6 +143,7 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
   const { user } = useAuth();
   const { statuses } = useUserStatus();
   const { openProfile } = usePanel();
+  const { channels, workspaceCreatorId } = useChannel();
 
   const sender = message.sender ?? message.user;
   // If this message was sent by the current user, override stale sender info
@@ -150,6 +152,13 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
   const displaySender = isOwnMessage
     ? { ...sender, name: user.name, display_name: user.display_name, avatar: user.avatar }
     : sender;
+
+  // Determine if current user has elevated delete privileges (workspace admin or channel creator)
+  const currentUserId = user?.id != null ? Number(user.id) : null;
+  const currentChannel = channels.find((c) => c.id === message.channel_id);
+  const isChannelCreator = currentUserId != null && currentChannel?.creator_id === currentUserId;
+  const isWorkspaceAdmin = currentUserId != null && workspaceCreatorId != null && currentUserId === workspaceCreatorId;
+  const isPrivileged = isChannelCreator || isWorkspaceAdmin;
 
   const liveStatus = statuses[sender?.id ?? 0] ?? displaySender?.status;
   const creator = displaySender?.display_name ?? displaySender?.name ?? displaySender?.username ?? "Unknown";
@@ -472,6 +481,7 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
               isBookmarked={isBookmarked}
               onToggleBookmark={() => onToggleBookmark?.(message.id)}
               onForward={() => setShowForward(true)}
+              isPrivileged={isPrivileged}
             />
           </div>
         )}
