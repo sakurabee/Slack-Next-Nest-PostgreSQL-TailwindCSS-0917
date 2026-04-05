@@ -79,8 +79,8 @@ export default function SendEmailResultModal({
                         <Image 
                         src="/Pen.svg"
                         alt="pen"
-                        width={20}
-                        height={20}
+                        width={15}
+                        height={15}
                         className="mr-2"
                         /> 
                            <p>
@@ -89,7 +89,14 @@ export default function SendEmailResultModal({
                     </button>
 
                     <button className="text-blue-600 hover:underline flex items-center gap-1">
-                        🗑 Delete Address
+                        <Image 
+                        src="/Empty.png"
+                        alt="empty"
+                        width={20}
+                        height={20}
+                        className="mr-2"
+                        /> 
+                         Delete Address
                     </button>
                 </div>
             </div>
