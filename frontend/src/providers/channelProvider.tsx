@@ -22,6 +22,9 @@ export type Channel = {
   workspace_id?: number;
   members?: ChannelMember[];
   displayName: string;
+  creator_id?: number;
+  creator_name?: string | null;
+  created_at?: string | null;
 };
 
 type ApiChannel = {
@@ -32,6 +35,9 @@ type ApiChannel = {
   isDM: boolean;
   workspace_id?: number;
   members?: ChannelMember[];
+  creator_id?: number;
+  creator_name?: string | null;
+  created_at?: string | null;
 };
 
 function dmTitle(c: ApiChannel, selfId: number | null): string {
@@ -50,6 +56,9 @@ function normalizeChannels(list: ApiChannel[], selfId: number | null): Channel[]
     workspace_id: c.workspace_id,
     members: c.members,
     displayName: c.isDM ? dmTitle(c, selfId) : c.name,
+    creator_id: c.creator_id,
+    creator_name: c.creator_name ?? null,
+    created_at: c.created_at ?? null,
   }));
 }
 
@@ -149,7 +158,7 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
         setPeers([]);
         return;
       }
-      setPeers(Array.isArray(res?.members) ? res.members : []);
+      setPeers(Array.isArray(res?.members) ? res.members.filter((m) => m.id !== selfId) : []);
     } catch (err) {
       console.error("Failed to fetch members:", err);
       setPeers([]);

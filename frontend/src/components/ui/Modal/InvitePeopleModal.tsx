@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { X } from "lucide-react";
+import { FaLock } from 'react-icons/fa';
 import { FaGoogle } from "react-icons/fa";
 import { api } from "@/services/api";
+import { FiLink } from "react-icons/fi";
 
 type Props = {
   modal: boolean;
@@ -117,9 +119,9 @@ const InvitePeopleModal = ({ modal, onClose, workspaceId, workspaceName }: Props
             placeholder="name@email.com"
             value={email}
             onChange={(e) => { setEmail(e.target.value); setSuccess(false); setError(null); }}
-            className={`w-full h-12 border rounded-lg px-3 outline-none transition focus:ring-2 ${isDuplicate
-                ? "border-red-400 focus:ring-red-200"
-                : "border-gray-400 focus:ring-blue-200"
+            className={`w-full h-17 pb-[23px] border placeholder-gray-500 rounded-lg px-3 outline-none transition focus:ring-2 ${isDuplicate
+              ? "border-red-400 focus:ring-red-200"
+              : "border-gray-400 focus:ring-blue-200"
               }`}
           />
           {isDuplicate && (
@@ -130,33 +132,58 @@ const InvitePeopleModal = ({ modal, onClose, workspaceId, workspaceName }: Props
           {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
         </div>
 
-        <div className="flex items-center gap-2 text-gray-500 text-sm">
+        <div className="flex items-center gap-2 text-gray-800 font-sans text-sm">
           <div className="flex-1 h-px bg-gray-200" />
           OR
           <div className="flex-1 h-px bg-gray-200" />
         </div>
 
-        <button className="w-full h-10 border border-gray-400 font-semibold rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition text-sm text-gray-700">
-          <FaGoogle className="w-4 h-4 text-orange-500" />
+        <button className="w-full cursor-pointer h-8 border border-gray-400 font-semibold rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition text-sm text-gray-900">
+          <img src="/auth/Google.svg" alt="Google" className="w-5 h-5" />
           Continue with Google Workspace
         </button>
-
-        <div className="flex justify-end items-center gap-3 pt-2 border-t border-gray-100">
-          <button
-            onClick={reset}
-            className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 transition"
+        <div>
+          <p className="pb-[10px] font-sans text-sm text-[#493c3c] font-bold">Invite as:</p>
+          <select
+            defaultValue="members"
+            className="pr-8 px-[7px] py-[6px]  w-full cursor-pointer border border-gray-400 rounded-lg bg-white text-gray-700 focus:outline-none focus:ring-4 focus:ring-sky-200 focus:border-pine-500 transition font-sans text-sm"
           >
-            Cancel
-          </button>
+            <option value="members">Member</option>
+            <option value="workspaces">Guest - limited to select channels, files and directory.</option>
+            <option value="sidebar">Working with another company? Add people using Slack Connect</option>
+          </select>
+        </div>
+        <div className="text-sm">
+          <p><b>Add to team channels</b> (optional)</p>
+          <p className="font-sans text-gray-500 mb-[6px]">Make sure your teammates are in the right conversations from the get go.</p>
+          <span className="font-sans text-gray-500 text-[12px]">Suggested: 
+            <button className="cursor-pointer text-sm font-bold text-[#1264a3] bg-sky-100 rounded-[5px] p-[1px_3px_1px_3px]">+ <FaLock className="w-3 h-3 inline" /> task-news</button>
+            <button className="ml-[5px] cursor-pointer text-sm font-bold font-sans text-[#1264a3] bg-sky-100 rounded-[5px] p-[1px_3px_1px_3px]"> + # new-work-club</button>
+          </span>
+
+        </div>
+        <div>
+          <input
+            type="text"
+            placeholder="Search channels"
+            className="w-full font-sans px-3 py-1 border text-sm border-gray-400 rounded-lg bg-white text-gray-700 placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-sky-200 focus:border-sky-500 transition"
+          />
+        </div>
+
+        <div className="flex justify-between items-center gap-3 pt-2 border-gray-100">
+          <div className="text-[#1264a3] text-sm font-sans cursor-pointer">
+            <FiLink className="w-4 h-4 text-[#1264a3] inline mr-[14px]" />
+            <span>Copy invite link</span>
+          </div>
           <button
             onClick={handleConfirm}
             disabled={!canSubmit}
-            className={`px-5 py-2 rounded-md text-sm font-semibold transition ${canSubmit
-                ? "bg-[#4a154b] text-white hover:bg-[#611f69] cursor-pointer"
-                : "bg-gray-200 text-gray-400 cursor-not-allowed"
+            className={`px-5 py-2 rounded-md text-sm text-gray-700 font-bold transition ${canSubmit
+              ? "bg-[#4a154b] text-white hover:bg-[#611f69] cursor-pointer"
+              : "bg-gray-200 text-gray-400 cursor-not-allowed"
               }`}
           >
-            {isSubmitting ? "Sending…" : "Confirm"}
+            {isSubmitting ? "Sending…" : "Send"}
           </button>
         </div>
       </div>

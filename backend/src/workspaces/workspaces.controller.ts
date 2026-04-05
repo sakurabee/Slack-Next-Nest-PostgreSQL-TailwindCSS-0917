@@ -221,6 +221,7 @@ export class WorkspacesController {
                     display_name: m.display_name,
                     avatar: m.avatar,
                     status: m.status ?? 'online',
+                    title: m.title ?? null,
                 })),
         };
     }

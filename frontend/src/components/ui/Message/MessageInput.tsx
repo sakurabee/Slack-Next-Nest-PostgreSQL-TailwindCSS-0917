@@ -3,10 +3,11 @@
 import { useState, useRef, useContext, useEffect, useCallback } from "react";
 import { MessageContext } from "@/providers/messageProvider";
 import Attach from "./Attach";
-import MentionPicker, { MentionUser } from "./MentionPicker";
+import MentionPicker, { MentionUser, MentionPickerHandle } from "./MentionPicker";
 import EmoticonSelector from "@/components/ui/Emoticon/EmoticonSelector";
 import { useSocket } from "@/providers/socketProvider";
 import { useChannel } from "@/hooks/useChannel";
+import { Tooltip } from "../Tooltip"; // adjust path if needed
 import { emoticonCatalog, emoticonImagePath } from "@/temp/emoticonCatalog";
 import {
   LuType, LuSmile, LuAtSign, LuVideo, LuMic, LuSlash, LuSend, LuChevronDown,
@@ -67,18 +68,18 @@ function insertNodeAtCaret(node: Node, editorEl?: HTMLElement | null) {
 type ToolbarItem = { icon: string; alt: string } | "divider";
 
 const topToolbar: ToolbarItem[] = [
-  { icon: "/images/MessageInput/bold.svg", alt: "bold" },
-  { icon: "/images/MessageInput/italic.svg", alt: "italic" },
-  { icon: "/images/MessageInput/underline.svg", alt: "underline" },
-  { icon: "/images/MessageInput/crossword.svg", alt: "strike" },
+  { icon: "/images/MessageInput/bold.svg", alt: "Bold" },
+  { icon: "/images/MessageInput/italic.svg", alt: "Italic" },
+  { icon: "/images/MessageInput/underline.svg", alt: "Underline" },
+  { icon: "/images/MessageInput/crossword.svg", alt: "Strike" },
   "divider",
-  { icon: "/images/MessageInput/link.svg", alt: "link" },
-  { icon: "/images/MessageInput/orderedlist.svg", alt: "ordered list" },
-  { icon: "/images/MessageInput/bulletedlist.svg", alt: "bulleted list" },
+  { icon: "/images/MessageInput/link.svg", alt: "Link" },
+  { icon: "/images/MessageInput/orderedlist.svg", alt: "Ordered list" },
+  { icon: "/images/MessageInput/bulletedlist.svg", alt: "Bulleted list" },
   "divider",
-  { icon: "/images/MessageInput/blockquote.svg", alt: "quote" },
-  { icon: "/images/MessageInput/code.svg", alt: "code" },
-  { icon: "/images/MessageInput/codeblock.svg", alt: "code block" },
+  { icon: "/images/MessageInput/blockquote.svg", alt: "Quote" },
+  { icon: "/images/MessageInput/code.svg", alt: "Code" },
+  { icon: "/images/MessageInput/codeblock.svg", alt: "Code block" },
 ];
 
 type MessageInputProps = {
@@ -97,18 +98,22 @@ export default function MessageInput({
 }: MessageInputProps) {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [mentionQuery, setMentionQuery] = useState<string | null>(null);
+  const [mentionActiveIndex, setMentionActiveIndex] = useState(0);
   const [channelMembers, setChannelMembers] = useState<MentionUser[]>([]);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [isEmpty, setIsEmpty] = useState(true);
 
   const editorRef = useRef<HTMLDivElement | null>(null);
-  // Saved selection range — survives button clicks that blur the editor
   const savedRangeRef = useRef<Range | null>(null);
+  const mentionPickerRef = useRef<MentionPickerHandle | null>(null);
   const messageContext = useContext(MessageContext);
   const { socket } = useSocket();
   const { currentChannel } = useChannel();
 
-  /* ── channel members for mention picker ── */
+  /* ── reset active index when mention query changes ── */
+  useEffect(() => {
+    setMentionActiveIndex(0);
+  }, [mentionQuery]);
   useEffect(() => {
     if (!socket || !currentChannel) return;
     socket.emit("CHANNEL_MEMBERS_GET", { channel_id: currentChannel });
@@ -168,7 +173,9 @@ export default function MessageInput({
       if (node.nodeType === Node.TEXT_NODE) {
         const before = (node.textContent ?? "").slice(0, range.startOffset);
         const atMatch = before.match(/@(\w*)$/);
-        setMentionQuery(atMatch ? atMatch[1] : null);
+        const newQuery = atMatch ? atMatch[1] : null;
+        if (newQuery !== mentionQuery) setMentionActiveIndex(0);
+        setMentionQuery(newQuery);
       } else {
         setMentionQuery(null);
       }
@@ -207,28 +214,51 @@ export default function MessageInput({
   const handleMentionSelect = useCallback((mention: string) => {
     restoreSelection();
     const sel = window.getSelection();
+    const el = editorRef.current;
+
+    // Helper: find and replace trailing @query in a text node
+    function replaceTrailingAt(node: Text, offset: number): boolean {
+      const text = node.textContent ?? "";
+      const before = text.slice(0, offset);
+      const after = text.slice(offset);
+      // Match @word or just @ at end of before
+      const atMatch = before.match(/@(\w*)$/);
+      if (!atMatch) return false;
+      const replaced = before.slice(0, atMatch.index) + mention + " ";
+      node.textContent = replaced + after;
+      const newRange = document.createRange();
+      newRange.setStart(node, replaced.length);
+      newRange.collapse(true);
+      sel!.removeAllRanges();
+      sel!.addRange(newRange);
+      savedRangeRef.current = newRange.cloneRange();
+      return true;
+    }
+
     if (sel && sel.rangeCount > 0) {
       const range = sel.getRangeAt(0);
       const node = range.startContainer;
+
       if (node.nodeType === Node.TEXT_NODE) {
-        // Replace trailing @query with the mention
-        const text = node.textContent ?? "";
-        const offset = range.startOffset;
-        const before = text.slice(0, offset);
-        const after = text.slice(offset);
-        const replaced = before.replace(/@(\w*)$/, mention + " ");
-        node.textContent = replaced + after;
-        // Move caret to end of replaced text
-        const newRange = document.createRange();
-        newRange.setStart(node, replaced.length);
-        newRange.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(newRange);
-        savedRangeRef.current = newRange.cloneRange();
+        // Caret is inside a text node — replace trailing @query directly
+        replaceTrailingAt(node as Text, range.startOffset);
       } else {
-        // Fallback: editor is empty or caret is at an element boundary — append as new text node
-        const el = editorRef.current;
+        // Caret is at an element boundary (e.g. right after insertNodeAtCaret).
+        // Walk backwards through the editor's child nodes to find the last text node with @.
+        let replaced = false;
         if (el) {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let lastTextNode: Text | null = null;
+          let n: Node | null;
+          while ((n = walker.nextNode())) lastTextNode = n as Text;
+
+          if (lastTextNode) {
+            replaced = replaceTrailingAt(lastTextNode, lastTextNode.length);
+          }
+        }
+
+        if (!replaced && el) {
+          // No trailing @ found anywhere — just append
           const textNode = document.createTextNode(mention + " ");
           el.appendChild(textNode);
           const newRange = document.createRange();
@@ -240,8 +270,10 @@ export default function MessageInput({
         }
       }
     }
+
     saveSelection();
     setMentionQuery(null);
+    setMentionActiveIndex(0);
     setIsEmpty(false);
     editorRef.current?.focus();
   }, []);
@@ -301,13 +333,18 @@ export default function MessageInput({
       <div className="w-full border border-gray-300 rounded-lg bg-[var(--background)] text-[var(--foreground)]">
 
         {/* Top formatting toolbar */}
-        <div className="flex items-center gap-2 px-3 pt-2 pb-1 border-b border-gray-200">
+        <div className="flex items-center gap-3 px-3 bg-gray-100 rounded-t-lg pt-2 pb-1 border-b border-gray-200">
           {topToolbar.map((item, i) => {
-            if (item === "divider") return <span key={i} className="text-gray-300 select-none">|</span>;
+            if (item === "divider") {
+              return <span key={i} className="text-gray-300 select-none">|</span>;
+            }
+
             return (
-              <button key={i} className="w-4 h-4 flex items-center justify-center hover:opacity-70 shrink-0">
-                <img src={item.icon} alt={item.alt} className="w-full h-full object-contain" />
-              </button>
+              <Tooltip key={i} text={item.alt}>
+                <button className="w-4 h-4 flex items-center justify-center hover:opacity-70 shrink-0">
+                  <img src={item.icon} alt={item.alt} className="w-full h-full object-contain" />
+                </button>
+              </Tooltip>
             );
           })}
         </div>
@@ -328,10 +365,12 @@ export default function MessageInput({
         <div className="relative px-3 py-2">
           {mentionQuery !== null && (
             <MentionPicker
+              ref={mentionPickerRef}
               query={mentionQuery}
               users={channelMembers}
               onSelect={handleMentionSelect}
               onClose={() => setMentionQuery(null)}
+              activeIndex={mentionActiveIndex}
             />
           )}
 
@@ -353,6 +392,27 @@ export default function MessageInput({
             onMouseUp={saveSelection}
             onKeyDown={(e) => {
               if (e.key === "Escape") { setMentionQuery(null); setEmojiOpen(false); return; }
+
+              // Mention picker keyboard navigation
+              if (mentionQuery !== null && mentionPickerRef.current) {
+                const count = mentionPickerRef.current.itemCount();
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setMentionActiveIndex((i) => (i + 1) % count);
+                  return;
+                }
+                if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setMentionActiveIndex((i) => (i - 1 + count) % count);
+                  return;
+                }
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  mentionPickerRef.current.selectAt(mentionActiveIndex);
+                  return;
+                }
+              }
+
               if (e.key === "Enter" && !e.shiftKey && mentionQuery === null) {
                 e.preventDefault();
                 sendMessage();
@@ -379,58 +439,90 @@ export default function MessageInput({
           <div className="flex items-center gap-1">
             <Attach onUpload={(f) => setAttachedFiles((p) => [...p, f])} />
 
-            <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500" title="Text formatting">
-              <LuType size={16} />
-            </button>
+            <Tooltip text="Text formatting">
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
+                <LuType size={16} />
+              </button>
+            </Tooltip>
 
-            <button
-              onMouseDown={(e) => { e.preventDefault(); saveSelection(); setEmojiOpen((o) => !o); }}
-              className={`flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 transition-colors ${emojiOpen ? "bg-gray-200 text-gray-700" : "text-gray-500"}`}
-              title="Emoji"
-            >
-              <LuSmile size={16} />
-            </button>
+            <Tooltip text="Emoji">
+              <button
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  saveSelection();
+                  setEmojiOpen((o) => !o);
+                }}
+                className={`flex items-center justify-center w-7 h-7 rounded transition-colors ${emojiOpen ? "bg-gray-200 text-gray-700" : "text-gray-500 hover:bg-gray-100"
+                  }`}
+              >
+                <LuSmile size={16} />
+              </button>
+            </Tooltip>
 
-            <button
-              onMouseDown={(e) => { e.preventDefault(); saveSelection(); openMentionPicker(); }}
-              className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500"
-              title="Mention someone"
-            >
-              <LuAtSign size={16} />
-            </button>
+            <Tooltip text="Mention someone">
+              <button
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  saveSelection();
+                  openMentionPicker();
+                }}
+                className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500"
+              >
+                <LuAtSign size={16} />
+              </button>
+            </Tooltip>
 
             <span className="text-gray-300 mx-1 select-none">|</span>
 
-            <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500" title="Video clip">
-              <LuVideo size={16} />
-            </button>
-            <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500" title="Voice message">
-              <LuMic size={16} />
-            </button>
+            <Tooltip text="Video clip">
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
+                <LuVideo size={16} />
+              </button>
+            </Tooltip>
+
+            <Tooltip text="Voice message">
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
+                <LuMic size={16} />
+              </button>
+            </Tooltip>
 
             <span className="text-gray-300 mx-1 select-none">|</span>
 
-            <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500" title="Shortcuts">
-              <LuSlash size={16} />
-            </button>
+            <Tooltip text="Shortcuts">
+              <button className="flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 text-gray-500">
+                <LuSlash size={16} />
+              </button>
+            </Tooltip>
           </div>
 
           <div className="flex items-center">
-            <button
-              onMouseDown={(e) => { e.preventDefault(); sendMessage(); }}
-              disabled={!canSend}
-              className={`flex items-center justify-center w-8 h-8 rounded-l-md transition-colors ${canSend ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer" : "bg-gray-200 text-gray-400 cursor-not-allowed"}`}
-              title="Send message"
-            >
-              <LuSend size={15} />
-            </button>
-            <button
-              disabled={!canSend}
-              className={`flex items-center justify-center w-6 h-8 rounded-r-md border-l border-white/30 transition-colors ${canSend ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer" : "bg-gray-200 text-gray-400 cursor-not-allowed"}`}
-              title="Schedule send"
-            >
-              <LuChevronDown size={13} />
-            </button>
+            <Tooltip text="Send message">
+              <button
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  sendMessage();
+                }}
+                disabled={!canSend}
+                className={`flex items-center justify-center w-8 rounded-l-md transition-colors ${canSend
+                  ? "bg-[#007a5a] hover:bg-[#148567] h-8 text-white cursor-pointer"
+                  : "border-gray-400 border-r text-gray-400 cursor-not-allowed"
+                  }`}
+              >
+                <LuSend size={15} />
+              </button>
+            </Tooltip>
+
+            <Tooltip text="Schedule send">
+              <button
+                disabled={!canSend}
+                className={`flex items-center justify-center w-6 rounded-r-md border-l border-white/30 transition-colors ${canSend
+                  ? "bg-[#007a5a] hover:bg-[#148567] text-white cursor-pointer"
+                  : "text-gray-400 cursor-not-allowed"
+                  }`}
+              >
+                <LuChevronDown size={13} />
+              </button>
+            </Tooltip>
           </div>
         </div>
 

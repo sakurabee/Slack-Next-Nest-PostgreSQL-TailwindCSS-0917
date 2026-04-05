@@ -26,6 +26,20 @@ type ActivityFeedItem = {
     emoticon_count: number;
 };
 
+type WorkspaceFile = {
+    id: number;
+    message_id: number;
+    channel_id: number;
+    channel_name: string;
+    is_dm: boolean;
+    url: string;
+    name: string;
+    mime_type: string;
+    creator_name: string;
+    creator_avatar: string | null;
+    created_at: string;
+};
+
 type FileItem = { name: string; meta: string; avatar: string; tag?: string; };
 type Props = {
     title?: string;
@@ -53,12 +67,14 @@ function truncate(text: string, max = 60): string {
 }
 
 
-const ChannelDirectMessage = ({ title, variant = 'dm', fileItems = defaultFileItems }: Props) => {
+const ChannelDirectMessage = ({ title, variant = 'dm' }: Props) => {
     const [enabled, setEnabled] = useState(false);
     const [activityItems, setActivityItems] = useState<ActivityFeedItem[]>([]);
     const [activityLoading, setActivityLoading] = useState(false);
+    const [workspaceFiles, setWorkspaceFiles] = useState<WorkspaceFile[]>([]);
+    const [filesLoading, setFilesLoading] = useState(false);
 
-    const { peers, channels, refreshChannels, refreshPeers, setCurrentChannel } = useChannel();
+    const { peers, channels, refreshChannels, refreshPeers, setCurrentChannel, currentWorkspaceId } = useChannel();
     const { messagesByChannel, requestMessages } = useMessage();
     const { user } = useAuth();
     const router = useRouter();
@@ -85,13 +101,25 @@ const ChannelDirectMessage = ({ title, variant = 'dm', fileItems = defaultFileIt
     useEffect(() => {
         if (variant !== 'activity') return;
         setActivityLoading(true);
-        const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+        const wsId = currentWorkspaceId ?? (typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null);
         const url = wsId ? `/messages/activity?workspace_id=${wsId}` : '/messages/activity';
         api.get<{ ok: boolean; items: ActivityFeedItem[] }>(url)
             .then((res) => { if (res?.ok) setActivityItems(res.items ?? []); })
             .catch(console.error)
             .finally(() => setActivityLoading(false));
-    }, [variant]);
+    }, [variant, currentWorkspaceId]);
+
+    // Fetch workspace files (last 7 days) when files variant is shown
+    useEffect(() => {
+        if (variant !== 'files') return;
+        const wsId = currentWorkspaceId ?? (typeof window !== "undefined" ? Number(localStorage.getItem("currentWorkspaceId")) || null : null);
+        if (!wsId) return;
+        setFilesLoading(true);
+        api.get<{ ok: boolean; files: WorkspaceFile[] }>(`/messages/workspace-files?workspace_id=${wsId}`)
+            .then((res) => { if (res?.ok) setWorkspaceFiles(res.files ?? []); })
+            .catch(console.error)
+            .finally(() => setFilesLoading(false));
+    }, [variant, currentWorkspaceId]);
 
     const getLastMessage = (channelId: number | undefined) => {
         if (!channelId) return null;
@@ -101,9 +129,10 @@ const ChannelDirectMessage = ({ title, variant = 'dm', fileItems = defaultFileIt
 
     const handleOpenDm = async (peerId: number) => {
         try {
-            const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
+            const wsId = currentWorkspaceId;
+            if (!wsId) return;
             const res = await api.post<{ ok?: boolean; channel?: { id: number }; error?: string }>(
-                "/channel/dm", { peer_user_id: peerId, workspace_id: Number(wsId) }
+                "/channel/dm", { peer_user_id: peerId, workspace_id: wsId }
             );
             if (res?.ok === false || !res?.channel?.id) return;
             await refreshChannels();
@@ -186,21 +215,50 @@ const ChannelDirectMessage = ({ title, variant = 'dm', fileItems = defaultFileIt
                         </div>
                     )
                 ) : variant === 'files' ? (
-                    <div className="flex flex-col">
-                        {fileItems.map((file, i) => (
-                            <div key={i} className="flex items-center gap-3 px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={file.avatar} alt={file.name} className="w-8 h-8 rounded-md" />
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2">
-                                        <p className="text-sm text-gray-900 font-medium">{file.name}</p>
-                                        {file.tag && <span className="text-xs bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">{file.tag}</span>}
+                    filesLoading ? (
+                        <div className="flex items-center justify-center h-full text-gray-400 text-sm">Loading…</div>
+                    ) : workspaceFiles.length === 0 ? (
+                        <div className="flex items-center justify-center h-full text-gray-400 text-sm px-4 text-center">No files uploaded this week.</div>
+                    ) : (
+                        <div className="flex flex-col">
+                            {workspaceFiles.map((file) => {
+                                const ext = file.name.includes('.') ? file.name.split('.').pop()?.toUpperCase() ?? 'FILE' : 'FILE';
+                                const isImage = file.mime_type?.startsWith('image/');
+                                const fileUrl = resolveMediaUrl(file.url);
+                                const contextLabel = file.is_dm ? 'Direct message' : `# ${file.channel_name}`;
+                                return (
+                                    <div
+                                        key={file.id}
+                                        className="flex items-center gap-3 px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer"
+                                        onClick={() => {
+                                            setCurrentChannel(file.channel_id);
+                                            router.push(`${chatPath(file.channel_id, file.is_dm)}?messageId=${file.message_id}`);
+                                        }}
+                                    >
+                                        {/* Thumbnail or ext badge */}
+                                        {isImage && fileUrl ? (
+                                            // eslint-disable-next-line @next/next/no-img-element
+                                            <img src={fileUrl} alt={file.name} className="w-10 h-10 rounded object-cover shrink-0 border border-gray-200" />
+                                        ) : (
+                                            <div className="w-10 h-10 rounded bg-[#e8e8e8] flex items-center justify-center text-[10px] font-bold text-gray-500 shrink-0">
+                                                {ext}
+                                            </div>
+                                        )}
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-sm font-medium text-gray-900 truncate">{file.name}</p>
+                                            <div className="flex items-center gap-1 text-xs text-gray-500">
+                                                <span className="truncate">{file.creator_name}</span>
+                                                <span>·</span>
+                                                <span className="text-[#611f69] font-medium truncate">{contextLabel}</span>
+                                                <span>·</span>
+                                                <span className="shrink-0">{formatTime(file.created_at)}</span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <p className="text-xs text-gray-500">{file.meta}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                                );
+                            })}
+                        </div>
+                    )
                 ) : enabled ? <ChannelDirectEmpty /> : (
                     peers.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm py-8">No users in this workspace yet.</div>

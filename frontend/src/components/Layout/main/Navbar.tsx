@@ -65,17 +65,13 @@ export const Navbar = () => {
 
             {/* Hero */}
             <section className="text-center mt-12 px-4">
-              <h1 className="text-4xl md:text-5xl font-bold flex items-center justify-center gap-2">
+              <h1 className="font-sans text-4xl md:text-5xl font-bold flex items-center justify-center gap-2">
                 Welcome back
-                <span className="inline-block animate-bounce">
+                <span className="inline-block">
                   <img src="/waving-hand.gif" />
                 </span>
-                <span className="relative inline-block">
-                  <span className="absolute -top-2 -right-2 w-2 h-2 bg-yellow-300 rounded-full animate-ping"></span>
-                  <span className="absolute -bottom-1 -left-1 w-1.5 h-1.5 bg-yellow-200 rounded-full animate-ping delay-200"></span>
-                </span>
               </h1>
-              <p className="mt-3 text-sm md:text-base text-gray-200">
+              <p className="mt-3 text-md md:text-lg text-gray-200">
                 Choose a workspace to get started.
               </p>
             </section>

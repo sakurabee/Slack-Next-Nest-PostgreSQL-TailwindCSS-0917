@@ -4,7 +4,7 @@ import MessageItem from "@/components/ui/Message/MessageItem";
 import { useChannel } from "@/hooks/useChannel";
 import { useMessage } from "@/hooks/useMessage";
 import { useEffect, useRef, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import ChannelOverview from "@/components/ui/Channel/ChannelOverview";
 import { ChannelMessage } from "@/types/message";
 import { usePanel } from "@/providers/panelProvider";
@@ -49,6 +49,9 @@ function groupMessagesByDate(messages: ChannelMessage[]) {
 export default function Page() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const highlightMessageId = searchParams ? Number(searchParams.get('messageId')) || null : null;
+
   const { channels, currentChannel, setCurrentChannel, currentWorkspaceId, setCurrentWorkspaceId } = useChannel();
   const { messagesByChannel, closeThread } = useMessage();
   const { closePanel } = usePanel();
@@ -58,6 +61,9 @@ export default function Page() {
 
   const [channelMembers, setChannelMembers] = useState<MentionUser[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const highlightRef = useRef<HTMLDivElement>(null);
+  // Clear highlight after a short delay
+  const [activeHighlight, setActiveHighlight] = useState<number | null>(null);
 
   // Access guard: redirect uninvited users away from private channels
   useEffect(() => {
@@ -108,11 +114,18 @@ export default function Page() {
   const rootMessages = messages.filter((item) => item.parent_id === null);
   const dated = useMemo(() => groupMessagesByDate(rootMessages), [rootMessages]);
 
-  // Always scroll to bottom whenever messages change or channel switches
+  // Scroll to highlighted message if messageId param is set, otherwise scroll to bottom
   useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [rootMessages.length, channelId]);
+    if (highlightMessageId && highlightRef.current) {
+      highlightRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setActiveHighlight(highlightMessageId);
+      const t = setTimeout(() => setActiveHighlight(null), 3000);
+      return () => clearTimeout(t);
+    } else {
+      const el = scrollRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    }
+  }, [rootMessages.length, channelId, highlightMessageId]);
 
   return (
     <div
@@ -129,7 +142,11 @@ export default function Page() {
             </span>
           </div>
           {group.items.map((item) => (
-            <div key={item.id}>
+            <div
+              key={item.id}
+              ref={item.id === highlightMessageId ? highlightRef : undefined}
+              className={item.id === activeHighlight ? 'bg-black/10 rounded transition-colors duration-500' : ''}
+            >
               <MessageItem message={item} members={channelMembers} />
             </div>
           ))}

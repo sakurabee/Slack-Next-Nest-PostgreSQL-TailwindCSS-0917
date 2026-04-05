@@ -13,6 +13,10 @@ import { renderMentions } from "@/lib/renderMentions";
 import { MentionUser } from "@/components/ui/Message/MentionPicker";
 import ThreadPreviewBar from "@/components/ui/Message/ThreadPreviewBar";
 import { useUserStatus } from "@/providers/userStatusContext";
+import { usePanel } from "@/providers/panelProvider";
+import EmoticonSelector from "@/components/ui/Emoticon/EmoticonSelector";
+import MentionHoverCard from "@/components/ui/Message/MentionHoverCard";
+import { createPortal } from "react-dom";
 
 /** Fetch the file with the JWT token and trigger a browser download via blob URL. */
 async function downloadFileWithAuth(storedFilename: string, originalName: string) {
@@ -120,11 +124,17 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
   const [isToolbarActive, setIsToolbarActive] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(message.content);
+  const [selectorOpen, setSelectorOpen] = useState(false);
+  const [hoveredMention, setHoveredMention] = useState<{ user: MentionUser; rect: DOMRect } | null>(null);
   const editInputRef = useRef<HTMLTextAreaElement>(null);
+  const selectorRef = useRef<HTMLDivElement>(null);
+  const addBtnRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { openThread, toggleEmoticon, editMessage, deleteMessage, threadPreviewsByParent } = useMessage();
   const { user } = useAuth();
   const { statuses } = useUserStatus();
+  const { openProfile } = usePanel();
 
   const sender = message.sender ?? message.user;
   // If this message was sent by the current user, override stale sender info
@@ -139,12 +149,51 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
   const avatarSrc = resolveMediaUrl(displaySender?.avatar) ?? "/init-avatar.png";
   const hideThreadAction = variant === "thread" || message.parent_id != null;
   const time = message.created_at ? new Date(message.created_at).toLocaleString() : "";
+
+  const handleOpenSenderProfile = useCallback(() => {
+    const isSelf = isOwnMessage;
+    openProfile({
+      id: displaySender?.id,
+      isSelf,
+      name: displaySender?.display_name ?? displaySender?.name ?? "User",
+      name1: displaySender?.display_name ?? displaySender?.name ?? "User",
+      avatar: avatarSrc,
+      email: displaySender?.email ?? "",
+      status: (liveStatus === "online" || liveStatus === "offline") ? liveStatus : "online",
+      lastSeen: "local time",
+    });
+  }, [openProfile, displaySender, avatarSrc, liveStatus, isOwnMessage]);
+
+  const mentionCallbacks = {
+    onHover: (user: MentionUser, rect: DOMRect) => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+      setHoveredMention({ user, rect });
+    },
+    onLeave: () => {
+      closeTimerRef.current = setTimeout(() => setHoveredMention(null), 120);
+    },
+    onClick: (user: MentionUser) => {
+      setHoveredMention(null);
+      openProfile({
+        id: user.id,
+        isSelf: false,
+        name: user.display_name ?? user.name ?? "User",
+        name1: user.display_name ?? user.name ?? "User",
+        avatar: resolveMediaUrl(user.avatar) ?? "/init-avatar.png",
+        email: "",
+        status: (user.status === "online" || user.status === "offline") ? user.status : "online",
+        lastSeen: "local time",
+      });
+    },
+  };
   const groupedEmoticons = Object.values(
-    (message.emoticons ?? []).reduce<Record<number, { code: number; count: number; users: number[] }>>(
+    (message.emoticons ?? []).reduce<Record<number, { code: number; count: number; users: number[]; names: string[] }>>(
       (acc, item) => {
-        if (!acc[item.code]) acc[item.code] = { code: item.code, count: 0, users: [] };
+        if (!acc[item.code]) acc[item.code] = { code: item.code, count: 0, users: [], names: [] };
         if (typeof item.creator_id === "number" && !acc[item.code].users.includes(item.creator_id)) {
           acc[item.code].users.push(item.creator_id);
+          const name = item.creator?.display_name ?? item.creator?.name ?? `User ${item.creator_id}`;
+          acc[item.code].names.push(name);
         }
         acc[item.code].count = acc[item.code].users.length;
         return acc;
@@ -210,6 +259,21 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
     }
   }, [isEditing]);
 
+  // Close selector on outside click
+  useEffect(() => {
+    if (!selectorOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (
+        selectorRef.current && !selectorRef.current.contains(e.target as Node) &&
+        addBtnRef.current && !addBtnRef.current.contains(e.target as Node)
+      ) {
+        setSelectorOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [selectorOpen]);
+
   return (
     <>
       <div
@@ -223,7 +287,8 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
             src={avatarSrc}
             width={36}
             height={36}
-            className="w-9 h-9 rounded object-cover flex items-center justify-center font-semibold"
+            onClick={handleOpenSenderProfile}
+            className="w-9 h-9 rounded object-cover flex items-center justify-center font-semibold cursor-pointer hover:opacity-80 transition-opacity"
             alt=""
           />
           <span
@@ -233,13 +298,16 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[15px] text-[var(--foreground)] hover:underline cursor-pointer">
+            <span
+              onClick={handleOpenSenderProfile}
+              className="font-semibold text-[15px] text-[var(--foreground)] hover:underline cursor-pointer"
+            >
               {creator}
             </span>
             <div className="relative group inline-block">
               <span className="text-xs cursor-pointer hover:underline">{time}</span>
               <div className="absolute left-1/2 -translate-x-1/2 -top-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-150 pointer-events-none z-50">
-                <div className="bg-black text-(var(--foreground)) text-[11px] px-2 py-1 rounded shadow-md whitespace-nowrap">{time}</div>
+                <div className="bg-black text-(var(--foreground)) text-white text-[11px] px-2 py-1 rounded shadow-md whitespace-nowrap">{time}</div>
                 <div className="w-2 h-2 bg-black rotate-45 mx-auto -mt-1"></div>
               </div>
             </div>
@@ -266,7 +334,7 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
             </div>
           ) : (
             <div>
-              <p className="font-medium px-1 rounded whitespace-pre-wrap">{renderMentions(message.content, members)}</p>
+              <p className="font-medium px-1 rounded whitespace-pre-wrap">{renderMentions(message.content, members, mentionCallbacks)}</p>
               {message.files && message.files.length > 0 && (
                 <div className="flex flex-col gap-2 mt-2">
                   {message.files.map((file) => (
@@ -274,27 +342,75 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
                   ))}
                 </div>
               )}
-              <div className="flex gap-1">
-                {groupedEmoticons.map((item) => (
-                  <button
-                    key={item.code}
-                    onClick={() => handleReactionClick(item.code)}
-                    className="flex justify-center items-center w-[42.97px] h-6 border-1 border-[var(--background)] bg-[var(--dark-background)] hover:bg-[var(--background)] rounded-[20px]"
-                  >
-                    <div>
-                      {getCodeIcon(item.code) ? (
-                        <img className="w-4 h-4 inline-block" src={getCodeIcon(item.code)!} alt="" />
-                      ) : (
-                        <span className="w-4 h-4 inline-block">🙂</span>
-                      )}
-                      <span className="text-[#1264A3] text-[12px]">{item.count}</span>
+              <div className="flex gap-1 flex-wrap mt-1">
+                {groupedEmoticons.map((item) => {
+                  const iconSrc = getCodeIcon(item.code);
+                  const entry = emoticonByNumericCode(item.code);
+                  const emojiName = entry ? `:${entry.code}:` : `:reaction_${item.code}:`;
+                  const reactorLabel =
+                    item.names.length === 0
+                      ? "Someone"
+                      : item.names.length === 1
+                        ? item.names[0]
+                        : item.names.length === 2
+                          ? `${item.names[0]} and ${item.names[1]}`
+                          : `${item.names.slice(0, -1).join(", ")} and ${item.names[item.names.length - 1]}`;
+
+                  return (
+                    <div key={item.code} className="relative group/reaction">
+                      {/* Tooltip */}
+                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 pointer-events-none
+                                      opacity-0 group-hover/reaction:opacity-100 transition-opacity duration-150 delay-200">
+                        <div className="bg-[#1d1c1d] text-white rounded-lg px-4 py-3 shadow-xl flex flex-col items-center gap-1.5 min-w-[140px] max-w-[220px]">
+                          {iconSrc && (
+                            <img src={iconSrc} alt={emojiName} className="w-12 h-12 rounded-md object-contain bg-white p-1" />
+                          )}
+                          <p className="text-[13px] text-center leading-snug">
+                            <span className="font-semibold">{reactorLabel}</span>
+                            {" reacted with "}
+                            <span className="font-semibold">{emojiName}</span>
+                          </p>
+                        </div>
+                        {/* Arrow */}
+                        <div className="w-2.5 h-2.5 bg-[#1d1c1d] rotate-45 mx-auto -mt-1.5" />
+                      </div>
+
+                      {/* Badge button */}
+                      <button
+                        onClick={() => handleReactionClick(item.code)}
+                        className="flex justify-center items-center gap-1 px-2 h-6 border border-[var(--background)] bg-[var(--dark-background)] hover:bg-[var(--background)] rounded-[20px] cursor-pointer"
+                      >
+                        {iconSrc ? (
+                          <img className="w-4 h-4 inline-block" src={iconSrc} alt="" />
+                        ) : (
+                          <span className="w-4 h-4 inline-block">🙂</span>
+                        )}
+                        <span className="text-[#1264A3] text-[12px]">{item.count}</span>
+                      </button>
                     </div>
-                  </button>
-                ))}
+                  );
+                })}
                 {groupedEmoticons.length > 0 && (
-                  <button className="group flex justify-center items-center w-8 h-6 bg-[#d8d7d8] rounded-[20px]">
-                    <MdOutlineAddReaction size={16} className="text-gray-500 group-hover:text-yellow-400 transition" />
-                  </button>
+                  <div className="relative">
+                    <button
+                      ref={addBtnRef}
+                      onClick={() => setSelectorOpen((v) => !v)}
+                      className="group flex justify-center items-center w-8 h-6 bg-[#d8d7d8] hover:bg-[#c4c3c4] rounded-[20px] transition cursor-pointer"
+                    >
+                      <MdOutlineAddReaction size={16} className="text-gray-500 group-hover:text-yellow-500 transition" />
+                    </button>
+                    {selectorOpen && (
+                      <div
+                        ref={selectorRef}
+                        className="absolute bottom-full left-0 mb-2 z-[200]"
+                      >
+                        <EmoticonSelector
+                          messageId={message.id}
+                          onSelected={() => setSelectorOpen(false)}
+                        />
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
               {/* Thread preview bar — only for top-level channel messages */}
@@ -327,6 +443,25 @@ const MessageItem = ({ message, variant = "channel", members = [] }: MessageItem
           </div>
         )}
       </div>
+
+      {/* Mention hover card — rendered in a portal to escape overflow clipping */}
+      {hoveredMention && typeof window !== "undefined" && createPortal(
+        <MentionHoverCard
+          user={hoveredMention.user}
+          anchorRect={hoveredMention.rect}
+          onClose={() => setHoveredMention(null)}
+          onMouseEnter={() => {
+            if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+          }}
+          onMouseLeave={() => {
+            closeTimerRef.current = setTimeout(() => setHoveredMention(null), 120);
+          }}
+          onViewProfile={() => {
+            mentionCallbacks.onClick(hoveredMention.user);
+          }}
+        />,
+        document.body
+      )}
     </>
   );
 };

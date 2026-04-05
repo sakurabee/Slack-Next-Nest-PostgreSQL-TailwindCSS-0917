@@ -10,8 +10,10 @@ import AddDescriptionModal from "./Card/AddDescriptionModal";
 import SendEmailModal from "./Card/SendEmailModal";
 
 export default function ChannelOverview() {
-    const { currentChannelTitle } = useChannel();
+    const { currentChannelTitle, channels, currentChannel } = useChannel();
     const channelName = currentChannelTitle ?? "channel";
+    const currentCh = channels.find((c) => c.id === currentChannel);
+    const isPrivate = currentCh?.is_private ?? false;
     const [openModal, setOpenModal] = useState<string | null>(null);
     console.log(setOpenModal);
 
@@ -19,8 +21,15 @@ export default function ChannelOverview() {
         <div className="p-6 font-sans text-foreground">
             <div className="w-full max-w-225">
                 {/* Header */}
-                <h1 className="text-[28px] font-bold tracking-tight">
-                    # {channelName}
+                <h1 className="text-[28px] font-bold tracking-tight flex items-center gap-1">
+                    {isPrivate ? (
+                        <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z" />
+                        </svg>
+                    ) : (
+                        <span>#</span>
+                    )}
+                    {channelName}
                 </h1>
 
                 <p className="mt-2 text-[16px] text-gray-600">

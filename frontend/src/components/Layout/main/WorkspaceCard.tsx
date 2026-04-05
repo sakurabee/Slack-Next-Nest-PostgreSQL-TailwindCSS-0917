@@ -108,7 +108,7 @@ export const WorkspaceCard = () => {
   };
 
   return (
-    <div className="absolute w-full h-fit content-start max-w-3xl mx-auto rounded-2xl bg-white shadow-lg overflow-hidden z-10">
+    <div className="w-full h-fit content-start min-w-[821px] max-w-4xl rounded-2xl bg-white shadow-lg overflow-hidden z-10">
       {/* Header */}
       <div className="border-b border-b-gray-300 text-[14px] pt-4 px-6 font-sans">
         <button className="text-sm font-semibold border-[#4A154B] pb-1 cursor-pointer border-b-2 border-b-fuchsia-900">
@@ -117,7 +117,7 @@ export const WorkspaceCard = () => {
       </div>
 
       {/* Body */}
-      <div className="p-4 min-h-[100px] shadow-sm">
+      <div className="p-4 shadow-sm">
         <p className="text-sm text-gray-500 pl-2 pb-2 text-[15px] font-bold">
           Ready to launch
         </p>
@@ -132,63 +132,67 @@ export const WorkspaceCard = () => {
           </p>
         )}
 
-        {workspaces.map((ws) => (
-          <button
-            key={ws.id}
-            onClick={() => handleWorkspaceClick(ws.id)}
-            className="group w-full flex items-center justify-between rounded-xl p-2 hover:bg-gray-100 transition text-left"
-          >
-            <div className="flex items-center gap-4">
-              {/* Workspace avatar */}
-              {avatarUrl(ws.avatar) ? (
-                <img
-                  src={avatarUrl(ws.avatar)!}
-                  alt={ws.name}
-                  className="w-[52px] h-[52px] rounded-2xl object-cover"
-                />
-              ) : (
-                <div className="w-[52px] h-[52px] rounded-2xl bg-gradient-to-br from-yellow-400 to-green-500 flex items-center justify-center text-white text-xl font-bold">
-                  {ws.name.charAt(0).toUpperCase()}
-                </div>
-              )}
+        <div className={workspaces.length >= 3 ? "max-h-[240px] overflow-y-auto pr-1" : "min-h-[80px]"}>
+          {workspaces.map((ws) => (
+            <button
+              key={ws.id}
+              onClick={() => handleWorkspaceClick(ws.id)}
+              className="group w-full flex items-center justify-between rounded-xl p-2 hover:bg-gray-100 transition text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-4">
+                {/* Workspace avatar */}
+                {avatarUrl(ws.avatar) ? (
+                  <img
+                    src={avatarUrl(ws.avatar)!}
+                    alt={ws.name}
+                    className="w-[52px] h-[52px] rounded-2xl object-cover"
+                  />
+                ) : (
+                  <div className="w-[52px] h-[52px] rounded-2xl bg-gradient-to-br from-yellow-400 to-green-500 flex items-center justify-center text-white text-xl font-bold">
+                    {ws.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
 
-              {/* Workspace info */}
-              <div>
-                <h4 className="font-semibold text-gray-900 text-lg group-hover:text-blue-900 transition">
-                  {ws.name}
-                </h4>
-                <div className="flex items-center gap-2 mt-1">
-                  <MemberAvatars members={ws.members} />
-                  <span className="text-sm text-black group-hover:text-blue-900 transition">
-                    {ws.memberCount} member{ws.memberCount !== 1 ? "s" : ""}
-                  </span>
+                {/* Workspace info */}
+                <div>
+                  <h4 className="font-semibold text-gray-900 text-lg group-hover:text-blue-900 transition">
+                    {ws.name}
+                  </h4>
+                  <div className="flex items-center gap-2 mt-1">
+                    <MemberAvatars members={ws.members} />
+                    <span className="text-sm text-black group-hover:text-blue-900 transition">
+                      {ws.memberCount} member{ws.memberCount !== 1 ? "s" : ""}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Right side */}
-            <div className="flex items-center gap-2">
-              <span className="text-lg text-gray-700 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-blue-900 transition-all duration-200">
-                Launch
-              </span>
-              <FaArrowRight className="text-gray-700 group-hover:text-blue-900 transform group-hover:translate-x-1 transition" />
-            </div>
-          </button>
-        ))}
+              {/* Right side */}
+              <div className="flex items-center gap-2">
+                <span className="text-lg text-gray-700 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-blue-900 transition-all duration-200">
+                  Launch
+                </span>
+                <FaArrowRight className="text-gray-700 group-hover:text-blue-900 transform group-hover:translate-x-1 transition" />
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 text-sm">
+          <a href="/auth/workspace/name" className="block text-blue-800 hover:underline mb-2">
+            Create a new workspace
+          </a>
+          <p className="text-gray-600">
+            Not seeing your workspace?{" "}
+            <a href="#" className="text-blue-800 hover:underline">
+              Try a different email
+            </a>
+          </p>
+        </div>
       </div>
 
       {/* Footer */}
-      <div className="px-6 py-4 text-sm">
-        <a href="/auth/workspace/name" className="block text-blue-800 hover:underline mb-2">
-          Create a new workspace
-        </a>
-        <p className="text-gray-600">
-          Not seeing your workspace?{" "}
-          <a href="#" className="text-blue-800 hover:underline">
-            Try a different email
-          </a>
-        </p>
-      </div>
     </div>
   );
 };
