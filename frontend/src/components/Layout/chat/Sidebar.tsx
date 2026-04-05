@@ -17,6 +17,8 @@ import ManageMembersModal from "@/components/ui/Admin/ManageMembersModal";
 import EditWorkspaceModal from "@/components/ui/Admin/EditWorkspaceModal";
 import { useSocket } from "@/providers/socketProvider";
 import { api } from "@/services/api";
+import { usePanel } from "@/providers/panelProvider";
+import type { SidebarPanelKey } from "@/providers/panelProvider";
 
 const menus = [
   ["home", "Home", "/sidebar/home.svg", "/sidebar/click_home.svg"],
@@ -36,6 +38,7 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const { user } = useAuth();
   const { currentWorkspaceId } = useChannel();
   const { workspaceUpdate } = useSocket();
+  const { sidebarPanel, openSidebarPanel, closeSidebarPanel } = usePanel();
   const [activeMenu, setActiveMenu] = useState<MenuKey>("home");
   const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
   const [showMenuItems, setShowMenuItems] = useState(false);
@@ -51,6 +54,8 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const [isWorkspaceAdmin, setIsWorkspaceAdmin] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const adminHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Track which key was just clicked so hover is suppressed until mouse leaves+re-enters
+  const justClickedKey = useRef<MenuKey | null>(null);
 
   const userId = user?.id != null ? Number(user.id) : null;
 
@@ -86,11 +91,17 @@ export default function Sidebar({ onOpenProfile }: Props) {
   }, [workspaceUpdate, workspaceId]);
 
   const handleMouseEnter = (key: MenuKey) => {
+    // If this key was just clicked, clear the suppression and skip showing hover
+    if (justClickedKey.current === key) return;
     if (hideTimer.current) clearTimeout(hideTimer.current);
     setHoveredMenu(key);
   };
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = (key?: MenuKey) => {
+    // Mouse left — clear the click suppression so next enter works normally
+    if (key && justClickedKey.current === key) {
+      justClickedKey.current = null;
+    }
     hideTimer.current = setTimeout(() => setHoveredMenu(null), 100);
   };
 
@@ -134,7 +145,10 @@ export default function Sidebar({ onOpenProfile }: Props) {
 
         <nav className="flex flex-col items-center gap-2 mt-4">
           {menus.map(([key, label, icon, activeIcon]) => {
-            const isActive = activeMenu === key;
+            const isSidebarPanelActive = (key === "dm" && sidebarPanel === "dm") ||
+              (key === "bell" && sidebarPanel === "activity") ||
+              (key === "files" && sidebarPanel === "files");
+            const isActive = activeMenu === key || isSidebarPanelActive;
             const panel = renderPanel(key);
 
             return (
@@ -142,8 +156,22 @@ export default function Sidebar({ onOpenProfile }: Props) {
                 key={key}
                 className="relative flex flex-col items-center text-white cursor-pointer group"
                 onMouseEnter={() => panel && handleMouseEnter(key)}
-                onMouseLeave={handleMouseLeave}
-                onClick={() => setActiveMenu(key)}
+                onMouseLeave={() => handleMouseLeave(key)}
+                onClick={() => {
+                  setActiveMenu(key);
+                  justClickedKey.current = key;
+                  setHoveredMenu(null);
+                  if (key === "dm" || key === "bell" || key === "files") {
+                    const panelKey = key === "bell" ? "activity" : key as SidebarPanelKey;
+                    if (sidebarPanel === panelKey) {
+                      closeSidebarPanel();
+                    } else {
+                      openSidebarPanel(panelKey);
+                    }
+                  } else {
+                    closeSidebarPanel();
+                  }
+                }}
               >
                 <div
                   className={`w-10 h-10 p-2 flex items-center justify-center rounded-lg ${isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"
@@ -163,7 +191,7 @@ export default function Sidebar({ onOpenProfile }: Props) {
                   <div
                     className="absolute left-full top-0 ml-2 z-50"
                     onMouseEnter={() => handleMouseEnter(key)}
-                    onMouseLeave={handleMouseLeave}
+                    onMouseLeave={() => handleMouseLeave(key)}
                   >
                     {panel}
                   </div>
