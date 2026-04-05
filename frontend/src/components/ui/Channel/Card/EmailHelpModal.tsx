@@ -26,7 +26,7 @@ export default function EmailHelpModal({
                             className="text-2xl text-gray-200 hover:text-black"
                         >
                             <Image
-                                src="/leftsimbol.svg"
+                                src="/Pen.svg"
                                 alt="back"
                                 width={20}
                                 height={20}
