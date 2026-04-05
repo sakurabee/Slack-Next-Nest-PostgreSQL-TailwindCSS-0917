@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, In, Repository } from 'typeorm';
+import { IsNull, In, ILike, Repository } from 'typeorm';
 import { Message } from './entities/message.entity';
 import { Emoticon } from './entities/emoticon.entity';
 import { FileEntity } from './entities/file.entity';
@@ -565,6 +565,37 @@ export class MessagesService {
         content: m.content,
         created_at: m.created_at,
         emoticon_count: (m.emoticons ?? []).length,
+      };
+    });
+  }
+
+  async searchMessages(userId: number, workspaceId: number, query: string) {
+    const visibleChannels = await this.getVisibleChannels(userId, workspaceId);
+    if (visibleChannels.length === 0) return [];
+
+    const channelIds = visibleChannels.map((c) => c.id);
+    const channelMap = new Map(visibleChannels.map((c) => [c.id, c]));
+
+    const rows = await this.messageRepository.find({
+      where: channelIds.map((id) => ({ channel_id: id, content: ILike(`%${query}%`) })),
+      relations: { sender: true },
+      order: { created_at: 'DESC' },
+      take: 50,
+    });
+
+    return rows.map((m) => {
+      const ch = channelMap.get(m.channel_id);
+      return {
+        id: m.id,
+        message_id: m.id,
+        channel_id: m.channel_id,
+        channel_name: ch?.name ?? '',
+        is_dm: ch?.isDM ?? false,
+        content: m.content,
+        sender_id: m.sender_id,
+        sender_name: m.sender?.display_name ?? m.sender?.name ?? 'Unknown',
+        sender_avatar: m.sender?.avatar ?? null,
+        created_at: m.created_at,
       };
     });
   }
