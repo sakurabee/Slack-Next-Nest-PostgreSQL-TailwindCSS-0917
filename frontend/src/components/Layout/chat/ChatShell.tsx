@@ -28,7 +28,7 @@ function VerticalHandle({
       role="separator"
       aria-orientation="vertical"
       aria-label={ariaLabel}
-      className="group relative w-1.5 shrink-0 cursor-col-resize select-none bg-transparent hover:bg-[#1264a3]/25"
+      className="group relative bg-white w-0.5 hover:w-1 shrink-0 cursor-col-resize select-none bg-transparent hover:bg-[#1264a3] transition-all duration-200 ease-in-out"
       onMouseDown={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -89,9 +89,9 @@ export default function ChatShell({ sidebar, main, thread }: Props) {
   );
 
   return (
-    <div className="flex h-[calc(100vh-44px)] w-full min-w-0 overflow-hidden  border-gray-600">
+    <div className="flex rounded-r-md h-[calc(100vh-44px)] w-full min-w-0 overflow-hidden  border-gray-600">
       <div
-        className="shrink-0 overflow-hidden"
+        className="shrink-0 overflow-hidden rounded-l-md"
         style={{ width: sidebarW, minWidth: 200, maxWidth: 520 }}
       >
         {sidebar}

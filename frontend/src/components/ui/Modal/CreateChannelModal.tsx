@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { X, Lock, Hash } from "lucide-react";
 import { api } from "@/services/api";
 import { useAuth } from "@/hooks/useAuth";
+import { useChannel } from "@/hooks/useChannel";
 import type { ChannelMember } from "@/providers/channelProvider";
 
 type Props = {
@@ -14,7 +15,7 @@ type Props = {
   onChannelCreated?: () => void | Promise<void>;
 };
 
-type Step = 1 | 2 | 3; // 3 = invite people (private only)
+type Step = 1 | 2 | 3;
 type Visibility = "public" | "private";
 
 const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
@@ -22,32 +23,42 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
   const [name, setName] = useState("");
   const [visibility, setVisibility] = useState<Visibility>("public");
   const [workspaceName, setWorkspaceName] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
 
-  // Step 3 — invite state
   const [query, setQuery] = useState("");
   const [allMembers, setAllMembers] = useState<ChannelMember[]>([]);
   const [selected, setSelected] = useState<ChannelMember[]>([]);
   const [membersError, setMembersError] = useState(false);
 
   const { user } = useAuth();
+  const { channels } = useChannel();
   const maxLength = 80;
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Fetch workspace name for the visibility label
+  // Derive slug the same way the backend does
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9_-]/g, "");
+
+  // Real-time duplicate check against existing non-DM channels
+  const isDuplicate =
+    slug.length > 0 &&
+    channels.some((c) => !c.isDM && c.name.toLowerCase() === slug);
+
+  const canProceedStep1 = slug.length > 0 && !isDuplicate;
+
   useEffect(() => {
     if (!modal) return;
     const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
     if (!wsId) return;
     api
       .get(`/workspaces/${wsId}`)
-      .then((res: any) => {
-        const wName = res?.workspace?.name ?? res?.name ?? null;
-        setWorkspaceName(wName);
-      })
+      .then((res: any) => setWorkspaceName(res?.workspace?.name ?? res?.name ?? null))
       .catch(() => setWorkspaceName(null));
   }, [modal]);
 
-  // Fetch workspace members when entering step 3
   useEffect(() => {
     if (step !== 3) return;
     const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
@@ -57,7 +68,6 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
       .get(`/workspaces/${wsId}/members`)
       .then((res: any) => {
         const list: ChannelMember[] = Array.isArray(res?.members) ? res.members : [];
-        // Exclude self
         setAllMembers(list.filter((m) => m.id !== user?.id));
       })
       .catch(() => setMembersError(true));
@@ -71,22 +81,15 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
     setSelected([]);
     setAllMembers([]);
     setMembersError(false);
+    setCreateError(null);
     onClose();
   };
 
   const handleCreate = async (memberIds: number[] = []) => {
-    const slug = name
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9_-]/g, "");
     if (!slug) return;
-
+    setCreateError(null);
     const wsId = typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null;
-    if (!wsId) {
-      console.error("No workspace selected");
-      return;
-    }
+    if (!wsId) return;
 
     try {
       const res = (await api.post("/channel", {
@@ -95,23 +98,33 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
         workspace_id: Number(wsId),
         members: memberIds,
       })) as { ok?: boolean; error?: string };
+
       if (res?.ok === false) {
-        console.error("Create channel failed:", res.error);
+        if (res.error === "name_taken") {
+          setCreateError("A channel with this name already exists. Please choose a different name.");
+          setStep(1);
+        } else {
+          setCreateError("Failed to create channel. Please try again.");
+        }
         return;
       }
       await onChannelCreated?.();
       reset();
-    } catch (e) {
-      console.error("Create channel failed:", e);
+    } catch (e: any) {
+      const status = e?.response?.status;
+      const msg = e?.response?.data?.message;
+      if (status === 409) {
+        setCreateError("A channel with this name already exists. Please choose a different name.");
+        setStep(1);
+      } else {
+        setCreateError(msg ?? "Failed to create channel. Please try again.");
+      }
     }
   };
 
   const handleNextFromStep2 = () => {
-    if (visibility === "private") {
-      setStep(3);
-    } else {
-      handleCreate();
-    }
+    if (visibility === "private") setStep(3);
+    else handleCreate();
   };
 
   const toggleMember = (m: ChannelMember) => {
@@ -150,11 +163,7 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
                 </h2>
                 {step === 2 && (
                   <p className="text-sm text-gray-500 flex items-center gap-1 mt-0.5">
-                    {visibility === "private" ? (
-                      <Lock className="w-3.5 h-3.5" />
-                    ) : (
-                      <Hash className="w-3.5 h-3.5" />
-                    )}
+                    {visibility === "private" ? <Lock className="w-3.5 h-3.5" /> : <Hash className="w-3.5 h-3.5" />}
                     {name}
                   </p>
                 )}
@@ -181,14 +190,31 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
                       autoFocus
                       ref={inputRef}
                       value={name}
-                      onChange={(e) => setName(e.target.value.slice(0, maxLength))}
+                      onChange={(e) => {
+                        setName(e.target.value.slice(0, maxLength));
+                        setCreateError(null);
+                      }}
                       placeholder="e.g. plan-budget"
-                      className="w-full pl-8 pr-14 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500/50 outline-none transition"
+                      className={`w-full pl-8 pr-14 py-2.5 border rounded-lg outline-none transition focus:ring-2 ${isDuplicate
+                          ? "border-red-400 focus:ring-red-300/50"
+                          : "focus:ring-blue-500/50"
+                        }`}
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
                       {maxLength - name.length}
                     </span>
                   </div>
+
+                  {isDuplicate && (
+                    <p className="text-xs text-red-500 mb-1 flex items-center gap-1">
+                      ⚠ A channel named <strong className="mx-0.5">#{slug}</strong> already exists. Please choose a different name.
+                    </p>
+                  )}
+
+                  {createError && !isDuplicate && (
+                    <p className="text-xs text-red-500 mb-1">{createError}</p>
+                  )}
+
                   <p className="text-xs text-gray-500">Channels are where conversations happen around a topic.</p>
                 </div>
               )}
@@ -198,15 +224,8 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
                 <div>
                   <p className="text-sm font-semibold mb-3">Visibility</p>
                   {(["public", "private"] as Visibility[]).map((v) => (
-                    <label
-                      key={v}
-                      className="flex gap-3 mb-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition"
-                    >
-                      <input
-                        type="radio"
-                        checked={visibility === v}
-                        onChange={() => setVisibility(v)}
-                      />
+                    <label key={v} className="flex gap-3 mb-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition">
+                      <input type="radio" checked={visibility === v} onChange={() => setVisibility(v)} />
                       <span className="text-sm">
                         <b className="capitalize">{v}</b> –{" "}
                         {v === "public"
@@ -218,33 +237,23 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
                 </div>
               )}
 
-              {/* STEP 3 — Invite people (private only) */}
+              {/* STEP 3 — Invite people */}
               {step === 3 && (
                 <div>
-                  {membersError ? (
+                  {membersError && (
                     <p className="text-sm text-red-500 mb-2">
                       Failed to load members.{" "}
-                      <button className="underline" onClick={() => setMembersError(false)}>
-                        Retry
-                      </button>
+                      <button className="underline" onClick={() => setMembersError(false)}>Retry</button>
                     </p>
-                  ) : null}
-
-                  {/* Selected tags */}
+                  )}
                   <div className="flex flex-wrap gap-1 mb-2 min-h-[28px]">
                     {selected.map((m) => (
-                      <span
-                        key={m.id}
-                        className="flex items-center gap-1 bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full"
-                      >
+                      <span key={m.id} className="flex items-center gap-1 bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full">
                         {m.display_name || m.name}
-                        <button onClick={() => toggleMember(m)}>
-                          <X className="w-3 h-3" />
-                        </button>
+                        <button onClick={() => toggleMember(m)}><X className="w-3 h-3" /></button>
                       </span>
                     ))}
                   </div>
-
                   <input
                     autoFocus
                     value={query}
@@ -252,7 +261,6 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
                     placeholder="Search by name or email"
                     className="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500/50 mb-2"
                   />
-
                   <div className="max-h-[160px] overflow-y-auto border rounded-lg divide-y">
                     {filtered.length === 0 && (
                       <p className="text-xs text-gray-400 p-3">No results. Try finding your team member by their name.</p>
@@ -282,9 +290,11 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
 
               {step === 1 && (
                 <button
-                  disabled={!name.trim()}
+                  disabled={!canProceedStep1}
                   onClick={() => setStep(2)}
-                  className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${name.trim() ? "bg-green-800 text-white hover:bg-green-900" : "bg-gray-200 text-gray-400"
+                  className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${canProceedStep1
+                      ? "bg-green-800 text-white hover:bg-green-900"
+                      : "bg-gray-200 text-gray-400 cursor-not-allowed"
                     }`}
                 >
                   Next
@@ -293,16 +303,10 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
 
               {step === 2 && (
                 <div className="flex gap-2">
-                  <button
-                    onClick={() => setStep(1)}
-                    className="px-5 py-2 border rounded-lg text-sm hover:bg-gray-100 transition"
-                  >
+                  <button onClick={() => setStep(1)} className="px-5 py-2 border rounded-lg text-sm hover:bg-gray-100 transition">
                     Back
                   </button>
-                  <button
-                    onClick={handleNextFromStep2}
-                    className="px-4 py-2 bg-green-800 text-white rounded-lg text-sm hover:bg-green-900 transition"
-                  >
+                  <button onClick={handleNextFromStep2} className="px-4 py-2 bg-green-800 text-white rounded-lg text-sm hover:bg-green-900 transition">
                     {visibility === "private" ? "Next" : "Create"}
                   </button>
                 </div>
@@ -310,16 +314,10 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
 
               {step === 3 && (
                 <div className="flex gap-2">
-                  <button
-                    onClick={() => handleCreate([])}
-                    className="px-5 py-2 border rounded-lg text-sm hover:bg-gray-100 transition"
-                  >
+                  <button onClick={() => handleCreate([])} className="px-5 py-2 border rounded-lg text-sm hover:bg-gray-100 transition">
                     Skip
                   </button>
-                  <button
-                    onClick={() => handleCreate(selected.map((m) => m.id))}
-                    className="px-4 py-2 bg-green-800 text-white rounded-lg text-sm hover:bg-green-900 transition"
-                  >
+                  <button onClick={() => handleCreate(selected.map((m) => m.id))} className="px-4 py-2 bg-green-800 text-white rounded-lg text-sm hover:bg-green-900 transition">
                     Add
                   </button>
                 </div>

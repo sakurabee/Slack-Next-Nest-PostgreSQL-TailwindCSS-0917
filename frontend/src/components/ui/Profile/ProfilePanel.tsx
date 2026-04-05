@@ -17,7 +17,7 @@ export type UserProfile = {
 type ProfilePanelProps = {
     user: UserProfile;
     onClose: () => void;
-    onEditProfile: () => void;
+    onEditProfile?: () => void;
 };
 
 export const ProfilePanel: React.FC<ProfilePanelProps> = ({ user, onClose, onEditProfile }) => {
@@ -55,12 +55,14 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({ user, onClose, onEdi
             <div className="p-4 flex flex-col">
                 <div className="flex justify-between items-start mb-2">
                     <h3 className="text-[22px] font-semibold text-zinc-900">{user.name}</h3>
-                    <button
-                        onClick={onEditProfile}
-                        className="text-[15px] text-[#1264A3] font-bold hover:underline cursor-pointer"
-                    >
-                        Edit
-                    </button>
+                    {onEditProfile && (
+                        <button
+                            onClick={onEditProfile}
+                            className="text-[15px] text-[#1264A3] font-bold hover:underline cursor-pointer"
+                        >
+                            Edit
+                        </button>
+                    )}
                 </div>
 
                 <button className="flex items-center gap-1 text-[15px] font-medium text-[#1264A3] cursor-pointer mb-3">

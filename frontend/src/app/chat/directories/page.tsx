@@ -51,7 +51,6 @@ export default function DirectoriesPage() {
     const router = useRouter();
     const { openProfile } = usePanel();
     const { closeThread } = useMessage();
-    const [path, setPath] = useState();
     const selfId = self?.id != null ? Number(self.id) : null;
 
     useEffect(() => {
@@ -109,20 +108,18 @@ export default function DirectoriesPage() {
                     {tabs.map((t) => {
                         const def = "/images/chats/";
                         return (
-                            <>
-                                <button
-                                    key={t.key}
-                                    onClick={() => setTab(t.key)}
-                                    className={`flex items-center gap-1.5 px-4 py-2 text-[14px] font-medium border-b-2 transition-colors cursor-pointer ${tab === t.key
-                                        ? "border-[#611f69] text-[#1d1c1d]"
-                                        : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
-                                        }`}
-                                >
-                                    <img src={def as any + `${t.label}` as any + ".svg" as any} className="w-4" />
-                                    {t.label}
-                                </button>
-                            </>
-                        )
+                            <button
+                                key={t.key}
+                                onClick={() => setTab(t.key)}
+                                className={`flex items-center gap-1.5 px-4 py-2 text-[14px] font-medium border-b-2 transition-colors cursor-pointer ${tab === t.key
+                                    ? "border-[#611f69] text-[#1d1c1d]"
+                                    : "border-transparent text-gray-500 hover:text-[#1d1c1d]"
+                                    }`}
+                            >
+                                <img src={def + t.label + ".svg"} className="w-4" alt={t.label} />
+                                {t.label}
+                            </button>
+                        );
                     })}
                 </div>
             </div>

@@ -25,18 +25,24 @@ export class UsersController {
   @Post()
   @UseInterceptors(
     FileInterceptor('avatar', {
-      storage: multer.memoryStorage(),
-      // Keep uploads reasonable for base64-in-DB storage.
-      limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+      storage: multer.diskStorage({
+        destination: './public/image/avatar',
+        filename: (_req, file, cb) => {
+          const ext = file.originalname.split('.').pop()?.toLowerCase() || 'png';
+          cb(null, `avatar-${Date.now()}-${Math.round(Math.random() * 1e6)}.${ext}`);
+        },
+      }),
+      fileFilter: (_req, file, cb) => {
+        if (!file.mimetype?.startsWith('image/')) return cb(null, false);
+        cb(null, true);
+      },
+      limits: { fileSize: 5 * 1024 * 1024 },
     }),
   )
   create(
     @Body() createUserDto: CreateUserDto,
-    // Multer's file type isn't included in this starter's express typings,
-    // so we keep it loosely typed.
     @UploadedFile() avatarFile?: any,
   ) {
-    // This POST is treated as "register" for the frontend auth page.
     return this.usersService.create(createUserDto, avatarFile);
   }
 
