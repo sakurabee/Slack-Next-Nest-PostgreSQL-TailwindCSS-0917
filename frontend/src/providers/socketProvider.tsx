@@ -104,6 +104,25 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       window.location.reload();
     });
 
+    // Admin removed this user from the workspace — force logout
+    instance.on("WORKSPACE_REMOVED", () => {
+      instance.disconnect();
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("user");
+      localStorage.removeItem("currentWorkspaceId");
+      window.location.href = "/auth/login?reason=removed";
+    });
+
+    // Admin blocked this user — reload so UI reflects blocked state
+    instance.on("WORKSPACE_BLOCKED", () => {
+      window.location.reload();
+    });
+
+    // Admin unblocked this user — reload so UI reflects unblocked state
+    instance.on("WORKSPACE_UNBLOCKED", () => {
+      window.location.reload();
+    });
+
     const onVisibilityChange = () => {
       emitStatus(document.visibilityState === "visible" ? "online" : "away");
     };
