@@ -51,7 +51,7 @@ export default function Attach({ onUpload }: AttachProps) {
     }
 
     const menuItems: AttachMenuItem[] = [
-        { icon: <img src="/images/" alt="" />, label: "Canvas" },
+        { icon: <LuLayoutDashboard size={16} />, label: "Canvas" },
         { icon: <LuList size={16} />, label: "List" },
         { icon: <LuClock size={16} />, label: "Recent file", hasSubmenu: true },
         { icon: <LuType size={16} />, label: "Text snippet", shortcut: "Ctrl+Shift+Enter" },
