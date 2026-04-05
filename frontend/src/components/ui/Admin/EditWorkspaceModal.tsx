@@ -170,7 +170,7 @@ export default function EditWorkspaceModal({
                             </label>
                             <input type="text" value={name} onChange={(e) => setName(e.target.value)}
                                 maxLength={100}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-[#4a154b]/30 focus:border-[#4a154b] transition"
+                                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-[#036eac]/30 focus:border-[#036eac] transition"
                                 placeholder="e.g. My Workspace" />
                         </div>
 
@@ -182,11 +182,11 @@ export default function EditWorkspaceModal({
                             </button>
                             <div className="flex gap-3">
                                 <button type="button" onClick={onClose}
-                                    className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
+                                    className="px-4 py-2 font-bold rounded-lg border border-gray-300 text-gray-800 hover:bg-gray-100 transition">
                                     Cancel
                                 </button>
                                 <button type="button" onClick={handleSave} disabled={saving}
-                                    className="px-4 py-2 text-sm rounded-lg bg-[#4a154b] text-white hover:bg-[#611f69] transition disabled:opacity-50 cursor-pointer">
+                                    className="px-4 py-2 text-sm font-bold rounded-lg bg-[#4a154b] text-white hover:bg-[#611f69] transition disabled:opacity-50 cursor-pointer">
                                     {saving ? "Saving..." : "Save changes"}
                                 </button>
                             </div>
@@ -214,7 +214,7 @@ export default function EditWorkspaceModal({
                                 Cancel
                             </button>
                             <button type="button" onClick={handleDelete} disabled={deleting}
-                                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-50 cursor-pointer">
+                                className="px-4 py-2 text-sm rounded-lg bg-red-500 text-white hover:bg-red-900 transition disabled:opacity-50 cursor-pointer">
                                 {deleting ? "Deleting..." : "Delete workspace"}
                             </button>
                         </div>
