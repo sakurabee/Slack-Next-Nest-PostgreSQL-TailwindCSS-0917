@@ -22,6 +22,10 @@ export class SocketStateService {
         return `user:${userId}`;
     }
 
+    private workspaceRoom(workspaceId: number) {
+        return `workspace:${workspaceId}`;
+    }
+
     notifyUserRemoved(userId: number, workspaceId: number) {
         this._server?.to(this.userRoom(userId)).emit('WORKSPACE_REMOVED', { workspace_id: workspaceId });
     }
@@ -35,5 +39,18 @@ export class SocketStateService {
 
     notifyUserUnblocked(userId: number, workspaceId: number) {
         this._server?.to(this.userRoom(userId)).emit('WORKSPACE_UNBLOCKED', { workspace_id: workspaceId });
+    }
+
+    notifyWorkspaceUpdated(workspaceId: number, data: { name: string; avatar: string | null }) {
+        this._server?.to(this.workspaceRoom(workspaceId)).emit('WORKSPACE_UPDATED', {
+            workspace_id: workspaceId,
+            ...data,
+        });
+    }
+
+    notifyWorkspaceDeleted(workspaceId: number, memberIds: number[]) {
+        for (const uid of memberIds) {
+            this._server?.to(this.userRoom(uid)).emit('WORKSPACE_DELETED', { workspace_id: workspaceId });
+        }
     }
 }

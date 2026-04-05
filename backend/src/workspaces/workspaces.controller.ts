@@ -83,8 +83,66 @@ export class WorkspacesController {
     }
 
     /**
-     * PATCH /workspaces/:id/profile — Step 2: update display_name via JSON
+     * PATCH /workspaces/:id/edit — update workspace name and/or avatar (multipart)
      */
+    @Patch(':id/edit')
+    @UseInterceptors(
+        FileInterceptor('avatar', {
+            storage: diskStorage({
+                destination: 'public/image/avatar',
+                filename: (_req, file, cb) => {
+                    const ext = extname(file.originalname).toLowerCase() || '.png';
+                    cb(null, `ws-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
+                },
+            }),
+            fileFilter: (_req, file, cb) => {
+                if (!file.mimetype?.startsWith('image/')) return cb(null, false);
+                cb(null, true);
+            },
+            limits: { fileSize: 5 * 1024 * 1024 },
+        }),
+    )
+    async editWorkspace(
+        @Param('id', ParseIntPipe) id: number,
+        @Body('name') name: string,
+        @Req() req: Request,
+        @UploadedFile() avatarFile?: any,
+    ) {
+        const requesterId = Number((req as any)?.user?.sub);
+        const workspace = await this.workspacesService.findOne(id);
+        if (!workspace) return { ok: false, error: 'not_found' };
+        if (Number(workspace.creator_id) !== requesterId) return { ok: false, error: 'forbidden' };
+
+        const avatarUrl = avatarFile?.filename ? `/image/avatar/${avatarFile.filename}` : undefined;
+        const updated = await this.workspacesService.updateWorkspace(id, requesterId, name, avatarUrl);
+
+        // Notify all members that workspace info changed
+        this.socketState.notifyWorkspaceUpdated(id, {
+            name: updated.name,
+            avatar: updated.avatar ?? null,
+        });
+
+        return { ok: true, workspace: mapWorkspace(updated) };
+    }
+
+    /** DELETE /workspaces/:id — delete workspace and all its data */
+    @Delete(':id')
+    async deleteWorkspace(
+        @Param('id', ParseIntPipe) id: number,
+        @Req() req: Request,
+    ) {
+        const requesterId = Number((req as any)?.user?.sub);
+        const workspace = await this.workspacesService.findOne(id);
+        if (!workspace) return { ok: false, error: 'not_found' };
+        if (Number(workspace.creator_id) !== requesterId) return { ok: false, error: 'forbidden' };
+
+        // Notify all members before deleting
+        const memberIds = (workspace.members ?? []).map((m) => m.id);
+        await this.workspacesService.deleteWorkspace(id);
+        this.socketState.notifyWorkspaceDeleted(id, memberIds);
+
+        return { ok: true };
+    }
     @Patch(':id/profile')
     async updateProfile(
         @Param('id', ParseIntPipe) id: number,
