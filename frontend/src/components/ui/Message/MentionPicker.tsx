@@ -89,53 +89,86 @@ const MentionPicker = forwardRef<MentionPickerHandle, MentionPickerProps>(
         return (
             <div
                 ref={containerRef}
-                className="absolute bottom-full left-0 mb-1 w-72 max-h-64 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg z-50"
+                className="absolute bottom-full left-0 mb-1 w-130 bg-gray-100 border pt-2 border-gray-200 rounded-lg shadow-lg z-50 flex flex-col"
+                style={{ maxHeight: "320px" }}
             >
-                {/* Special mentions */}
-                {filteredSpecial.map((s) => {
-                    const idx = itemIdx++;
-                    const isActive = idx === activeIndex;
-                    return (
-                        <button
-                            key={s.tag}
-                            data-active={isActive}
-                            onMouseDown={(e) => { e.preventDefault(); onSelect(s.tag); }}
-                            className={`w-full flex items-center gap-2 px-3 py-2 text-left transition-colors ${isActive ? "bg-[#e8f0fe]" : "hover:bg-[#f8f8f8]"}`}
-                        >
-                            <span className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 text-sm">@</span>
-                            <div className="flex-1 min-w-0">
-                                <span className={`text-sm font-semibold ${s.color}`}>{s.label}</span>
-                                <p className="text-xs text-gray-500 truncate">{s.desc}</p>
-                            </div>
-                        </button>
-                    );
-                })}
+                {/* Scrollable content area */}
+                <div className="overflow-y-auto flex-1" style={{ maxHeight: "calc(320px - 52px)" }}>
+                    {/* Special mentions */}
+                    {filteredSpecial.map((s) => {
+                        const idx = itemIdx++;
+                        const isActive = idx === activeIndex;
+                        return (
+                            <button
+                                key={s.tag}
+                                data-active={isActive}
+                                onMouseDown={(e) => { e.preventDefault(); onSelect(s.tag); }}
+                                className="group w-full flex items-center gap-2 px-3 py-1 text-left transition-colors hover:bg-[#0C5D9B]"
+                            >
+                                <span className="w-5 h-5 font-bold flex items-center justify-center rounded bg-gray-100 text-sm cursor-pointer group-hover:bg-white group-hover:text-[#0C5D9B]">
+                                    @
+                                </span>
 
-                {/* User mentions */}
-                {filteredUsers.map((u) => {
-                    const idx = itemIdx++;
-                    const isActive = idx === activeIndex;
-                    const displayName = u.display_name ?? u.name ?? "Unknown";
-                    const tag = `@${(u.display_name ?? u.name ?? "").replace(/\s+/g, "")}`;
-                    const avatarSrc = resolveMediaUrl(u.avatar) ?? "/init-avatar.png";
-                    return (
-                        <button
-                            key={u.id}
-                            data-active={isActive}
-                            onMouseDown={(e) => { e.preventDefault(); onSelect(tag); }}
-                            className={`w-full flex items-center gap-2 px-3 py-2 text-left transition-colors ${isActive ? "bg-[#e8f0fe]" : "hover:bg-[#f8f8f8]"}`}
-                        >
-                            <div className="relative shrink-0">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={avatarSrc} alt="" className="w-7 h-7 rounded object-cover" />
-                                <span className={`absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${statusDot(u.status)}`} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <span className="text-sm font-medium text-[#1d1c1d] truncate block">{displayName}</span>
-                            </div>
-                        </button>
-                    );
-                })}
+                                <div className="flex-1 flex items-center gap-5 min-w-0 cursor-pointer">
+                                    <span className={`text-sm font-semibold ${s.color} group-hover:text-white`}>
+                                        {s.label}
+                                    </span>
+                                    <span className="block text-xs text-gray-500 truncate group-hover:text-white">
+                                        {s.desc}
+                                    </span>
+                                </div>
+                            </button>
+                        );
+                    })}
+                    
+                    {/* User mentions */}
+                    {filteredUsers.map((u) => {
+                        const idx = itemIdx++;
+                        const isActive = idx === activeIndex;
+                        const displayName = u.display_name ?? u.name ?? "Unknown";
+                        const tag = `@${(u.display_name ?? u.name ?? "").replace(/\s+/g, "")}`;
+                        const avatarSrc = resolveMediaUrl(u.avatar) ?? "/init-avatar.png";
+
+                        return (
+                            <button
+                                key={u.id}
+                                data-active={isActive}
+                                onMouseDown={(e) => { e.preventDefault(); onSelect(tag); }}
+                                className={`group w-full flex items-center gap-2 px-3 text-left transition-colors cursor-pointer ${isActive ? "bg-[#e8f0fe]" : "hover:bg-[#0C5D9B] hover:text-white"}`}
+                            >
+                                <div className="relative shrink-0">
+                                    <img src={avatarSrc} alt="" className="w-5 h-5 rounded object-cover" />
+                                    <span className={`absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${statusDot(u.status)}`} />
+                                </div>
+
+                                <div className="flex-1 min-w-0">
+                                    <span className="py-1 text-[14px] font-bold text-gray-600 group-hover:text-white truncate block">
+                                        {displayName}
+                                    </span>
+                                </div>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Fixed bottom navigation section - MODIFIED TO BE FIXED */}
+                <div className="px-3 py-2 mt-1 bg-gray-200 rounded-b-lg flex-shrink-0 sticky bottom-0">
+                    <div className="flex items-center gap-3 text-[11px] text-gray-600">
+                        <span className="flex items-center">
+                            <kbd className="px-1.5 py-0.5">↑</kbd>
+                            <kbd className="px-1.5 py-0.5">↓</kbd>
+                            <span>to navigate</span>
+                        </span>
+                        <span className="flex items-center gap-1">
+                            <kbd className="px-1.5 py-0.5">↻</kbd>
+                            <span>to select</span>
+                        </span>
+                        <span>
+                            <kbd className="px-1.5 py-0.5 font-bold">esc</kbd>
+                            <span>to dismiss</span>
+                        </span>
+                    </div>
+                </div>
             </div>
         );
     }
