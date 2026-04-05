@@ -10,6 +10,8 @@ interface Props {
   /** ID of the currently logged-in user */
   currentUserId: number | null;
   channelId?: number;
+  /** Whether the current user is a workspace admin or channel creator */
+  isPrivileged?: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }
@@ -17,10 +19,12 @@ interface Props {
 export default function MessageContextMenu({
   senderId,
   currentUserId,
+  isPrivileged = false,
   onEdit,
   onDelete,
 }: Props) {
   const isOwner = currentUserId != null && senderId === currentUserId;
+  const canDelete = isOwner || isPrivileged;
 
   return (
     <div className="w-[240px] bg-white rounded-md border border-[#e5e5e5] shadow-[0_4px_12px_rgba(0,0,0,0.15)] py-1 text-[13px] text-[#1d1c1d]">
@@ -58,7 +62,7 @@ export default function MessageContextMenu({
       <MenuItem label="Organize" right="›" />
       <MenuItem label="Connect to apps" right="›" />
 
-      {isOwner && (
+      {canDelete && (
         <>
           <Divider />
           <button

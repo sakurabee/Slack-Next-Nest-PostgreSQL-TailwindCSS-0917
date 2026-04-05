@@ -67,6 +67,7 @@ type ChannelContextType = {
   currentChannel: number | null;
   currentChannelTitle: string | null;
   currentWorkspaceId: number | null;
+  workspaceCreatorId: number | null;
   setCurrentChannel: (channel: number) => void;
   setCurrentWorkspaceId: (id: number) => void;
   refreshChannels: () => Promise<void>;
@@ -83,6 +84,7 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
   const [peers, setPeers] = useState<ChannelMember[]>([]);
   const [currentChannel, setCurrentChannel] = useState<number | null>(null);
   const [currentWorkspaceId, setCurrentWorkspaceIdState] = useState<number | null>(null);
+  const [workspaceCreatorId, setWorkspaceCreatorId] = useState<number | null>(null);
 
   const selfId = useMemo(() => {
     const raw = user?.id;
@@ -165,6 +167,16 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
     }
   }, [selfId, currentWorkspaceId]);
 
+  const fetchWorkspaceCreator = useCallback(async () => {
+    if (currentWorkspaceId == null) return;
+    try {
+      const res = (await api.get(`/workspaces/${currentWorkspaceId}`)) as { ok?: boolean; workspace?: { creator_id?: number } };
+      if (res?.ok && res.workspace?.creator_id) {
+        setWorkspaceCreatorId(res.workspace.creator_id);
+      }
+    } catch { /* ignore */ }
+  }, [currentWorkspaceId]);
+
   useEffect(() => {
     if (authLoading) return;
     if (selfId == null || currentWorkspaceId == null) {
@@ -175,6 +187,7 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
     }
     void fetchChannels();
     void fetchPeers();
+    void fetchWorkspaceCreator();
   }, [authLoading, selfId, currentWorkspaceId, fetchChannels, fetchPeers]);
 
   return (
@@ -184,6 +197,7 @@ export const ChannelProvider = ({ children }: { children: React.ReactNode }) => 
         currentChannel,
         currentChannelTitle,
         currentWorkspaceId,
+        workspaceCreatorId,
         setCurrentChannel,
         setCurrentWorkspaceId,
         refreshChannels: fetchChannels,

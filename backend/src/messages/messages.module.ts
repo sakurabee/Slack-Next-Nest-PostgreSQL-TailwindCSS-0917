@@ -10,6 +10,7 @@ import { ScheduledMessage } from './entities/scheduled-message.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { User } from '../users/entities/user.entity';
 import { WorkspaceMemberSuspension } from '../workspaces/entities/workspace-member-suspension.entity';
+import { Workspace } from '../workspaces/entities/workspace.entity';
 import { MessagesService } from './messages.service';
 import { MessagesGateway } from './messages.gateway';
 import { MessagesController } from './messages.controller';
@@ -17,7 +18,7 @@ import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Message, Emoticon, FileEntity, Mention, Bookmark, ScheduledMessage, Channel, User, WorkspaceMemberSuspension]),
+    TypeOrmModule.forFeature([Message, Emoticon, FileEntity, Mention, Bookmark, ScheduledMessage, Channel, User, WorkspaceMemberSuspension, Workspace]),
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'dev_secret_change_me',
     }),

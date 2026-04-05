@@ -53,11 +53,13 @@ const ChannelInfo: React.FC<ChannelInfoProps> = ({
 }) => {
     const [activeTab, setActiveTab] = useState<Tab>('About');
     const { user } = useAuth();
-    const { refreshChannels, peers } = useChannel();
+    const { refreshChannels, peers, workspaceCreatorId } = useChannel();
     const { socket } = useSocket();
 
     const selfId = user?.id != null ? Number(user.id) : null;
-    const isManager = selfId != null && creatorId != null && selfId === creatorId;
+    const isWorkspaceAdmin = selfId != null && workspaceCreatorId != null && selfId === workspaceCreatorId;
+    const isChannelCreator = selfId != null && creatorId != null && selfId === creatorId;
+    const isManager = isChannelCreator || isWorkspaceAdmin;
 
     // Resolve display values — prefer live props, fall back to defaults
     const resolvedCreatorName = creatorName ?? createdBy;
