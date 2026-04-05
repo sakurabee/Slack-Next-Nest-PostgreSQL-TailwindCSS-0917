@@ -211,7 +211,7 @@ export default function ManageMembersModal({ open, onClose, workspaceId, workspa
                         ))}
                     </div>
 
-                    <div className="px-6 py-3 border-t border-gray-100 text-xs text-gray-400">
+                    <div className="px-6 py-3 border-t border-gray-100 text-xs text-[#313131]">
                         {members.length} member{members.length !== 1 ? "s" : ""} in this workspace
                     </div>
                 </div>
@@ -277,12 +277,12 @@ export default function ManageMembersModal({ open, onClose, workspaceId, workspa
 
                         <div className="flex justify-end gap-3 pt-1">
                             <button type="button" onClick={() => setRestrictTarget(null)}
-                                className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
+                                className="px-4 py-2 text-sm font-bold rounded-lg border border-gray-300 text-gray-800 hover:bg-gray-100 transition">
                                 Cancel
                             </button>
                             <button type="button" onClick={handleRestrictSave}
                                 disabled={actionLoading === restrictTarget.id}
-                                className="px-4 py-2 text-sm rounded-lg bg-[#4a154b] text-white hover:bg-[#611f69] transition disabled:opacity-50 cursor-pointer">
+                                className="px-4 py-2 text-sm font-bold rounded-lg bg-[#007A5A] text-white hover:bg-[#006b4f] transition disabled:opacity-50 cursor-pointer">
                                 {actionLoading === restrictTarget.id ? "Saving..." : pendingFlags === 0 ? "Lift all restrictions" : "Apply restrictions"}
                             </button>
                         </div>
@@ -300,12 +300,12 @@ export default function ManageMembersModal({ open, onClose, workspaceId, workspa
                             <span className="font-semibold">{confirmRemove.display_name ?? confirmRemove.name}</span> will be removed from{" "}
                             <span className="font-semibold">{workspaceName ?? "this workspace"}</span> and lose access to all channels.
                         </p>
-                        <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
+                        <p className="text-sm text-amber-700 bg-amber-100 rounded-lg px-3 py-2">
                             Their workspace invitation will also be revoked. They must receive a new invitation to rejoin.
                         </p>
                         <div className="flex justify-end gap-3">
                             <button type="button" onClick={() => setConfirmRemove(null)}
-                                className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
+                                className="px-4 py-2 text-sm font-bold text-gray-800 hover:bg-gray-100 rounded-lg border border-gray-300 transition">
                                 Cancel
                             </button>
                             <button type="button" onClick={handleRemoveConfirmed}
@@ -358,7 +358,7 @@ function MemberRow({ member, actionLoading, onRestrict, onLiftAll, onRemove }: {
     const expiryLabel = formatExpiry(member.suspended_until);
 
     return (
-        <div className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition ${hasRestrictions ? "bg-red-50" : "hover:bg-gray-50"}`}>
+        <div className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition ${hasRestrictions ? "bg-red-50" : "hover:bg-gray-100"}`}>
             <div className="shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={avatarSrc} alt={displayName}
@@ -380,7 +380,7 @@ function MemberRow({ member, actionLoading, onRestrict, onLiftAll, onRemove }: {
                         </span>
                     )}
                 </div>
-                <p className="text-xs text-gray-500 truncate">{member.email}</p>
+                <p className="text-xs text-[#1d1d1d] truncate">{member.email}</p>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
@@ -397,12 +397,12 @@ function MemberRow({ member, actionLoading, onRestrict, onLiftAll, onRemove }: {
                     </>
                 ) : (
                     <button type="button" onClick={onRestrict} disabled={actionLoading}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition disabled:opacity-50 cursor-pointer">
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-100 text-blue-600 hover:bg-blue-200 transition disabled:opacity-50 cursor-pointer">
                         <ShieldOff className="w-3.5 h-3.5" /> Restrict
                     </button>
                 )}
                 <button type="button" onClick={onRemove} disabled={actionLoading}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition disabled:opacity-50 cursor-pointer">
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-100 text-red-600 hover:bg-red-200 transition disabled:opacity-50 cursor-pointer">
                     <UserMinus className="w-3.5 h-3.5" /> Delete User
                 </button>
             </div>
