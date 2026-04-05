@@ -10,7 +10,7 @@ type Item = {
   type: "img";
   src: string;
   label: string;
-  action?: "emoji" | "menu" | "thread" | "react" | "bookmark";
+  action?: "emoji" | "menu" | "thread" | "react" | "bookmark" | "forward";
   numericCode?: number;
 };
 
@@ -20,7 +20,7 @@ const BASE_ITEMS: Item[] = [
   { type: "img", src: "/images/MessageActionToolbar/reaction.png", label: "Nicely done", action: "react", numericCode: 203 },
   { type: "img", src: "/images/MessageActionToolbar/smile.svg", label: "Find another reaction", action: "emoji" },
   { type: "img", src: "/images/MessageActionToolbar/reply.svg", label: "Reply in thread", action: "thread" },
-  { type: "img", src: "/images/MessageActionToolbar/forward.svg", label: "Forward message..." },
+  { type: "img", src: "/images/MessageActionToolbar/forward.svg", label: "Forward message...", action: "forward" },
   { type: "img", src: "/images/MessageActionToolbar/savelater.svg", label: "Save for later", action: "bookmark" },
   { type: "img", src: "/images/MessageActionToolbar/more.svg", label: "More actions", action: "menu" },
 ];
@@ -37,6 +37,7 @@ interface Props {
   /** Whether this message is already bookmarked by the current user */
   isBookmarked?: boolean;
   onToggleBookmark?: () => void;
+  onForward?: () => void;
 }
 
 const MessageActionToolbar = ({
@@ -50,6 +51,7 @@ const MessageActionToolbar = ({
   onDeleteMessage,
   isBookmarked = false,
   onToggleBookmark,
+  onForward,
 }: Props) => {
   const { user } = useAuth();
   const { toggleEmoticon } = useMessage();
@@ -97,6 +99,10 @@ const MessageActionToolbar = ({
 
     if (item.action === "bookmark") {
       onToggleBookmark?.();
+      return;
+    }
+    if (item.action === "forward") {
+      onForward?.();
       return;
     }
     if (item.action === "emoji") {
@@ -203,8 +209,8 @@ const MessageActionToolbar = ({
               onClick={e => { e.stopPropagation(); e.preventDefault(); handleButtonClick(index, item); }}
               onMouseDown={e => e.stopPropagation()}
               className={`w-8 h-8 flex items-center justify-center rounded-lg outline-none cursor-pointer transition-colors ${bookmarkActive
-                  ? "bg-[#f0f7ff]"
-                  : "hover:bg-[#f3f3f3] focus:bg-[#f3f3f3]"
+                ? "bg-[#f0f7ff]"
+                : "hover:bg-[#f3f3f3] focus:bg-[#f3f3f3]"
                 }`}
             >
               <img

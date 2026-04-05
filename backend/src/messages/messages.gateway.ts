@@ -12,7 +12,7 @@ import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MessagesService } from './messages.service';
+import { MessagesService, buildForwardContent } from './messages.service';
 import { UsersService } from '../users/users.service';
 import { WorkspaceMemberSuspension, RestrictionFlag, isActionBlocked } from '../workspaces/entities/workspace-member-suspension.entity';
 import { Channel } from '../channels/entities/channel.entity';
@@ -38,6 +38,39 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
 
   afterInit(server: Server) {
     this.socketStateService.setServer(server);
+    // Poll every 30 seconds for due scheduled messages
+    setInterval(() => void this.processScheduledMessages(), 30_000);
+  }
+
+  /** Deliver any scheduled messages whose send_at has passed. */
+  private async processScheduledMessages() {
+    try {
+      const due = await this.messagesService.getDueScheduledMessages();
+      for (const scheduled of due) {
+        try {
+          const combined = buildForwardContent(
+            scheduled.forwarded_content,
+            scheduled.forwarded_from,
+            scheduled.content,
+          );
+          const created = await this.messagesService.createMessage({
+            sender_id: scheduled.sender_id,
+            channel_id: scheduled.channel_id,
+            parent_id: null,
+            content: combined,
+          });
+          await this.messagesService.markScheduledDelivered(scheduled.id);
+          const messages = await this.messagesService.getChannelMessages(scheduled.channel_id);
+          this.broadcastToChannel(scheduled.channel_id, 'MESSAGE_SEND', messages);
+          const fullMessage = messages.find((m: any) => m.id === created.id) ?? created;
+          this.broadcastToChannel(scheduled.channel_id, 'SEND_MESSAGE', fullMessage);
+        } catch (err: any) {
+          console.error('Failed to deliver scheduled message', scheduled.id, err?.message);
+        }
+      }
+    } catch (err: any) {
+      console.error('processScheduledMessages error:', err?.message);
+    }
   }
 
   handleConnection(client: Socket) {
@@ -250,5 +283,68 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   joinWorkspace(@ConnectedSocket() client: Socket, @MessageBody() payload: { workspace_id: number }) {
     const wsId = Number(payload.workspace_id);
     if (wsId) client.join(`workspace:${wsId}`);
+  }
+
+  /**
+   * FORWARD_MESSAGE — forward a message to a channel/DM, optionally scheduled.
+   * Payload: { channel_id, content, forwarded_content, forwarded_from, send_at? (ISO string) }
+   */
+  @SubscribeMessage('FORWARD_MESSAGE')
+  async forwardMessage(@ConnectedSocket() client: Socket, @MessageBody() payload: any) {
+    const senderId = this.getSenderId(client);
+    if (!senderId) {
+      client.emit('ERROR', { event: 'FORWARD_MESSAGE', message: 'Unauthorized' });
+      return;
+    }
+
+    const channelId = Number(payload.channel_id);
+    const content: string = payload.content ?? '';
+    const forwardedContent: string | null = payload.forwarded_content ?? null;
+    const forwardedFrom: string | null = payload.forwarded_from ?? null;
+    const sendAt: Date | null = payload.send_at ? new Date(payload.send_at) : null;
+
+    if (!channelId) {
+      client.emit('ERROR', { event: 'FORWARD_MESSAGE', message: 'channel_id required' });
+      return;
+    }
+
+    // Check restriction
+    if (await this.isActionBlocked(senderId, channelId, RestrictionFlag.CHANNEL_CHAT)) {
+      client.emit('ERROR', { event: 'FORWARD_MESSAGE', message: 'You are restricted from sending messages.' });
+      return;
+    }
+
+    try {
+      if (sendAt && sendAt > new Date()) {
+        // Schedule for later
+        await this.messagesService.scheduleForward({
+          sender_id: senderId,
+          channel_id: channelId,
+          content,
+          forwarded_content: forwardedContent,
+          forwarded_from: forwardedFrom,
+          send_at: sendAt,
+        });
+        client.emit('FORWARD_SCHEDULED', { ok: true, send_at: sendAt });
+      } else {
+        // Send immediately
+        const combined = buildForwardContent(forwardedContent, forwardedFrom, content);
+        const created = await this.messagesService.createMessage({
+          sender_id: senderId,
+          channel_id: channelId,
+          parent_id: null,
+          content: combined,
+        });
+        client.emit('FORWARD_SENT', { ok: true, message_id: created.id });
+        // Join the target channel room so the sender receives the broadcast
+        client.join(this.getChannelRoom(channelId));
+        const messages = await this.messagesService.getChannelMessages(channelId);
+        this.broadcastToChannel(channelId, 'MESSAGE_SEND', messages);
+        const fullMessage = messages.find((m: any) => m.id === created.id) ?? created;
+        this.broadcastToChannel(channelId, 'SEND_MESSAGE', fullMessage);
+      }
+    } catch (err: any) {
+      client.emit('ERROR', { event: 'FORWARD_MESSAGE', message: err?.message ?? 'Failed to forward' });
+    }
   }
 }

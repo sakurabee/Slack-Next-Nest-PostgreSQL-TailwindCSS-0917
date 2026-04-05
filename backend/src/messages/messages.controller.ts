@@ -1,4 +1,5 @@
 import {
+    Body,
     Controller,
     Delete,
     Get,
@@ -119,7 +120,46 @@ export class MessagesController {
         return { ok: true, files };
     }
 
-    @Delete('channel/:channelId')
+    /** POST /messages/forward — forward a message via REST (immediate or scheduled) */
+    @Post('forward')
+    async forwardMessage(
+        @Req() req: Request,
+        @Body() body: {
+            channel_id: number;
+            content?: string;
+            forwarded_content?: string;
+            forwarded_from?: string;
+            send_at?: string;
+        },
+    ) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+
+        const sendAt = body.send_at ? new Date(body.send_at) : null;
+
+        if (sendAt && sendAt > new Date()) {
+            const scheduled = await this.messagesService.scheduleForward({
+                sender_id: userId,
+                channel_id: body.channel_id,
+                content: body.content ?? '',
+                forwarded_content: body.forwarded_content ?? null,
+                forwarded_from: body.forwarded_from ?? null,
+                send_at: sendAt,
+            });
+            return { ok: true, scheduled: true, id: scheduled.id, send_at: scheduled.send_at };
+        }
+
+        const message = await this.messagesService.forwardNow({
+            sender_id: userId,
+            channel_id: body.channel_id,
+            content: body.content ?? '',
+            forwarded_content: body.forwarded_content ?? null,
+            forwarded_from: body.forwarded_from ?? null,
+        });
+        return { ok: true, scheduled: false, message_id: message.id };
+    }
+
+    /** DELETE /messages/channel/:channelId */
     async deleteAllChannelMessages(
         @Param('channelId', ParseIntPipe) channelId: number,
         @Req() req: Request,
