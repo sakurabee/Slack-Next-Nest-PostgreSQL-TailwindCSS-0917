@@ -10,12 +10,15 @@ import {
   Req,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
 import { CreateChannelDto } from './dto/create-channel.dto';
 import { CreateDmDto } from './dto/create-dm.dto';
 import { RenameChannelDto } from './dto/rename-channel.dto';
 import { AddMemberDto } from './dto/add-member.dto';
 import { ChannelsService } from './channels.service';
+import { WorkspaceMemberSuspension, RestrictionFlag, isActionBlocked } from '../workspaces/entities/workspace-member-suspension.entity';
 
 function mapMember(m: User) {
   return {
@@ -30,13 +33,33 @@ function mapMember(m: User) {
 
 @Controller('channel')
 export class ChannelsController {
-  constructor(private readonly channelsService: ChannelsService) { }
+  constructor(
+    private readonly channelsService: ChannelsService,
+    @InjectRepository(WorkspaceMemberSuspension)
+    private readonly suspensionsRepo: Repository<WorkspaceMemberSuspension>,
+  ) { }
+
+  private async isActionBlocked(userId: number, workspaceId: number, flag: RestrictionFlag): Promise<boolean> {
+    const suspension = await this.suspensionsRepo.findOne({
+      where: { workspace_id: workspaceId, user_id: userId },
+    });
+    if (!suspension) return false;
+    if (suspension.expires_at !== null && suspension.expires_at <= new Date()) {
+      await this.suspensionsRepo.remove(suspension);
+      return false;
+    }
+    return isActionBlocked(suspension.flags, flag);
+  }
 
   @Post()
   async create(@Body() dto: CreateChannelDto, @Req() req: Request) {
     const userId = Number((req as any)?.user?.sub);
     if (!Number.isFinite(userId)) {
       return { ok: false, error: 'not_authed' };
+    }
+
+    if (dto.workspace_id && await this.isActionBlocked(userId, dto.workspace_id, RestrictionFlag.CHANNEL_CREATE)) {
+      return { ok: false, error: 'blocked', message: 'You are restricted from creating channels in this workspace.' };
     }
 
     const channel = await this.channelsService.createChannel(dto, userId);
@@ -61,6 +84,10 @@ export class ChannelsController {
     const userId = Number((req as any)?.user?.sub);
     if (!Number.isFinite(userId)) {
       return { ok: false, error: 'not_authed' };
+    }
+
+    if (await this.isActionBlocked(userId, dto.workspace_id, RestrictionFlag.DM)) {
+      return { ok: false, error: 'blocked', message: 'You are restricted from sending DMs in this workspace.' };
     }
 
     const channel = await this.channelsService.createOrGetDirectMessage(

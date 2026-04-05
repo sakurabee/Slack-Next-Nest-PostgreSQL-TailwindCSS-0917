@@ -2,10 +2,13 @@
 
 // Admin Tools hover panel — shown when hovering the Admin button in the sidebar
 
+type Props = {
+    onManageMembers?: () => void;
+};
+
 const adminMenuItems = [
     "Manage Salesforce organizations",
     "Manage Agentforce",
-    "Manage members",
     "Manage roles",
     "Slack Connect invites",
     "Apps & workflows",
@@ -13,11 +16,11 @@ const adminMenuItems = [
     "Workspace analytics",
 ];
 
-export default function AdminToolsPanel() {
+export default function AdminToolsPanel({ onManageMembers }: Props) {
     return (
         <div className="w-[320px] p-3 font-sans rounded-xl bg-white shadow-2xl border border-gray-200 overflow-hidden py-3">
             {/* Header */}
-            <div className="px-4 pb-2"> 
+            <div className="px-4 pb-2">
                 <p className="text-xl font-bold text-gray-900">Admin Tools</p>
             </div>
             <div className="my-1 border-t border-gray-100" />
@@ -26,7 +29,6 @@ export default function AdminToolsPanel() {
             <div className="mx-3 mb-2 flex items-center justify-between rounded-lg px-3 py-2">
                 <div className="flex items-center gap-2">
                     <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#4A154B]">
-                        {/* <span className="text-[11px] font-bold text-white">S</span> */}
                         <img src="/slack.png" alt="" />
                     </div>
                     <div>
@@ -65,6 +67,14 @@ export default function AdminToolsPanel() {
 
             {/* Divider */}
             <div className="my-1 border-t border-gray-100" />
+
+            {/* Manage members — wired up */}
+            <button
+                onClick={onManageMembers}
+                className="flex w-full items-center px-4 py-1 text-[15px] text-gray-800 hover:bg-gray-100"
+            >
+                Manage members
+            </button>
 
             {/* Dynamic menu items */}
             {adminMenuItems.map((item) => (

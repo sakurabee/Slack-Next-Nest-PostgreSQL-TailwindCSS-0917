@@ -9,9 +9,11 @@ import { ChannelsModule } from './channels/channels.module';
 import { AuthModule } from './auth/auth.module';
 import { MessagesModule } from './messages/messages.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
+import { SharedModule } from './shared/shared.module';
 
 @Module({
   imports: [
+    SharedModule,
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: process.env.DB_HOST ?? 'localhost',
@@ -19,8 +21,6 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
       username: process.env.DB_USER ?? 'postgres',
       password: process.env.DB_PASSWORD ?? '1234',
       database: process.env.DB_NAME ?? 'postgres',
-      // During early development we auto-sync to keep the project "drop-in".
-      // In production you should use migrations instead.
       synchronize: true,
       autoLoadEntities: true,
     }),

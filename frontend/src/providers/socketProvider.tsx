@@ -28,13 +28,8 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const read = () => setToken(localStorage.getItem("accessToken"));
     read();
-
-    // Re-read when storage changes (e.g. login in another tab)
     window.addEventListener("storage", read);
-
-    // Poll every 500ms until a token appears (covers same-tab login)
     const interval = setInterval(read, 500);
-
     return () => {
       window.removeEventListener("storage", read);
       clearInterval(interval);
@@ -60,9 +55,27 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       instance.emit("USER_STATUS_UPDATE", { status });
     };
 
-    // Emit online when connected
     instance.on("connect", () => {
       emitStatus("online");
+    });
+
+    // Admin removed this user from the workspace — force logout
+    instance.on("WORKSPACE_REMOVED", () => {
+      instance.disconnect();
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("user");
+      localStorage.removeItem("currentWorkspaceId");
+      window.location.href = "/auth/login?reason=removed";
+    });
+
+    // Admin blocked this user — reload so UI reflects blocked state
+    instance.on("WORKSPACE_BLOCKED", () => {
+      window.location.reload();
+    });
+
+    // Admin unblocked this user — reload so UI reflects unblocked state
+    instance.on("WORKSPACE_UNBLOCKED", () => {
+      window.location.reload();
     });
 
     const onVisibilityChange = () => {
