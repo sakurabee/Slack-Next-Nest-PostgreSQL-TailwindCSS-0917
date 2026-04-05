@@ -5,6 +5,7 @@ import { Message } from './entities/message.entity';
 import { Emoticon } from './entities/emoticon.entity';
 import { FileEntity } from './entities/file.entity';
 import { Mention } from './entities/mention.entity';
+import { Bookmark } from './entities/bookmark.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { User } from '../users/entities/user.entity';
 import { WorkspaceMemberSuspension } from '../workspaces/entities/workspace-member-suspension.entity';
@@ -15,7 +16,7 @@ import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Message, Emoticon, FileEntity, Mention, Channel, User, WorkspaceMemberSuspension]),
+    TypeOrmModule.forFeature([Message, Emoticon, FileEntity, Mention, Bookmark, Channel, User, WorkspaceMemberSuspension]),
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'dev_secret_change_me',
     }),
