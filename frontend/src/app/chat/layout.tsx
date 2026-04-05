@@ -21,6 +21,9 @@ import { resolveMediaUrl } from "@/lib/utils";
 import { usePathname, useRouter } from "next/navigation";
 import { useMessage } from "@/hooks/useMessage";
 import { UserStatusProvider } from "@/providers/userStatusContext";
+import DMsPanel from "@/components/ui/SidebarPanels/DMsPanel";
+import ActivityPanel from "@/components/ui/SidebarPanels/ActivityPanel";
+import FilesPanel from "@/components/ui/SidebarPanels/FilesPanel";
 
 /** Route guard: redirect unauthenticated users appropriately */
 function useRouteGuard() {
@@ -109,7 +112,7 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const isThreadsPage = pathname === "/chat/threads";
   const isFullPage = pathname === "/chat/threads" || pathname === "/chat/huddles" || pathname === "/chat/drafts" || pathname === "/chat/directories";
-  const { activePanel, openProfile, closePanel, profileUser } = usePanel();
+  const { activePanel, openProfile, closePanel, profileUser, sidebarPanel, closeSidebarPanel } = usePanel();
   const { closeThread } = useMessage();
 
   const chatAreaRef = useRef<HTMLDivElement>(null);
@@ -188,29 +191,40 @@ function LayoutInner({ children }: { children: React.ReactNode }) {
       <div className="flex pr-1">
         <Sidebar onOpenProfile={handleOpenProfile} />
         <div ref={chatAreaRef} className="w-full min-w-0 flex">
-          <div className="flex-1 min-w-0">
-            <ChatShell
-              sidebar={<ChatSidebar setOpen={() => setModal(true)} />}
-              main={
-                isFullPage ? (
-                  <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
-                    {children}
-                  </div>
-                ) : (
-                  <div className="flex h-full min-h-0 w-full flex-col">
-                    <ChannelHeader />
-                    <ChannelBarNavigation />
-                    {children}
-                    <MessageInputConnected />
-                  </div>
-                )
-              }
-              thread={showThread ? <Thread /> : null}
-            />
-          </div>
+          {sidebarPanel ? (
+            /* Full-width sidebar panel overlay */
+            <div className="flex flex-1 min-w-0 h-[calc(100vh-40px)]">
+              <div className="flex-1 min-w-0 overflow-hidden rounded-l-md">
+                {sidebarPanel === 'dm' && <DMsPanel />}
+                {sidebarPanel === 'activity' && <ActivityPanel />}
+                {sidebarPanel === 'files' && <FilesPanel />}
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 min-w-0">
+              <ChatShell
+                sidebar={<ChatSidebar setOpen={() => setModal(true)} />}
+                main={
+                  isFullPage ? (
+                    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
+                      {children}
+                    </div>
+                  ) : (
+                    <div className="flex h-full min-h-0 w-full flex-col">
+                      <ChannelHeader />
+                      <ChannelBarNavigation />
+                      {children}
+                      <MessageInputConnected />
+                    </div>
+                  )
+                }
+                thread={showThread ? <Thread /> : null}
+              />
+            </div>
+          )}
 
-          {/* Profile panel — only when activePanel === 'profile' */}
-          {showProfile && (
+          {/* Profile panel — only when activePanel === 'profile' and no sidebar panel */}
+          {showProfile && !sidebarPanel && (
             <>
               <div
                 role="separator"
