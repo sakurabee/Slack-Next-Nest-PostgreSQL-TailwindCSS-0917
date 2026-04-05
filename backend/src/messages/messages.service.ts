@@ -5,6 +5,7 @@ import { Message } from './entities/message.entity';
 import { Emoticon } from './entities/emoticon.entity';
 import { FileEntity } from './entities/file.entity';
 import { Mention, MentionType } from './entities/mention.entity';
+import { Bookmark } from './entities/bookmark.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { User } from '../users/entities/user.entity';
 
@@ -35,6 +36,8 @@ export class MessagesService {
     private readonly fileRepository: Repository<FileEntity>,
     @InjectRepository(Mention)
     private readonly mentionRepository: Repository<Mention>,
+    @InjectRepository(Bookmark)
+    private readonly bookmarkRepository: Repository<Bookmark>,
     @InjectRepository(Channel)
     private readonly channelRepository: Repository<Channel>,
     @InjectRepository(User)
@@ -598,5 +601,46 @@ export class MessagesService {
         created_at: m.created_at,
       };
     });
+  }
+
+  // ── Bookmarks ──────────────────────────────────────────────────────────────
+
+  /** Toggle bookmark: add if not exists, remove if exists. Returns new state. */
+  async toggleBookmark(userId: number, messageId: number): Promise<{ bookmarked: boolean }> {
+    const existing = await this.bookmarkRepository.findOne({
+      where: { user_id: userId, message_id: messageId },
+    });
+    if (existing) {
+      await this.bookmarkRepository.remove(existing);
+      return { bookmarked: false };
+    }
+    const bookmark = this.bookmarkRepository.create({ user_id: userId, message_id: messageId });
+    await this.bookmarkRepository.save(bookmark);
+    return { bookmarked: true };
+  }
+
+  /** Get all message IDs bookmarked by a user within a workspace. */
+  async getBookmarkedMessageIds(userId: number, workspaceId: number): Promise<number[]> {
+    const visibleChannels = await this.getVisibleChannels(userId, workspaceId);
+    if (visibleChannels.length === 0) return [];
+    const channelIds = visibleChannels.map((c) => c.id);
+
+    const bookmarks = await this.bookmarkRepository
+      .createQueryBuilder('b')
+      .innerJoin('b.message', 'm')
+      .where('b.user_id = :uid', { uid: userId })
+      .andWhere('m.channel_id IN (:...cids)', { cids: channelIds })
+      .select('b.message_id', 'message_id')
+      .getRawMany<{ message_id: number }>();
+
+    return bookmarks.map((b) => Number(b.message_id));
+  }
+
+  /** Check if a specific message is bookmarked by a user. */
+  async isBookmarked(userId: number, messageId: number): Promise<boolean> {
+    const existing = await this.bookmarkRepository.findOne({
+      where: { user_id: userId, message_id: messageId },
+    });
+    return !!existing;
   }
 }

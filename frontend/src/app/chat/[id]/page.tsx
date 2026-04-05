@@ -3,6 +3,7 @@
 import MessageItem from "@/components/ui/Message/MessageItem";
 import { useChannel } from "@/hooks/useChannel";
 import { useMessage } from "@/hooks/useMessage";
+import { useBookmarks } from "@/hooks/useBookmarks";
 import { useEffect, useRef, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import ChannelOverview from "@/components/ui/Channel/ChannelOverview";
@@ -62,8 +63,8 @@ export default function Page() {
   const [channelMembers, setChannelMembers] = useState<MentionUser[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const highlightRef = useRef<HTMLDivElement>(null);
-  // Clear highlight after a short delay
   const [activeHighlight, setActiveHighlight] = useState<number | null>(null);
+  const { bookmarkedIds, toggleBookmark } = useBookmarks();
 
   // Access guard: redirect uninvited users away from private channels
   useEffect(() => {
@@ -147,7 +148,12 @@ export default function Page() {
               ref={item.id === highlightMessageId ? highlightRef : undefined}
               className={item.id === activeHighlight ? 'bg-black/10 rounded transition-colors duration-500' : ''}
             >
-              <MessageItem message={item} members={channelMembers} />
+              <MessageItem
+                message={item}
+                members={channelMembers}
+                isBookmarked={bookmarkedIds.has(item.id)}
+                onToggleBookmark={toggleBookmark}
+              />
             </div>
           ))}
         </div>
