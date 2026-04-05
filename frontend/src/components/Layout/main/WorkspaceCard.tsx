@@ -108,7 +108,7 @@ export const WorkspaceCard = () => {
   };
 
   return (
-    <div className="absolute w-full h-fit content-start max-w-3xl mx-auto rounded-2xl bg-white shadow-lg overflow-hidden z-10">
+    <div className="w-full h-fit content-start min-w-[821px] max-w-4xl rounded-2xl bg-white shadow-lg overflow-hidden z-10">
       {/* Header */}
       <div className="border-b border-b-gray-300 text-[14px] pt-4 px-6 font-sans">
         <button className="text-sm font-semibold border-[#4A154B] pb-1 cursor-pointer border-b-2 border-b-fuchsia-900">
@@ -132,7 +132,7 @@ export const WorkspaceCard = () => {
           </p>
         )}
 
-        <div className={workspaces.length >= 3 ? "max-h-[240px] overflow-y-auto pr-1" : ""}>
+        <div className={workspaces.length >= 3 ? "max-h-[240px] overflow-y-auto pr-1" : "min-h-[80px]"}>
           {workspaces.map((ws) => (
             <button
               key={ws.id}
