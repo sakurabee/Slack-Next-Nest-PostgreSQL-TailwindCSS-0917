@@ -24,6 +24,22 @@ import { MessagesService } from './messages.service';
 export class MessagesController {
     constructor(private readonly messagesService: MessagesService) { }
 
+    /** Search messages by content within a workspace. */
+    @Get('search')
+    async searchMessages(
+        @Req() req: Request,
+        @Query('q') q?: string,
+        @Query('workspace_id') workspaceIdStr?: string,
+    ) {
+        const userId = Number((req as any)?.user?.sub);
+        if (!Number.isFinite(userId)) return { ok: false, error: 'not_authed' };
+        const workspaceId = Number(workspaceIdStr);
+        if (!Number.isFinite(workspaceId) || workspaceId <= 0) return { ok: false, error: 'workspace_id_required' };
+        if (!q || q.trim().length === 0) return { ok: true, results: [] };
+        const results = await this.messagesService.searchMessages(userId, workspaceId, q.trim());
+        return { ok: true, results };
+    }
+
     /** Activity feed: most recent message per channel for the current user within a workspace. */
     @Get('activity')
     async getActivity(@Req() req: Request, @Query('workspace_id') workspaceIdStr?: string) {

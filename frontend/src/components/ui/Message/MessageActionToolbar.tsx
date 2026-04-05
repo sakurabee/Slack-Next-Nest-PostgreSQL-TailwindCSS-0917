@@ -148,7 +148,7 @@ const MessageActionToolbar = ({
   return (
     <div
       ref={toolbarRootRef}
-      className="relative z-10 flex items-center bg-white border border-[#d1cfcf] rounded-[13.5px] px-1 py-1.5 shadow-[0_2px_6px_rgba(0,0,0,0.06)] w-fit h-10"
+      className="relative z-10 flex items-center bg-white border border-[#d1cfcf] rounded-[13.5px] px-1 py-1.5 shadow-[0_2px_6px_rgba(0,0,0,0.06)] w-fit h-10 cursor-pointer"
     >
       {showPicker && (
         <div className={`absolute right-0 z-[999] ${menuPosition === "bottom" ? "top-full mt-1" : "bottom-full mb-1"}`}>
@@ -173,7 +173,7 @@ const MessageActionToolbar = ({
             onBlur={() => setHoveredIndex(null)}
             onClick={e => { e.stopPropagation(); e.preventDefault(); handleButtonClick(index, item); }}
             onMouseDown={e => e.stopPropagation()}
-            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#f3f3f3] focus:bg-[#f3f3f3] outline-none"
+            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-[#f3f3f3] focus:bg-[#f3f3f3] outline-none cursor-pointer"
           >
             <img
               src={item.src}
