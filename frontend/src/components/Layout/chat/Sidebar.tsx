@@ -40,7 +40,9 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const [showAdmin, setShowAdmin] = useState(false);
   const [workspaceInitial, setWorkspaceInitial] = useState("W");
   const [workspaceId, setWorkspaceId] = useState<number | undefined>(undefined);
-  const [workspaceName, setWorkspaceName] = useState<string | undefined>(undefined);
+  const [workspaceName, setWorkspaceName] = useState<string | undefined>(
+    undefined,
+  );
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showManageMembers, setShowManageMembers] = useState(false);
   const [isWorkspaceAdmin, setIsWorkspaceAdmin] = useState(false);
@@ -50,19 +52,25 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const userId = user?.id != null ? Number(user.id) : null;
 
   useEffect(() => {
-    const wsId = currentWorkspaceId ?? (typeof window !== "undefined" ? localStorage.getItem("currentWorkspaceId") : null);
+    const wsId =
+      currentWorkspaceId ??
+      (typeof window !== "undefined"
+        ? localStorage.getItem("currentWorkspaceId")
+        : null);
     if (!wsId) return;
-    api.get(`/workspaces/${wsId}`)
+    api
+      .get(`/workspaces/${wsId}`)
       .then((res: any) => {
         if (res?.ok && res?.workspace?.name) {
           setWorkspaceInitial(res.workspace.name.charAt(0).toUpperCase());
           setWorkspaceId(res.workspace.id);
           setWorkspaceName(res.workspace.name);
-          const creatorId = res.workspace.creator?.id ?? res.workspace.creator_id;
+          const creatorId =
+            res.workspace.creator?.id ?? res.workspace.creator_id;
           setIsWorkspaceAdmin(userId != null && Number(creatorId) === userId);
         }
       })
-      .catch(() => { });
+      .catch(() => {});
   }, [userId, currentWorkspaceId]);
 
   const handleMouseEnter = (key: MenuKey) => {
@@ -121,8 +129,9 @@ export default function Sidebar({ onOpenProfile }: Props) {
                 onClick={() => setActiveMenu(key)}
               >
                 <div
-                  className={`w-10 h-10 p-2 flex items-center justify-center rounded-lg ${isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"
-                    }`}
+                  className={`w-10 h-10 p-2 flex items-center justify-center rounded-lg ${
+                    isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"
+                  }`}
                 >
                   <Image
                     src={isActive ? activeIcon : icon}
@@ -147,19 +156,6 @@ export default function Sidebar({ onOpenProfile }: Props) {
             );
           })}
         </nav>
-      </div>
-
-      <div className="flex flex-col items-center gap-4">
-        <button
-          onClick={() => { setShowCreate((v) => !v); setShowMenuItems(false); }}
-          className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors ${showCreate ? "bg-white" : "bg-[#562d58] opacity-[.85] hover:opacity-100"}`}
-        >
-          {showCreate ? (
-            <span className="text-[#3f0e40] text-xl font-light leading-none">✕</span>
-          ) : (
-            <Image src="/sidebar/plus.svg" alt="plus" width={16} height={16} />
-          )}
-        </button>
 
         {/* Admin button — only visible to the creator of this specific workspace */}
         {isWorkspaceAdmin && (
@@ -168,50 +164,63 @@ export default function Sidebar({ onOpenProfile }: Props) {
             onMouseEnter={handleAdminEnter}
             onMouseLeave={handleAdminLeave}
           >
+            <div className="border-t border-0.5 w-6.5 py-1 mt-7 border-[#532b54]"></div>
             <div className="w-10 h-10 p-2 flex items-center justify-center rounded-lg group-hover:bg-[#5e345f]">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-5 h-5"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                <path d="M18 14l1.5 1.5L22 13" />
-              </svg>
+              <Image src="/sidebar/admin.svg" alt="" width={20} height={20} className="group-hover:size-6.75 brightness-0 invert" />
             </div>
             <span className="text-xs mt-1 font-bold">Admin</span>
 
             {showAdmin && (
               <div
-                className="absolute bottom-0 left-full ml-2 z-50"
+                className="absolute mt-[-10px] left-full ml-3 z-50"
                 onMouseEnter={handleAdminEnter}
                 onMouseLeave={handleAdminLeave}
               >
                 <AdminToolsPanel
-                  onManageMembers={() => { setShowAdmin(false); setShowManageMembers(true); }}
+                  onManageMembers={() => {
+                    setShowAdmin(false);
+                    setShowManageMembers(true);
+                  }}
                 />
               </div>
             )}
           </div>
         )}
+      </div>
+
+      <div className="flex flex-col items-center gap-4">
+        <button
+          onClick={() => {
+            setShowCreate((v) => !v);
+            setShowMenuItems(false);
+          }}
+          className={`w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-colors ${showCreate ? "bg-white" : "bg-[#562d58] opacity-[.85] hover:opacity-100"}`}
+        >
+          {showCreate ? (
+            <span className="text-[#3f0e40] text-xl font-light leading-none">
+              ✕
+            </span>
+          ) : (
+            <Image src="/sidebar/plus.svg" alt="plus" width={16} height={16} />
+          )}
+        </button>
 
         {/* Avatar */}
         <div className="w-10 h-10 relative flex items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={resolveMediaUrl(user?.avatar ?? undefined) ?? "/sidebar/init-avatar.png"}
+            src={
+              resolveMediaUrl(user?.avatar ?? undefined) ??
+              "/sidebar/init-avatar.png"
+            }
             alt="User avatar"
             width={35}
             height={35}
             className="w-[35px] h-[35px] rounded-lg cursor-pointer object-cover"
             onClick={handleAvatarClick}
             onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = "/sidebar/init-avatar.png";
+              (e.currentTarget as HTMLImageElement).src =
+                "/sidebar/init-avatar.png";
             }}
           />
           <span className="absolute -bottom-1 -right-1 w-[14px] h-[14px] rounded-full bg-green-500 border-2 border-[#3f0e40] pointer-events-none" />
@@ -223,7 +232,10 @@ export default function Sidebar({ onOpenProfile }: Props) {
         <div className="absolute bottom-3 left-full  z-50">
           <SidebarCreateMenu
             onClose={() => setShowCreate(false)}
-            onInvitePeople={() => { setShowCreate(false); setShowInviteModal(true); }}
+            onInvitePeople={() => {
+              setShowCreate(false);
+              setShowInviteModal(true);
+            }}
           />
         </div>
       )}
