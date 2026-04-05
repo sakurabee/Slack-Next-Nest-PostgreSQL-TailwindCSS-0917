@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannel } from "@/hooks/useChannel";
 import { useSocket } from "@/providers/socketProvider";
@@ -75,6 +75,10 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
   const [activeThreadParent, setActiveThreadParent] = useState<ChannelMessage | null>(null);
   const [mentionCount, setMentionCount] = useState(0);
 
+  // Keep refs so socket handlers always see the latest values without re-registering
+  const currentChannelRef = useRef<number | null>(null);
+  const selfIdRef = useRef<number | null>(null);
+
   // Request notification permission on mount
   useEffect(() => {
     requestNotificationPermission();
@@ -87,6 +91,10 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     return Number.isNaN(numericId) ? null : numericId;
   }, [user?.id]);
 
+  // Keep refs in sync so socket handlers always read the latest values
+  useEffect(() => { currentChannelRef.current = currentChannel; }, [currentChannel]);
+  useEffect(() => { selfIdRef.current = senderId; }, [senderId]);
+
   const upsertIncomingMessage = useCallback((message: ChannelMessage) => {
     setMessagesByChannel((prev) => {
       const channelMessages = prev[message.channel_id] ?? [];
@@ -97,15 +105,16 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       return { ...prev, [message.channel_id]: nextChannelMessages };
     });
 
-    // Only increment unread for other channels, and only for messages from others
-    const isOwnMessage = message.sender_id === Number(user?.id);
-    if (currentChannel !== message.channel_id && !isOwnMessage) {
+    // Use refs to always have the latest currentChannel and selfId — avoids stale closure bugs
+    const isOwnMessage = message.sender_id === selfIdRef.current;
+    const isActiveChannel = currentChannelRef.current === message.channel_id;
+    if (!isActiveChannel && !isOwnMessage) {
       setUnreadByChannel((prev) => ({
         ...prev,
         [message.channel_id]: (prev[message.channel_id] ?? 0) + 1,
       }));
     }
-  }, [currentChannel, user?.id]);
+  }, []); // stable — reads from refs, no deps needed
 
   const requestMessages = (channelId?: number | null) => {
     if (!socket) return;
@@ -375,16 +384,18 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
     socket.on(EVENT.MESSAGE_SEND, handleMessageSend);
     socket.on(EVENT.SEND_MESSAGE, handleBroadcastMessage);
     socket.on('MESSAGE_THREAD_PREVIEW', handleThreadPreview);
-    socket.on('MENTION_NOTIFY', (data: { type: string; channel_id: number; sender_id: number; sender_name?: string; channel_name?: string }) => {
+    socket.on('MENTION_NOTIFY', (data: { type: string; mention_type?: string; channel_id: number; sender_id: number; sender_name?: string; channel_name?: string }) => {
       setMentionCount((c) => c + 1);
       const senderName = data.sender_name ?? 'Someone';
       const channelName = data.channel_name ?? 'unknown channel';
-      if (data?.type === 'user') {
-        fireDesktopNotification(`You were mentioned`, `${senderName} mentioned you in #${channelName}`);
-      } else if (data?.type === 'channel') {
-        fireDesktopNotification(`@channel`, `${senderName} sent a message to @channel in #${channelName}`);
-      } else if (data?.type === 'everyone') {
-        fireDesktopNotification(`@everyone`, `${senderName} sent a message to @everyone`);
+      if (data.type === 'user') {
+        fireDesktopNotification(`${senderName} mentioned you`, `in #${channelName}`);
+      } else if (data.type === 'channel') {
+        fireDesktopNotification(`New message in #${channelName}`, `${senderName}: @channel`);
+      } else if (data.type === 'here') {
+        fireDesktopNotification(`New message in #${channelName}`, `${senderName}: @here`);
+      } else if (data.type === 'everyone') {
+        fireDesktopNotification(`${senderName} notified @everyone`, `in #${channelName}`);
       }
     });
     socket.on('ERROR', (err: { event?: string; message?: string }) => {
@@ -402,7 +413,7 @@ export const MessageProvider = ({ children }: { children: React.ReactNode }) => 
       socket.off('MENTION_NOTIFY');
       socket.off('ERROR');
     };
-  }, [socket, currentChannel, activeThreadParent]);
+  }, [socket, activeThreadParent]);
 
   useEffect(() => {
     if (!currentChannel) return;

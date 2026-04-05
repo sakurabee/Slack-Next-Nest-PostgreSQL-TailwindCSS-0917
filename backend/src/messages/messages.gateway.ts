@@ -163,14 +163,27 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     if (created.parent_id) await this.broadcastThreadPreview(payload.channel_id, created.parent_id);
     try {
       const mentionResults = await this.messagesService.processMentions(created.id, payload.channel_id, payload.content ?? '');
-      const [channelName, senderName] = await Promise.all([
+      const [channelName, senderName, workspaceCreatorId] = await Promise.all([
         this.messagesService.getChannelName(payload.channel_id),
         this.messagesService.getSenderName(senderId),
+        this.messagesService.getWorkspaceCreatorId(payload.channel_id),
       ]);
       for (const result of mentionResults) {
         for (const uid of result.userIds) {
           if (uid === senderId) continue;
-          this.server.to(this.getUserRoom(uid)).emit('MENTION_NOTIFY', { type: result.type, message_id: created.id, channel_id: payload.channel_id, sender_id: senderId, sender_name: senderName, channel_name: channelName });
+          // For @everyone: workspace creator sees "@everyone", others see "@here"
+          const notifyType = result.notifyType === 'everyone'
+            ? (uid === workspaceCreatorId ? 'everyone' : 'here')
+            : (result.notifyType ?? result.type);
+          this.server.to(this.getUserRoom(uid)).emit('MENTION_NOTIFY', {
+            type: notifyType,
+            mention_type: result.type,
+            message_id: created.id,
+            channel_id: payload.channel_id,
+            sender_id: senderId,
+            sender_name: senderName,
+            channel_name: channelName,
+          });
         }
       }
     } catch (err: any) { console.error('processMentions error:', err?.message); }
