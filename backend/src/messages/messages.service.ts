@@ -1,11 +1,12 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, In, ILike, Repository } from 'typeorm';
+import { IsNull, In, ILike, LessThanOrEqual, Repository } from 'typeorm';
 import { Message } from './entities/message.entity';
 import { Emoticon } from './entities/emoticon.entity';
 import { FileEntity } from './entities/file.entity';
 import { Mention, MentionType } from './entities/mention.entity';
 import { Bookmark } from './entities/bookmark.entity';
+import { ScheduledMessage } from './entities/scheduled-message.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { User } from '../users/entities/user.entity';
 
@@ -38,6 +39,8 @@ export class MessagesService {
     private readonly mentionRepository: Repository<Mention>,
     @InjectRepository(Bookmark)
     private readonly bookmarkRepository: Repository<Bookmark>,
+    @InjectRepository(ScheduledMessage)
+    private readonly scheduledMessageRepository: Repository<ScheduledMessage>,
     @InjectRepository(Channel)
     private readonly channelRepository: Repository<Channel>,
     @InjectRepository(User)
@@ -643,4 +646,82 @@ export class MessagesService {
     });
     return !!existing;
   }
+
+  // ── Scheduled / Forward Messages ──────────────────────────────────────────
+
+  /**
+   * Schedule a forward: stores the record and returns it.
+   * If send_at is in the past or now, it will be picked up on the next poll cycle.
+   */
+  async scheduleForward(payload: {
+    sender_id: number;
+    channel_id: number;
+    content: string;
+    forwarded_content: string | null;
+    forwarded_from: string | null;
+    send_at: Date;
+  }): Promise<ScheduledMessage> {
+    const record = this.scheduledMessageRepository.create({
+      sender_id: payload.sender_id,
+      channel_id: payload.channel_id,
+      content: payload.content,
+      forwarded_content: payload.forwarded_content,
+      forwarded_from: payload.forwarded_from,
+      send_at: payload.send_at,
+      delivered: false,
+    });
+    return this.scheduledMessageRepository.save(record);
+  }
+
+  /** Fetch all undelivered scheduled messages whose send_at has passed. */
+  async getDueScheduledMessages(): Promise<ScheduledMessage[]> {
+    return this.scheduledMessageRepository.find({
+      where: { delivered: false, send_at: LessThanOrEqual(new Date()) },
+      relations: { sender: true },
+    });
+  }
+
+  /** Mark a scheduled message as delivered. */
+  async markScheduledDelivered(id: number): Promise<void> {
+    await this.scheduledMessageRepository.update(id, { delivered: true });
+  }
+
+  /**
+   * Immediately forward a message to a channel.
+   * Builds the combined content (forwarded block + optional note) and creates a message.
+   */
+  async forwardNow(payload: {
+    sender_id: number;
+    channel_id: number;
+    content: string;
+    forwarded_content: string | null;
+    forwarded_from: string | null;
+  }): Promise<Message> {
+    const combined = buildForwardContent(
+      payload.forwarded_content,
+      payload.forwarded_from,
+      payload.content,
+    );
+    return this.createMessage({
+      sender_id: payload.sender_id,
+      channel_id: payload.channel_id,
+      parent_id: null,
+      content: combined,
+    });
+  }
+}
+
+/** Build the combined message content for a forward. */
+export function buildForwardContent(
+  forwardedContent: string | null,
+  forwardedFrom: string | null,
+  note: string,
+): string {
+  const parts: string[] = [];
+  if (forwardedContent) {
+    const attribution = forwardedFrom ? `Forwarded from ${forwardedFrom}:\n` : 'Forwarded message:\n';
+    parts.push(`${attribution}${forwardedContent}`);
+  }
+  if (note.trim()) parts.push(note.trim());
+  return parts.join('\n\n');
 }

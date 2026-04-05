@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import MessageActionToolbar from "@/components/ui/Message/MessageActionToolbar";
+import ForwardMessageModal from "@/components/ui/Message/ForwardMessageModal";
 import { MdOutlineAddReaction } from "react-icons/md";
 import { ChannelMessage, MessageFile } from "@/types/message";
 import { useMessage } from "@/hooks/useMessage";
@@ -127,7 +128,10 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(message.content);
   const [selectorOpen, setSelectorOpen] = useState(false);
+  const [showForward, setShowForward] = useState(false);
   const [hoveredMention, setHoveredMention] = useState<{ user: MentionUser; rect: DOMRect } | null>(null);
+
+  const isForwarded = message.content.startsWith("Forwarded from ") || message.content.startsWith("Forwarded message:");
   const editInputRef = useRef<HTMLTextAreaElement>(null);
   const selectorRef = useRef<HTMLDivElement>(null);
   const addBtnRef = useRef<HTMLButtonElement>(null);
@@ -279,7 +283,12 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
   return (
     <>
       <div
-        className={`relative px-5 flex gap-2 hover:bg-[var(--dark-background)] text-[var(--forground)] ${isBookmarked ? "pt-5 pb-2" : "py-2"}`}
+        className={`relative px-5 flex gap-2 text-[var(--forground)] transition-colors ${isBookmarked
+            ? "bg-[#e8f4fd] hover:bg-[#daeef9]"
+            : isForwarded
+              ? "bg-[rgba(0,0,0,0.04)] hover:bg-[rgba(0,0,0,0.07)]"
+              : "hover:bg-[var(--dark-background)]"
+          } ${isBookmarked ? "pt-5 pb-2" : "py-2"}`}
         onMouseOver={() => { if (!isToolbarActive && !isEditing) setMessageAction(true); }}
         onMouseLeave={() => { if (!isToolbarActive) setMessageAction(false); }}
       >
@@ -456,6 +465,7 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
               onDeleteMessage={handleDelete}
               isBookmarked={isBookmarked}
               onToggleBookmark={() => onToggleBookmark?.(message.id)}
+              onForward={() => setShowForward(true)}
             />
           </div>
         )}
@@ -478,6 +488,15 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
           }}
         />,
         document.body
+      )}
+
+      {showForward && (
+        <ForwardMessageModal
+          open={showForward}
+          onClose={() => setShowForward(false)}
+          messageContent={message.content}
+          senderName={creator}
+        />
       )}
     </>
   );
