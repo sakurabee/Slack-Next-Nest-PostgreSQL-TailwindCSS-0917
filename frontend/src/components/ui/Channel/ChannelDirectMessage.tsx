@@ -81,24 +81,24 @@ const ChannelDirectMessage = ({ title, variant = 'dm' }: Props) => {
 
     const resolvedTitle = title ?? (variant === 'activity' ? 'Activity' : variant === 'files' ? 'Files' : 'Direct messages');
     const toggleBtn = (
-        <button onClick={() => setEnabled(!enabled)} className={`w-10 h-5 flex items-center rounded-full transition ${enabled ? "bg-purple-500" : "bg-gray-300"}`}>
-            <div className={`w-4 h-4 bg-white rounded-full shadow-md transform transition ${enabled ? "translate-x-5" : "translate-x-1"}`} />
+        <button onClick={() => setEnabled(!enabled)} className={`w-7 h-[18px] flex items-center rounded-full border border-[#454447] transition ${enabled ? "bg-purple-500" : "bg-white"}`}>
+            <div className={`w-3 h-3 bg-[#454447] mx-0 rounded-full shadow-md transform transition ${enabled ? "translate-x-5" : "translate-x-1"}`} />
         </button>
     );
 
     return (
-        <div className='w-[350px] h-[430px] flex-1 overflow-y-hidden overflow-hidden bg-white rounded-xl shadow-xl border border-gray-200'>
-            <div className="px-4 py-3 border-b border-gray-200 bg-white flex justify-between items-center fixed" style={{ zIndex: 100, width: '350px', borderTopLeftRadius: '5px', borderTopRightRadius: '5px' }}>
+        <div className='w-[330px] h-[630px] flex flex-col overflow-y-hidden overflow-hidden bg-white rounded-xl shadow-xl border border-[#E2E2E2]'>
+            <div className="px-4 py-3 h-[45px] bg-white flex justify-between items-center border-b border-[#E2E2E2]">
                 <div className="flex items-center w-full justify-between">
                     <h2 className="text-gray-900 font-semibold">{resolvedTitle}</h2>
                     <div className="flex items-center gap-2">
-                        <span className="text-sm text-gray-500">{variant === 'files' ? 'Starred' : 'Unreads'}</span>
+                        <span className="text-[12px] font-bold text-[#454447]">{variant === 'files' ? 'Starred' : 'Unreads'}</span>
                         {toggleBtn}
                     </div>
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto h-[430px]" style={{ marginTop: '50px' }}>
+            <div className="flex flex-col overflow-y-auto h-[585px]">
                 {variant === 'activity' && <ActivityView items={activityItems} loading={activityLoading} selfId={selfId} onOpenChannel={(id) => { setCurrentChannel(id); router.push(chatPath(id, false)); }} />}
                 {variant === 'files' && <FilesView files={workspaceFiles} loading={filesLoading} />}
                 {variant === 'dm' && (enabled ? <ChannelDirectEmpty /> : (
