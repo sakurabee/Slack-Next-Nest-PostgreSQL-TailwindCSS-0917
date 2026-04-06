@@ -35,7 +35,7 @@ export function SidebarNavItems() {
                     {item.type === "divider" ? (
                         <div className="my-3 border-b border-white/50" />
                     ) : (
-                        <div className="v-center cursor-pointer h-7 font-bold item-hover px-1" onClick={() => { const route = routeMap[item.label]; if (route) { closePanel(); closeThread(); router.push(route); } }}>
+                        <div className="v-center cursor-pointer h-7 font-bold  hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 px-1" onClick={() => { const route = routeMap[item.label]; if (route) { closePanel(); closeThread(); router.push(route); } }}>
                             <Image width={8} height={8} className="fa-size mr-2 rounded-sm" src={item.src} alt={item.label} />
                             <span>{item.label}</span>
                         </div>
