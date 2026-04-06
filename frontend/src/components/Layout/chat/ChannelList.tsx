@@ -9,7 +9,8 @@ import { useRouter } from "next/navigation";
 import { chatPath } from "@/lib/channelSlug";
 import { DmPeerItem } from "./ChannelList/DmPeerItem";
 import { lato } from "@/lib/fonts";
-
+import { useWorkspaceState } from "@/components/Layout/chat/sidebar/useWorkspaceState";
+import InvitePeopleModal from "@/components/ui/Modal/InvitePeopleModal";
 type Props = {
   type: string; channels: Channel[]; onInviteClick?: () => void; onPlusClick?: () => void; onStartDmClick?: () => void;
   dmPeers?: ChannelMember[]; onOpenDmWithPeer?: (userId: number) => void; peerChannelMap?: Record<number, number>;
@@ -23,6 +24,8 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, onInviteClic
   const router = useRouter();
   const { currentChannel, setCurrentChannel } = useChannel();
   const { unreadByChannel } = useMessage();
+  const [showInvitePeopelModal, setShowInvitePeopelModal] = useState(false)
+  const { workspaceInitial, workspaceId, workspaceName, workspaceAvatar, setWorkspaceName, setWorkspaceInitial, setWorkspaceAvatar, isWorkspaceAdmin, userId } = useWorkspaceState()
 
   return (
     <div>
@@ -43,7 +46,7 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, onInviteClic
           </div>
         )}
       </div>
-      
+
       {/*Common ChannelList field */}
 
       {!collapsed && type !== "DirectMsg" && channels.map((channel) => {
@@ -84,7 +87,7 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, onInviteClic
       {!collapsed && type === "DirectMsg" && (
         <div
           className="v-center h-7  hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 px-1 pl-4  hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 cursor-pointer text-gray-300"
-          onClick={() => onInviteClick?.()}
+          onClick={() => setShowInvitePeopelModal(true)}
         >
           <div className="bg-[#6e4970] w-fit p-0.5 rounded-sm mr-3">
             <Image width={12} height={12} className="" src="/faPlus.svg" alt="invite" />
@@ -92,7 +95,10 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, onInviteClic
           <span className="text-gray-300 font-semibold">Invite people</span>
         </div>
       )}
-    </div>
+      <div className="text-gray-950">
+        <InvitePeopleModal modal={showInvitePeopelModal} onClose={() => setShowInvitePeopelModal(false)} workspaceId={workspaceId} workspaceName={workspaceName} />
+      </div>
+    </div>  
   );
 };
 

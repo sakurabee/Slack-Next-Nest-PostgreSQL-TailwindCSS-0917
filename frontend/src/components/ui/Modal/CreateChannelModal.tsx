@@ -83,7 +83,7 @@ const CreateChannelModal = ({ modal, onClose, onChannelCreated }: Props) => {
             {step === 2 && <p className="text-sm text-gray-500 flex items-center gap-1 mt-0.5">{visibility === "private" ? <Lock className="w-3.5 h-3.5" /> : <Hash className="w-3.5 h-3.5" />}{name}</p>}
             {step === 3 && <p className="text-sm text-gray-500 flex items-center gap-1 mt-0.5"><Lock className="w-3.5 h-3.5" /> {name}</p>}
           </div>
-          <button onClick={reset}><X className="w-5 h-5 text-gray-500 hover:text-gray-700 transition" /></button>
+          <button onClick={reset}><X className="w-5 h-5 text-gray-500 hover:text-gray-700 transition cursor-pointer" /></button>
         </div>
         <div className="flex-1 relative overflow-hidden">
           {step === 1 && <StepName name={name} slug={slug} isDuplicate={isDuplicate} createError={createError} maxLength={maxLength} onChange={(v) => { setName(v); setCreateError(null); }} />}
