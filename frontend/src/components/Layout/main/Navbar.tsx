@@ -31,19 +31,19 @@ export const Navbar = () => {
                 </div>
                 <nav className="hidden md:flex gap-6 text-[15px] font-sans font-bold">
 
-                  <span className="hover:underline cursor-pointer">
-                    Features⌵
+                  <span className="hover:underline cursor-pointer hover:animate-pulse">
+                    Features ⌵
                   </span>
-                  <span className="hover:underline cursor-pointer">
-                    Solutions⌵
+                  <span className="hover:underline cursor-pointer hover:animate-pulse">
+                    Solutions ⌵
                   </span>
-                  <span className="hover:underline cursor-pointer">
+                  <span className="hover:underline cursor-pointer hover:animate-pulse">
                     Enterprise
                   </span>
-                  <span className="hover:underline cursor-pointer">
-                    Resources⌵
+                  <span className="hover:underline cursor-pointer hover:animate-pulse">
+                    Resources ⌵
                   </span>
-                  <span className="hover:underline cursor-pointer">
+                  <span className="hover:underline cursor-pointer hover:animate-pulse">
                     Pricing
                   </span>
                 </nav>
