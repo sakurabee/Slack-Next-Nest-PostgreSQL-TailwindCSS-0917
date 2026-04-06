@@ -6,7 +6,7 @@ import { Sparkles } from "lucide-react";
 export function AuthDiscoverSection() {
   return (
     <div className="space-y-4 mt-auto">
-      <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl z-10">
+      <div className="flex items-center font-semibold gap-2.5 px-4 py-3 rounded-xl z-10">
         <Sparkles className="w-4 h-4 text-gray-700" />
         <p className="text-xl font-medium text-gray-800">Discover more</p>
       </div>
