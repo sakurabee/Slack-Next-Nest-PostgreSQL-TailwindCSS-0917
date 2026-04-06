@@ -111,7 +111,7 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
             message={message} variant={variant} members={members}
             isEditing={isEditing} editContent={editContent} editInputRef={editInputRef}
             groupedEmoticons={groupedEmoticons} mentionCallbacks={mentionCallbacks}
-            onEditChange={setEditContent} onSaveEdit={handleSaveEdit}
+            onEditChange={setEditContent} setIsHoverMention={setIsHoverMention} onSaveEdit={handleSaveEdit}
             onCancelEdit={() => { setIsEditing(false); setEditContent(message.content); }}
             onReactionClick={(code) => toggleEmoticon({ message_id: message.id, code, channel_id: message.channel_id })}
             onOpenThread={() => openThread(message)}

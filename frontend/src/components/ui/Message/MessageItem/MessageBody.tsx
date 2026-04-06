@@ -25,7 +25,9 @@ interface Props {
     editInputRef: React.RefObject<HTMLTextAreaElement | null>;
     groupedEmoticons: GroupedEmoticon[];
     mentionCallbacks: MentionCallbacks;
+
     onEditChange: (v: string) => void;
+    setIsHoverMention:(v: boolean)=> void;
     onSaveEdit: () => void;
     onCancelEdit: () => void;
     onReactionClick: (code: number) => void;
@@ -35,7 +37,7 @@ interface Props {
 
 export function MessageBody({
     message, variant, members, isEditing, editContent, editInputRef,
-    groupedEmoticons, mentionCallbacks, onEditChange, onSaveEdit, onCancelEdit,
+    groupedEmoticons, mentionCallbacks, onEditChange, setIsHoverMention, onSaveEdit, onCancelEdit,
     onReactionClick, onOpenThread, threadPreview,
 }: Props) {
     if (isEditing) {
@@ -49,10 +51,11 @@ export function MessageBody({
             />
         );
     }
+    
 
     return (
         <div>
-            <p className="font-medium px-1 rounded whitespace-pre-wrap">
+            <p className="font-medium px-1 rounded whitespace-pre-wrap" onMouseEnter={(e)=>{setIsHoverMention(false);}} onMouseLeave={(e)=>{setIsHoverMention(false)}}>
                 {renderMentions(message.content, members, mentionCallbacks)}
             </p>
             {message.files && message.files.length > 0 && (
