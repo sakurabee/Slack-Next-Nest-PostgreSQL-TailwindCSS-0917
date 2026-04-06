@@ -1,15 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import Topvar from "./Topbar";
+import Topbar from "./Topbar";
 
-// 1. Meta configuration
-const meta: Meta<typeof Topvar> = {
-  title: "components/Layout/chat/Topvar",
-  component: Topvar,
-  tags: ['autodocs'],
+const meta: Meta<typeof Topbar> = {
+  title: "components/Layout/chat/Topbar",
+  component: Topbar,
+  tags: ["autodocs"],
+  parameters: { layout: "fullscreen" },
 };
 export default meta;
-// 2. Story type
-type Story = StoryObj<typeof Topvar>;
 
-// 3. Stories
+type Story = StoryObj<typeof Topbar>;
+
 export const Default: Story = {};
