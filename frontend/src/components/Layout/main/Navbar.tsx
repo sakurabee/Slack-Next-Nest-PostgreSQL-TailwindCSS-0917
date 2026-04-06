@@ -22,7 +22,7 @@ export const Navbar = () => {
       <header>
         <div className=" bg-white text-black">
           {/* Top Purple Section */}
-          <div className="bg-[#4A154B] text-white pb-20">
+          <div className="bg-[#481a54] text-white pb-20">
             {/* Navbar */}
             <header className="flex items-center justify-evenly px-6 py-4">
               <div className="flex items-center gap-8">
@@ -51,12 +51,12 @@ export const Navbar = () => {
 
               <div className="flex items-center cursor-pointer gap-4">
                 <FaSearch />
-                <button className="hidden md:block border transition duration-500 border-white cursor-pointer px-4 py-2 rounded-md hover:bg-white hover:text-[#4A154B]">
+                <button className="hidden md:block border transition duration-500 border-white cursor-pointer px-4 py-2 rounded-md hover:bg-white hover:text-[#481a54]">
                   TALK TO SALES
                 </button>
                 <button
                   onClick={handleCreateWorkspace}
-                  className="bg-white text-[#4A154B] px-4 py-2 rounded-md cursor-pointer hover:bg-gray-200 transition"
+                  className="bg-white text-[#481a54] px-4 py-2 rounded-md cursor-pointer hover:bg-gray-200 transition"
                 >
                   CREATE A NEW WORKSPACE
                 </button>
@@ -77,7 +77,7 @@ export const Navbar = () => {
             </section>
           </div>
         </div>
-        <div className="clip-path absolute top-[29s0px] h-[190px] bg-[#4A154B] z-0"></div>
+        <div className="clip-path absolute top-[29s0px] h-[190px] bg-[#481a54] z-0"></div>
       </header>
     </>
   );
