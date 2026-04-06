@@ -47,7 +47,7 @@ const ChatSidebar = ({ setOpen }: { setOpen: () => void }) => {
         <ChannelList type={"DirectMsg"} channels={[]} dmPeers={sortedPeers} peerChannelMap={peerChannelMap} onOpenDmWithPeer={(id) => void openDmWithPeer(id)} />
         <section className="header">
           {footerItems.map((item, index) => (
-            <div key={index} className="v-center cursor-pointer font-bold h-7 item-hover px-1">
+            <div key={index} className="v-center cursor-pointer font-bold h-7  hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 px-1">
               <Image width={8} height={8} className="fa-size mr-2 rounded-sm" src={item.src} alt={item.label} />
               <span>{item.label}</span>
             </div>

@@ -43,7 +43,7 @@ const ChatChannelList = ({setOpen}:Props) => {
       {(["channels", "dms"] as Key[]).map((key) => (
         <div key={key}>
           <div
-            className={`v-center justify-between h-7 item-hover px-1 cursor-pointer`}
+            className={`v-center justify-between h-7  hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 px-1 cursor-pointer`}
             onMouseEnter={() => setHover(key)}
             onMouseLeave={() => setHover(null)}
           >
@@ -96,52 +96,6 @@ const ChatChannelList = ({setOpen}:Props) => {
             )}
           </div>
 
-          {/* {
-            grouped[key].map((item, index) => {
-              const user = key === "dms" ? getUser(item) : undefined;
-
-              return (
-                <div
-                  key={index}
-                  className={`v-center h-7 px-1 pl-5 cursor-pointer item-hover ${selected?.type === key && selected.index === index
-                      ? "selected"
-                      : ""
-                    }`}
-                  onClick={() => setSelected({ type: key, index: index })}
-                >
-                  {key === "dms" ? (
-                    <div className="relative">
-                      <Image
-                        width={8}
-                        height={8}
-                        className="fa-size mr-2 rounded-sm"
-                        src={user?.avatar || "/user.png"}
-                        alt=""
-                      />
-                      <Image
-                        width={8}
-                        height={8}
-                        className="fa-size status-position"
-                        src={icon(user?.status)}
-                        alt=""
-                      />
-                    </div>
-                  ) : (
-                    <Image
-                      width={8}
-                      height={8}
-                      className="fa-size mr-2"
-                      src="/faChannel.svg"
-                      alt=""
-                    />
-                  )}
-
-                  <span className="truncate min-w-0">
-                    {key === "dms" ? user?.displayName : item.channelName}
-                  </span>
-                </div>
-              );
-            })} */}
         </div>
       ))}
     </section>

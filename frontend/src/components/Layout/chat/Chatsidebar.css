@@ -4,7 +4,7 @@
 
 @import "tailwindcss";
 /* style for item hover action */
-.item-hover {
+. hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 {
   @apply hover:bg-[rgb(49,34,52)] hover:rounded-md;
 }
 
