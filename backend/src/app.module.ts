@@ -23,6 +23,11 @@ import { SharedModule } from './shared/shared.module';
       database: process.env.DB_NAME ?? 'postgres',
       synchronize: true,
       autoLoadEntities: true,
+      extra: {
+        max: 10,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 2000,
+      },
     }),
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'dev_secret_change_me',
@@ -40,6 +45,6 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(JwtAuthMiddleware)
-      .forRoutes('*');
+      .forRoutes('{*path}');
   }
 }
