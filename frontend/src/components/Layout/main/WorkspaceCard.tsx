@@ -51,7 +51,7 @@ export const WorkspaceCard = () => {
   };
 
   return (
-    <div className="w-full h-fit py-1 content-start min-w-[821px] max-w-4xl rounded-2xl bg-white shadow-lg overflow-hidden z-10">
+    <div className="w-full h-fit py-1 content-start lg:min-w-[821px] md:min-w-[660px] sm:min-w-[450px] max-w-4xl rounded-2xl bg-white shadow-lg overflow-hidden z-10">
       <div className="border-b border-b-gray-300 text-[14px] pt-4 px-6 font-sans">
         <button className="text-sm font-bold font-sans border-[#4A154B] pb-1 cursor-pointer border-b-2 border-b-fuchsia-900">Workspaces</button>
       </div>
@@ -75,10 +75,10 @@ export const WorkspaceCard = () => {
                   </div>
                 )}
                 <div>
-                  <h4 className="font-semibold text-gray-900 text-lg group-hover:text-blue-900 transition">{ws.name}</h4>
+                  <h4 className="font-bold text-gray-900 text-lg group-hover:text-[#1d6fbd] transition">{ws.name}</h4>
                   <div className="flex items-center gap-2 mt-1">
                     <MemberAvatars members={ws.members} />
-                    <span className="text-sm text-black group-hover:text-blue-900 transition">
+                    <span className="text-sm text-black group-hover:text-[#1d6fbd] transition">
                       {ws.memberCount} member{ws.memberCount !== 1 ? "s" : ""}
                     </span>
                   </div>

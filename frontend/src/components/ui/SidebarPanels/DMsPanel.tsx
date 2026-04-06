@@ -69,7 +69,7 @@ export default function DMsPanel() {
 
     return (
         <div className="flex h-full">
-            <div className="w-[280px] shrink-0 bg-[#3b0f3c] flex flex-col h-full border-r border-[#4a1a4b]">
+            <div className="w-[480px] shrink-0 bg-[#512653] flex flex-col h-full border-r border-[#4a1a4b]">
                 <div className="px-4 pt-4 pb-2 flex items-center justify-between">
                     <h2 className="text-white font-bold text-lg">Direct messages</h2>
                     <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export default function DMsPanel() {
                     })}
                 </div>
             </div>
-            <div className="flex-1 flex items-center justify-center bg-white">
+            <div className="flex-1 flex items-center justify-center bg-white shadow-xl">
                 <div className="flex flex-col items-center gap-4 text-gray-400">
                     <Image src="/sidebar/dmmessage.svg" alt="" width={80} height={80} className="opacity-20" />
                     <p className="text-sm">Select a conversation to start messaging</p>
