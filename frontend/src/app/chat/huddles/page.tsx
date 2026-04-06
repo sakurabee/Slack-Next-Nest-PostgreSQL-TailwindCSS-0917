@@ -76,7 +76,7 @@ export default function HuddlesPage() {
         </div>
       )}
       <div className="w-[900px] mx-auto py-5">
-        <h2 className="text-[15px] font-semibold text-[#1d1c1d] mb-3">Direct messages — <span className="font-normal text-gray-800">Talk privately 1:1 with someone</span></h2>
+        <h2 className="text-[115px] font-semibold text-[#1d1c1d] mb-3">Direct messages — <span className="font-normal text-gray-800">Talk privately 1:1 with someone</span></h2>
         {loading ? <div className="text-sm text-gray-400 py-4">Loading users…</div>
           : users.length === 0 ? <div className="text-sm text-gray-400 py-4">No other users in this workspace yet.</div>
             : (

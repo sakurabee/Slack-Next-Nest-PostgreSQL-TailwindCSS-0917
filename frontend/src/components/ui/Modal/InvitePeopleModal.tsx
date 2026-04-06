@@ -65,7 +65,7 @@ const InvitePeopleModal = ({ modal, onClose, workspaceId, workspaceName }: Props
         <div className="flex flex-col gap-1">
           <label className="text-sm font-semibold text-gray-700">To:</label>
           <input type="email" placeholder="name@email.com" value={email} onChange={(e) => { setEmail(e.target.value); setSuccess(false); setError(null); }} className={`w-full h-17 pb-[23px] border placeholder-gray-500 rounded-lg px-3 outline-none transition focus:ring-2 ${isDuplicate ? "border-red-400 focus:ring-red-200" : "border-gray-400 focus:ring-blue-200"}`} />
-          {isDuplicate && <p className="text-red-500 text-xs mt-1">This email has already been invited. Please enter a different address.</p>}
+          {isDuplicate && <p className="text-red-500 text-xs mt-1">This email address has already been invited . Please enter a different address.</p>}
           {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
         </div>
         <div className="flex items-center gap-2 text-gray-800 font-sans text-sm">

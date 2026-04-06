@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { X, ChevronDown, Clock } from "lucide-react";
+import { X } from "lucide-react";
 import { useChannel } from "@/hooks/useChannel";
 import type { Channel, ChannelMember } from "@/providers/channelProvider";
 import { useSocket } from "@/providers/socketProvider";
-import { resolveMediaUrl } from "@/lib/utils";
 import { api } from "@/services/api";
 import ForwardNoteEditor, { type ForwardNoteEditorHandle } from "./ForwardNoteEditor";
 import { CustomTimePicker } from "./ForwardMessage/CustomTimePicker";
 import { SCHEDULE_OPTIONS, ScheduleOption, computeSendAt } from "./ForwardMessage/forwardUtils";
+import { ForwardTargetPicker } from "./ForwardMessage/ForwardTargetPicker";
+import { ForwardSendControls } from "./ForwardMessage/ForwardSendControls";
 
 type ForwardTarget = { kind: "channel"; channel: Channel } | { kind: "peer"; peer: ChannelMember };
 type Props = { open: boolean; onClose: () => void; messageContent: string; senderName: string };
@@ -60,7 +61,7 @@ export default function ForwardMessageModal({ open, onClose, messageContent, sen
         const note = editorRef.current?.getValue() ?? "";
         setSending(true); setError(null); setSuccess(null);
         try {
-            let channelId: number | null = selected.kind === "channel" ? selected.channel.id : await getOrCreateDmChannel(selected.peer.id);
+            const channelId = selected.kind === "channel" ? selected.channel.id : await getOrCreateDmChannel(selected.peer.id);
             if (!channelId) { setError("Could not resolve target channel."); setSending(false); return; }
             const sendAt = computeSendAt(scheduleOption, customDate, customTime);
             const isScheduled = sendAt !== null && sendAt > new Date();
@@ -78,9 +79,6 @@ export default function ForwardMessageModal({ open, onClose, messageContent, sen
     };
 
     if (!open) return null;
-    const selectedLabel = selected ? (selected.kind === "channel" ? selected.channel.displayName : selected.peer.display_name ?? selected.peer.name) : null;
-    const selectedAvatar = selected?.kind === "peer" ? resolveMediaUrl(selected.peer.avatar ?? undefined) ?? "/sidebar/init-avatar.png" : null;
-    const isScheduled = scheduleOption.offsetMs !== 0;
 
     return (
         <>
@@ -91,37 +89,10 @@ export default function ForwardMessageModal({ open, onClose, messageContent, sen
                         <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-700 transition"><X className="w-5 h-5" /></button>
                     </div>
                     <div className="px-5 py-4 flex flex-col gap-3">
-                        <div className="relative" data-picker>
-                            <div className={`flex items-center gap-2 border rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-[#1264a3] transition ${error && !selected ? "border-red-400" : "border-gray-300"}`}>
-                                {selected && (
-                                    <span className="flex items-center gap-1.5 bg-[#e8f0fe] text-[#1264a3] text-sm font-medium px-2 py-0.5 rounded-full shrink-0">
-                                        {selectedAvatar && <img src={selectedAvatar} alt="" className="w-4 h-4 rounded-full object-cover" />}
-                                        {selectedLabel}
-                                        <button type="button" onClick={() => { setSelected(null); setSearch(""); }} className="ml-1 text-[#1264a3] hover:text-blue-800"><X className="w-3 h-3" /></button>
-                                    </span>
-                                )}
-                                <input ref={searchRef} type="text" placeholder={selected ? "" : "Add by name or channel"} value={search} onChange={(e) => { setSearch(e.target.value); setShowDropdown(true); }} onFocus={() => setShowDropdown(true)} className="flex-1 text-sm outline-none bg-transparent text-gray-800 placeholder-gray-400 min-w-0" />
-                            </div>
-                            {showDropdown && !selected && (
-                                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-[100] max-h-52 overflow-y-auto">
-                                    {filtered.length === 0 ? <p className="px-3 py-3 text-sm text-gray-400">No results</p> : (
-                                        <>
-                                            {filtered.filter((f): f is Channel => "isDM" in f && !(f as Channel).isDM).map((ch) => (
-                                                <button key={`ch-${ch.id}`} type="button" onClick={() => { setSelected({ kind: "channel", channel: ch }); setSearch(""); setShowDropdown(false); }} className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-50 text-sm text-gray-800"><span className="text-gray-500 font-medium">#</span>{ch.displayName}</button>
-                                            ))}
-                                            {filtered.filter((f): f is ChannelMember => "email" in f).map((peer) => (
-                                                <button key={`peer-${peer.id}`} type="button" onClick={() => { setSelected({ kind: "peer", peer }); setSearch(""); setShowDropdown(false); }} className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-50 text-sm text-gray-800">
-                                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                    <img src={resolveMediaUrl(peer.avatar ?? undefined) ?? "/sidebar/init-avatar.png"} alt="" className="w-5 h-5 rounded-full object-cover" />
-                                                    <span>{peer.display_name ?? peer.name}</span>
-                                                    <span className="text-gray-400 text-xs ml-auto truncate max-w-[140px]">{peer.email}</span>
-                                                </button>
-                                            ))}
-                                        </>
-                                    )}
-                                </div>
-                            )}
-                        </div>
+                        <ForwardTargetPicker search={search} selected={selected} filtered={filtered} showDropdown={showDropdown} hasError={!!(error && !selected)} searchRef={searchRef}
+                            onSearchChange={(v) => { setSearch(v); setShowDropdown(true); }} onFocus={() => setShowDropdown(true)}
+                            onSelect={(t) => { setSelected(t); setSearch(""); setShowDropdown(false); }}
+                            onClear={() => { setSelected(null); setSearch(""); }} />
                         <ForwardNoteEditor ref={editorRef} />
                         <div className="border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50">
                             <div className="flex items-center gap-2 mb-1">
@@ -132,24 +103,11 @@ export default function ForwardMessageModal({ open, onClose, messageContent, sen
                         </div>
                         {error && <p className="text-xs text-red-600">{error}</p>}
                         {success && <p className="text-xs text-green-600 font-medium">{success}</p>}
-                        <div className="flex items-center justify-between pt-1">
-                            <button type="button" onClick={() => navigator.clipboard?.writeText(messageContent)} className="text-sm text-gray-700 border border-gray-300 rounded-lg px-4 py-1.5 hover:bg-gray-50 transition">Copy Link</button>
-                            <div className="relative flex items-center">
-                                <button type="button" onClick={handleSend} disabled={!selected || sending} className="flex items-center gap-1.5 px-5 py-1.5 rounded-l-lg bg-[#007a5a] hover:bg-[#006649] text-white text-sm font-semibold transition disabled:opacity-50 cursor-pointer">{sending ? "Sending..." : isScheduled ? "Schedule" : "Forward"}</button>
-                                <button type="button" onClick={() => setShowScheduleMenu((v) => !v)} className="flex items-center justify-center w-8 py-1.5 rounded-r-lg bg-[#007a5a] hover:bg-[#006649] text-white border-l border-white/20 transition cursor-pointer"><ChevronDown className="w-4 h-4" /></button>
-                                {showScheduleMenu && (
-                                    <div className="absolute bottom-full right-0 mb-1 bg-white border border-gray-200 rounded-lg shadow-xl z-[200] w-52 overflow-hidden">
-                                        <p className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">Schedule message</p>
-                                        {SCHEDULE_OPTIONS.filter((o) => o.offsetMs !== 0).map((opt) => (
-                                            <button key={opt.label} type="button" onClick={() => { if (opt.label === "Custom time") { setShowCustomTime(true); setShowScheduleMenu(false); } else { setScheduleOption(opt); setShowScheduleMenu(false); } }} className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 transition ${scheduleOption.label === opt.label ? "text-[#007a5a] font-semibold" : "text-gray-700"}`}>{opt.label}</button>
-                                        ))}
-                                        <div className="border-t border-gray-100" />
-                                        <button type="button" onClick={() => { setScheduleOption(SCHEDULE_OPTIONS[0]); setShowScheduleMenu(false); }} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">Send now</button>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                        {isScheduled && <p className="text-xs text-gray-500 text-right flex items-center justify-end gap-1"><Clock className="w-3 h-3" />Scheduled: {scheduleOption.label}{scheduleOption.label === "Custom time" && customDate && customTime && <span className="ml-1">({customDate} {customTime})</span>}</p>}
+                        <ForwardSendControls selected={!!selected} sending={sending} scheduleOption={scheduleOption} customDate={customDate} customTime={customTime} showScheduleMenu={showScheduleMenu}
+                            onSend={handleSend} onToggleScheduleMenu={() => setShowScheduleMenu((v) => !v)}
+                            onSelectSchedule={(opt) => { setScheduleOption(opt); setShowScheduleMenu(false); }}
+                            onShowCustomTime={() => { setShowCustomTime(true); setShowScheduleMenu(false); }}
+                            onCopyLink={() => navigator.clipboard?.writeText(messageContent)} />
                     </div>
                 </div>
             </div>
