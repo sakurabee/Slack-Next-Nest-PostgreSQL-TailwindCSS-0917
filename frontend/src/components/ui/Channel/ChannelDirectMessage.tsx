@@ -4,7 +4,6 @@
 
 import { useState, useEffect } from 'react';
 import DirectMessageItem from '../DirectMessageItem';
-import ChannelDirectEmpty from './ChannelDirectEmpty';
 import { useChannel } from '@/hooks/useChannel';
 import { useMessage } from '@/hooks/useMessage';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,7 +24,7 @@ const ChannelDirectMessage = ({ title, variant = 'dm' }: Props) => {
     const [filesLoading, setFilesLoading] = useState(false);
 
     const { peers, channels, refreshChannels, refreshPeers, setCurrentChannel, currentWorkspaceId } = useChannel();
-    const { messagesByChannel, requestMessages } = useMessage();
+    const { messagesByChannel, requestMessages, unreadByChannel } = useMessage();
     const { user } = useAuth();
     const router = useRouter();
     const selfId = user?.id != null ? Number(user.id) : null;
@@ -99,24 +98,45 @@ const ChannelDirectMessage = ({ title, variant = 'dm' }: Props) => {
             </div>
 
             <div className="flex flex-col overflow-y-auto h-[585px]">
-                {variant === 'activity' && <ActivityView items={activityItems} loading={activityLoading} selfId={selfId} onOpenChannel={(id) => { setCurrentChannel(id); router.push(chatPath(id, false)); }} />}
-                {variant === 'files' && <FilesView files={workspaceFiles} loading={filesLoading} />}
-                {variant === 'dm' && (enabled ? <ChannelDirectEmpty /> : (
+                {variant === 'activity' && (
+                    <ActivityView
+                        items={activityItems}
+                        loading={activityLoading}
+                        selfId={selfId}
+                        highlight={enabled}
+                        onOpenChannel={(id) => { setCurrentChannel(id); router.push(chatPath(id, false)); }}
+                    />
+                )}
+                {variant === 'files' && (
+                    <FilesView files={workspaceFiles} loading={filesLoading} starredOnly={enabled} />
+                )}
+                {variant === 'dm' && (
                     peers.length === 0
                         ? <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm py-8">No users in this workspace yet.</div>
-                        : peers.map((peer) => {
-                            const dmChannelId = peerChannelMap[peer.id];
-                            const lastMsg = getLastMessage(dmChannelId);
-                            const isOwn = lastMsg?.sender_id === selfId;
-                            return (
-                                <DirectMessageItem key={peer.id} name={peer.display_name || peer.name}
-                                    message={lastMsg ? (isOwn ? `You: ${lastMsg.content}` : lastMsg.content) : ""}
-                                    time={lastMsg ? formatTime(lastMsg.created_at) : ""}
-                                    avatar={peer.avatar} online={peer.status === "online" || peer.status === "away"}
-                                    onClick={() => void handleOpenDm(peer.id)} />
-                            );
-                        })
-                ))}
+                        : peers
+                            .filter((peer) => {
+                                if (!enabled) return true;
+                                const chId = peerChannelMap[peer.id];
+                                return chId != null && (unreadByChannel[chId] ?? 0) > 0;
+                            })
+                            .map((peer) => {
+                                const dmChannelId = peerChannelMap[peer.id];
+                                const lastMsg = getLastMessage(dmChannelId);
+                                const isOwn = lastMsg?.sender_id === selfId;
+                                return (
+                                    <DirectMessageItem
+                                        key={peer.id}
+                                        name={peer.display_name || peer.name}
+                                        message={lastMsg ? (isOwn ? `You: ${lastMsg.content}` : lastMsg.content) : ""}
+                                        time={lastMsg ? formatTime(lastMsg.created_at) : ""}
+                                        avatar={peer.avatar}
+                                        online={peer.status === "online" || peer.status === "away"}
+                                        highlight={enabled}
+                                        onClick={() => void handleOpenDm(peer.id)}
+                                    />
+                                );
+                            })
+                )}
             </div>
         </div>
     );

@@ -32,7 +32,16 @@ export class MessagesGateway implements OnGatewayInit, OnGatewayConnection, OnGa
 
   afterInit(server: Server) {
     this.socketStateService.setServer(server);
-    setInterval(() => void processScheduledMessages(server, this.messagesService), 30_000);
+    let schedulerRunning = false;
+    setInterval(async () => {
+      if (schedulerRunning) return;
+      schedulerRunning = true;
+      try {
+        await processScheduledMessages(server, this.messagesService);
+      } finally {
+        schedulerRunning = false;
+      }
+    }, 30_000);
   }
 
   handleConnection(client: Socket) {
