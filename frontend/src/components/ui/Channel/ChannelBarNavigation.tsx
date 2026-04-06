@@ -41,19 +41,19 @@ const TopBarNavigation = () => {
 
   return (
     <Tabs defaultValue="messages">
-      <div className="flex items-center border-b border-gray-700">
+      <div className="flex items-center border-b border-b-gray-300 border-gray-700 mb-2">
         <TabsTrigger value="messages">
-          <img src="/images/channel/messages.svg" alt="Messages" className="w-4 m-1" /> Messages
+          Messages
         </TabsTrigger>
-        <div className="relative" onMouseEnter={handleCanvasEnter} onMouseLeave={handleCanvasLeave}>
+        <div className="relative" onClick={handleCanvasEnter} onMouseLeave={handleCanvasLeave}>
           <TabsTrigger value="canvas">
-            <img src="/images/channel/canvas.svg" alt="Canvas" className="w-4 h-6 m-1" /> Add canvas
+             Add canvas
           </TabsTrigger>
           {canvasHover && <CanvasDropdown onClose={() => setCanvasHover(false)} />}
         </div>
         <div className="relative" onMouseEnter={handleFilesEnter} onMouseLeave={handleFilesLeave}>
           <TabsTrigger value="file">
-            <img src="/images/channel/files.svg" alt="Files" className="w-4 h-4 m-1" /> Files
+            Files
           </TabsTrigger>
           {filesHover && <FilesPreview images={imageFiles} />}
         </div>

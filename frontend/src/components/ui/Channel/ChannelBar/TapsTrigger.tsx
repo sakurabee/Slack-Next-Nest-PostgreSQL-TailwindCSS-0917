@@ -13,21 +13,42 @@ type Props = {
 export function TabsTrigger({ value, children }: Props) {
   const { value: active, setValue } = useTabs();
 
-
   const isActive = active === value;
+
   return (
     <button
       onClick={() => setValue(value)}
-      className="relative flex items-center px-1 pl-2.5 pr-2.5 py-1 text-sm transition hover:bg-[var(--dark-background)] opacity-85 hover:opacity-100 cursor-pointer rounded-t-[10px] text-[rgb(29, 28, 29)]]"
+      className={`relative flex items-center gap-1.5 px-3 py-1 text-sm rounded-md transition-all duration-200 cursor-pointer
+        ${isActive
+          ? "text-black"
+          : "text-gray-500 hover:text-black hover:bg-gray-100"
+        }
+      `}
     >
-      {children}
+      {/* icon (always rendered → no shift) */}
+      {
+        isActive ?
+          <img
+            src={`/images/channel/${value}_fill.png`}
+            alt=""
+            className="w-4 h-4"
+          /> :
+          <img
+            src={`/images/channel/${value}.svg`}
+            alt=""
+            className="w-4 h-4"
+          />
+      }
+
+      {/* label */}
+      <span>{children}</span>
 
       {/* underline */}
-      {isActive && (
-        <span
-          className="absolute left-0 bottom-[-5px] w-full h-[2px] bg-[#83388A] rounded-full"
-        ></span>
-      )}
+      <span
+        className={`absolute left-0 bottom-[-2px] h-[2px] w-full rounded-full bg-[#611f69] transition-all duration-200
+          ${isActive ? "opacity-100" : "opacity-0"}
+        `}
+      />
     </button>
   );
 }
