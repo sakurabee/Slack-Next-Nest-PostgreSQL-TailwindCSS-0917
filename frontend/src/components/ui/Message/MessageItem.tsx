@@ -39,6 +39,7 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(message.content);
   const [showForward, setShowForward] = useState(false);
+  const [isHoverMention, setIsHoverMention] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [hoveredMention, setHoveredMention] = useState<{ user: MentionUser; rect: DOMRect } | null>(null);
   const editInputRef = useRef<HTMLTextAreaElement>(null);
@@ -111,12 +112,49 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
         )}
         <div className="mr-2 mt-0 relative shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={avatarSrc} width={36} height={36} onClick={handleOpenSenderProfile} className="w-9 h-9 rounded object-cover flex items-center justify-center font-semibold cursor-pointer hover:opacity-80 transition-opacity" alt="" />
+          <img src={avatarSrc} width={36} height={36} onClick={handleOpenSenderProfile} className="w-9 h-9 rounded object-cover flex items-center justify-center font-semibold cursor-pointer hover:opacity-80 transition-opacity" alt="" onMouseEnter={(e) => {
+            setIsHoverMention(isOwnMessage)
+            // ✅ clear existing timer (prevents flicker)
+            if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+
+            // ✅ correct element reference
+            const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+
+            if (displaySender) {
+              setHoveredMention({
+                user: displaySender,
+                rect,
+              });
+            }
+          }}
+            onMouseLeave={() => {
+              closeTimerRef.current = setTimeout(() => {
+                setHoveredMention(null);
+              }, 120);
+            }} />
           <span className={`absolute -right-1 top-7.5 w-3 h-3 rounded-full border-2 border-white ${senderStatusDotClass(liveStatus)}`} title={liveStatus ?? "online"} />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <span onClick={handleOpenSenderProfile} className="font-semibold text-[15px] text-[var(--foreground)] hover:underline cursor-pointer">{creator}</span>
+            <span onClick={handleOpenSenderProfile} className="font-semibold text-[15px] text-[var(--foreground)] hover:underline cursor-pointer" onMouseEnter={(e) => {
+              // ✅ clear existing timer (prevents flicker)
+              if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+
+              // ✅ correct element reference
+              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+
+              if (displaySender) {
+                setHoveredMention({
+                  user: displaySender,
+                  rect,
+                });
+              }
+            }}
+              onMouseLeave={() => {
+                closeTimerRef.current = setTimeout(() => {
+                  setHoveredMention(null);
+                }, 120);
+              }}>{creator}</span>
             <div className="relative group inline-block">
               <span className="text-xs cursor-pointer hover:underline">{time}</span>
               <div className="absolute left-1/2 -translate-x-1/2 -top-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-150 pointer-events-none z-50">
@@ -125,6 +163,22 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
               </div>
             </div>
           </div>
+          {isEditing ? (
+            <MessageEditForm editContent={editContent} onChange={setEditContent} onSave={handleSaveEdit} onCancel={() => { setIsEditing(false); setEditContent(message.content); }} editInputRef={editInputRef} />
+          ) : (
+            <div>
+              <p className="font-medium px-1 rounded whitespace-pre-wrap" onMouseEnter={(e) => { setIsHoverMention(false) }} >{renderMentions(message.content, members, mentionCallbacks)}</p>
+              {message.files && message.files.length > 0 && (
+                <div className="flex flex-col gap-2 mt-2">{message.files.map((file) => <FileAttachment key={file.id} file={file} />)}</div>
+              )}
+              <EmoticonBadges groupedEmoticons={groupedEmoticons} messageId={message.id} onReactionClick={(code) => toggleEmoticon({ message_id: message.id, code, channel_id: message.channel_id })} />
+              {variant === "channel" && !message.parent_id && (() => {
+                const preview = threadPreviewsByParent[message.id];
+                if (!preview || preview.reply_count === 0) return null;
+                return <ThreadPreviewBar preview={preview} onClick={() => openThread(message)} />;
+              })()}
+            </div>
+          )}
           <MessageBody
             message={message} variant={variant} members={members}
             isEditing={isEditing} editContent={editContent} editInputRef={editInputRef}
@@ -143,7 +197,7 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
         )}
       </div>
       {hoveredMention && typeof window !== "undefined" && createPortal(
-        <MentionHoverCard user={hoveredMention.user} anchorRect={hoveredMention.rect} onClose={() => setHoveredMention(null)} onMouseEnter={() => { if (closeTimerRef.current) clearTimeout(closeTimerRef.current); }} onMouseLeave={() => { closeTimerRef.current = setTimeout(() => setHoveredMention(null), 120); }} onViewProfile={() => mentionCallbacks.onClick(hoveredMention.user)} />,
+        <MentionHoverCard user={hoveredMention.user} isHoverMention={isHoverMention} anchorRect={hoveredMention.rect} onClose={() => setHoveredMention(null)} onMouseEnter={() => { if (closeTimerRef.current) clearTimeout(closeTimerRef.current); }} onMouseLeave={() => { closeTimerRef.current = setTimeout(() => setHoveredMention(null), 120); }} onViewProfile={() => mentionCallbacks.onClick(hoveredMention.user)} />,
         document.body
       )}
       {showForward && <ForwardMessageModal open={showForward} onClose={() => setShowForward(false)} messageContent={message.content} senderName={creator} />}
