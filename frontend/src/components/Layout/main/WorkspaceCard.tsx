@@ -53,7 +53,7 @@ export const WorkspaceCard = () => {
   return (
     <div className="w-full h-fit content-start min-w-[821px] max-w-4xl rounded-2xl bg-white shadow-lg overflow-hidden z-10">
       <div className="border-b border-b-gray-300 text-[14px] pt-4 px-6 font-sans">
-        <button className="text-sm font-semibold border-[#4A154B] pb-1 cursor-pointer border-b-2 border-b-fuchsia-900">Workspaces</button>
+        <button className="text-sm font-bold font-sans border-[#4A154B] pb-1 cursor-pointer border-b-2 border-b-fuchsia-900">Workspaces</button>
       </div>
 
       <div className="p-4 shadow-sm">
@@ -92,10 +92,10 @@ export const WorkspaceCard = () => {
           ))}
         </div>
 
-        <div className="px-6 py-4 text-sm">
-          <a href="/auth/workspace/name" className="block text-blue-800 hover:underline mb-2">Create a new workspace</a>
-          <p className="text-gray-600">Not seeing your workspace?{" "}<a href="#" className="text-blue-800 hover:underline">Try a different email</a></p>
-        </div>
+      </div>
+      <div className="px-6 py-4 text-sm shadow-lg">
+        <a href="/auth/workspace/name" className="block font-sans text-[15px] text-blue-700 hover:underline mb-2">Create a new workspace</a>
+        <p className="font-sans text-[15px] text-gray-800">Not seeing your workspace?{" "}<a href="#" className="text-blue-700 text-[15px] hover:underline">Try a different email</a></p>
       </div>
     </div>
   );
