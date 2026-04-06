@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { chatPath } from "@/lib/channelSlug";
 import { DmPeerItem } from "./ChannelList/DmPeerItem";
+import { lato } from "@/lib/fonts";
 
 type Props = {
     type: string; channels: Channel[]; onPlusClick?: () => void; onStartDmClick?: () => void;
@@ -25,7 +26,11 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, dmPeers, onO
 
     return (
         <div>
-            <div className="v-center justify-between h-7 item-hover px-1 cursor-pointer" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+            <div
+                className={`v-center justify-between h-7 item-hover px-1 ${lato.className} cursor-pointer`}
+                onMouseEnter={() => setHover(true)}
+                onMouseLeave={() => setHover(false)}
+            >
                 <div className="v-center flex-1" onClick={() => setCollapsed(!collapsed)}>
                     <Image width={8} height={8} className="fa-size mr-2" src={hover ? "/faCollapse.svg" : `/fa${type}s.svg`} alt="channels" />
                     <span>{type === "DirectMsg" ? "Direct messages" : `${type}s`}</span>
