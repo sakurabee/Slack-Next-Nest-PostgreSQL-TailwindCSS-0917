@@ -1,253 +1,39 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Workspace } from './entities/workspace.entity';
-import { WorkspaceInvite } from './entities/workspace-invite.entity';
-import { User } from '../users/entities/user.entity';
-import { Channel } from '../channels/entities/channel.entity';
+import { Injectable } from '@nestjs/common';
+import { WorkspaceCrudService } from './services/workspace-crud.service';
+import { WorkspaceMemberService } from './services/workspace-member.service';
+import { WorkspaceRestrictionService } from './services/workspace-restriction.service';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
+import { RestrictionFlag } from './entities/workspace-member-suspension.entity';
 
 @Injectable()
 export class WorkspacesService {
     constructor(
-        @InjectRepository(Workspace)
-        private readonly workspacesRepo: Repository<Workspace>,
-        @InjectRepository(WorkspaceInvite)
-        private readonly invitesRepo: Repository<WorkspaceInvite>,
-        @InjectRepository(User)
-        private readonly usersRepo: Repository<User>,
-        @InjectRepository(Channel)
-        private readonly channelsRepo: Repository<Channel>,
+        private readonly crud: WorkspaceCrudService,
+        private readonly member: WorkspaceMemberService,
+        private readonly restriction: WorkspaceRestrictionService,
     ) { }
 
-    /**
-     * Create a workspace, set creator as admin member, and seed a #general channel.
-     */
-    async create(dto: CreateWorkspaceDto, creatorId: number) {
-        const creator = await this.usersRepo.findOne({ where: { id: creatorId } });
-        if (!creator) throw new NotFoundException('User not found');
+    create = (dto: CreateWorkspaceDto, creatorId: number) => this.crud.create(dto, creatorId);
+    findOne = (id: number) => this.crud.findOne(id);
+    findAll = () => this.crud.findAll();
+    findByEmail = (email: string) => this.crud.findByEmail(email);
+    updateWorkspace = (id: number, rid: number, name?: string, avatar?: string | null) => this.crud.updateWorkspace(id, rid, name, avatar);
+    deleteWorkspace = (id: number) => this.crud.deleteWorkspace(id);
+    updateCreatorProfile = (wsId: number, cId: number, dn: string, av?: string | null) => this.crud.updateCreatorProfile(wsId, cId, dn, av);
+    getChannels = (wsId: number) => this.crud.getChannels(wsId);
 
-        const workspace = this.workspacesRepo.create({
-            name: dto.name,
-            avatar: dto.avatar ?? null,
-            creator_id: creatorId,
-            creator,
-            members: [creator],
-        });
-        const saved = await this.workspacesRepo.save(workspace);
+    addMember = (wsId: number, uid: number) => this.member.addMember(wsId, uid);
+    removeMember = (wsId: number, uid: number) => this.member.removeMember(wsId, uid);
+    getMembers = (wsId: number) => this.member.getMembers(wsId);
+    getMembersWithStatus = (wsId: number) => this.member.getMembersWithStatus(wsId);
+    inviteMembers = (wsId: number, emails: string[]) => this.member.inviteMembers(wsId, emails);
+    processInvitesForNewUser = (uid: number, email: string) => this.member.processInvitesForNewUser(uid, email);
+    isEmailInvited = (wsId: number, email: string) => this.member.isEmailInvited(wsId, email);
 
-        // Seed a default #general channel for the new workspace
-        const general = this.channelsRepo.create({
-            name: 'general',
-            isPrivate: false,
-            isDM: false,
-            creator,
-            workspace_id: saved.id,
-            members: [creator],
-        });
-        await this.channelsRepo.save(general);
-
-        return saved;
-    }
-
-    /**
-     * Update the creator's display_name (Step 2 — "What's your name?").
-     * Also updates avatar if provided.
-     */
-    async updateCreatorProfile(
-        workspaceId: number,
-        creatorId: number,
-        displayName: string,
-        avatarUrl?: string | null,
-    ) {
-        const workspace = await this.workspacesRepo.findOne({
-            where: { id: workspaceId },
-        });
-        if (!workspace) throw new NotFoundException('Workspace not found');
-
-        const update: Partial<User> = {};
-        if (displayName && displayName.trim()) update.display_name = displayName;
-        if (avatarUrl !== undefined) update.avatar = avatarUrl;
-        if (Object.keys(update).length > 0) {
-            await this.usersRepo.update(creatorId, update);
-        }
-
-        return this.workspacesRepo.findOne({
-            where: { id: workspaceId },
-            relations: { members: true, creator: true },
-        });
-    }
-
-    /**
-     * Invite members by email (Step 3).
-     * - Stores the email in workspace_invites table (does NOT create stub users).
-     * - If the email already belongs to a registered user, add them as a member directly.
-     */
-    async inviteMembers(workspaceId: number, emails: string[]) {
-        const workspace = await this.workspacesRepo.findOne({
-            where: { id: workspaceId },
-            relations: { members: true },
-        });
-        if (!workspace) throw new NotFoundException('Workspace not found');
-
-        for (const email of emails) {
-            const trimmed = email.trim().toLowerCase();
-            if (!trimmed) continue;
-
-            // Store the invite regardless (for post-registration lookup)
-            const existingInvite = await this.invitesRepo.findOne({
-                where: { workspace_id: workspaceId, email: trimmed },
-            });
-            if (!existingInvite) {
-                const invite = this.invitesRepo.create({
-                    workspace_id: workspaceId,
-                    email: trimmed,
-                });
-                await this.invitesRepo.save(invite);
-            }
-
-            // If user already registered, add them as a member immediately
-            const user = await this.usersRepo.findOne({ where: { email: trimmed } });
-            if (user) {
-                const alreadyMember = workspace.members.some((m) => m.id === user.id);
-                if (!alreadyMember) {
-                    workspace.members.push(user);
-                    // Also add them to the general channel of this workspace
-                    const generalChannel = await this.channelsRepo.findOne({
-                        where: { workspace_id: workspaceId, name: 'general' },
-                        relations: { members: true },
-                    });
-                    if (generalChannel) {
-                        const inChannel = (generalChannel.members ?? []).some((m) => m.id === user.id);
-                        if (!inChannel) {
-                            generalChannel.members.push(user);
-                            await this.channelsRepo.save(generalChannel);
-                        }
-                    }
-                }
-            }
-        }
-
-        return this.workspacesRepo.save(workspace);
-    }
-
-    /**
-     * After a user registers, check all workspace_invites for their email
-     * and add them as members to those workspaces.
-     */
-    async processInvitesForNewUser(userId: number, email: string) {
-        const invites = await this.invitesRepo.find({
-            where: { email: email.toLowerCase() },
-        });
-
-        const user = await this.usersRepo.findOne({ where: { id: userId } });
-        if (!user) return;
-
-        for (const invite of invites) {
-            const workspace = await this.workspacesRepo.findOne({
-                where: { id: invite.workspace_id },
-                relations: { members: true },
-            });
-            if (!workspace) continue;
-
-            const alreadyMember = workspace.members.some((m) => m.id === userId);
-            if (!alreadyMember) {
-                workspace.members.push(user);
-                await this.workspacesRepo.save(workspace);
-
-                // Add to general channel
-                const generalChannel = await this.channelsRepo.findOne({
-                    where: { workspace_id: workspace.id, name: 'general' },
-                    relations: { members: true },
-                });
-                if (generalChannel) {
-                    const inChannel = (generalChannel.members ?? []).some((m) => m.id === userId);
-                    if (!inChannel) {
-                        generalChannel.members.push(user);
-                        await this.channelsRepo.save(generalChannel);
-                    }
-                }
-            }
-        }
-    }
-
-    /** Return workspaces the given email is subscribed to, with members. */
-    async findByEmail(email: string) {
-        const user = await this.usersRepo.findOne({ where: { email } });
-        if (!user) return [];
-
-        // Get workspace IDs where user is a member
-        const memberRows = await this.workspacesRepo
-            .createQueryBuilder('w')
-            .innerJoin('w.members', 'u', 'u.id = :uid', { uid: user.id })
-            .select('w.id', 'id')
-            .getRawMany();
-
-        const ids: number[] = memberRows.map((r) => Number(r.id));
-        if (ids.length === 0) return [];
-
-        return this.workspacesRepo
-            .createQueryBuilder('w')
-            .whereInIds(ids)
-            .leftJoinAndSelect('w.members', 'member')
-            .leftJoinAndSelect('w.creator', 'creator')
-            .getMany();
-    }
-
-    /** Check if an email is already invited to a workspace */
-    async isEmailInvited(workspaceId: number, email: string): Promise<boolean> {
-        const trimmed = email.trim().toLowerCase();
-        const existing = await this.invitesRepo.findOne({
-            where: { workspace_id: workspaceId, email: trimmed },
-        });
-        return !!existing;
-    }
-
-    async findOne(id: number) {
-        return this.workspacesRepo.findOne({
-            where: { id },
-            relations: { members: true, creator: true },
-        });
-    }
-
-    async findAll() {
-        return this.workspacesRepo.find({ relations: { members: true, creator: true } });
-    }
-
-    async addMember(workspaceId: number, userId: number) {
-        const workspace = await this.workspacesRepo.findOne({
-            where: { id: workspaceId },
-            relations: { members: true },
-        });
-        if (!workspace) throw new NotFoundException('Workspace not found');
-
-        const user = await this.usersRepo.findOne({ where: { id: userId } });
-        if (!user) throw new NotFoundException('User not found');
-
-        const alreadyMember = workspace.members.some((m) => m.id === userId);
-        if (!alreadyMember) {
-            workspace.members.push(user);
-            await this.workspacesRepo.save(workspace);
-        }
-        return workspace;
-    }
-
-    /** Get channels belonging to a workspace (non-DM only) */
-    async getChannels(workspaceId: number) {
-        return this.channelsRepo.find({
-            where: { workspace_id: workspaceId, isDM: false },
-            relations: { members: true, creator: true },
-            order: { created_at: 'ASC' },
-        });
-    }
-
-    /** Get workspace members */
-    async getMembers(workspaceId: number) {
-        const workspace = await this.workspacesRepo.findOne({
-            where: { id: workspaceId },
-            relations: { members: true },
-        });
-        if (!workspace) throw new NotFoundException('Workspace not found');
-        return workspace.members;
-    }
+    setRestrictions = (wsId: number, uid: number, flags: number, dur: number | null) => this.restriction.setRestrictions(wsId, uid, flags, dur);
+    blockMember = (wsId: number, uid: number, dur: number | null) => this.restriction.blockMember(wsId, uid, dur);
+    unblockMember = (wsId: number, uid: number) => this.restriction.unblockMember(wsId, uid);
+    isMemberSuspended = (wsId: number, uid: number) => this.restriction.isMemberSuspended(wsId, uid);
+    toggleSuspendMember = (wsId: number, uid: number) => this.restriction.toggleSuspendMember(wsId, uid);
+    isActionBlocked = (wsId: number, uid: number, flag: RestrictionFlag) => this.restriction.isActionBlocked(wsId, uid, flag);
 }

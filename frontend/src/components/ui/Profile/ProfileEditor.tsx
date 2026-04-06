@@ -1,120 +1,59 @@
 "use client";
 
-// auth: KJR
-
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { HiOutlineMicrophone } from "react-icons/hi";
 import { useAuth } from "@/hooks/useAuth";
 import { getHttpOrigin } from "@/config/publicBackend";
+import { AvatarUpload } from "./ProfileEditor/AvatarUpload";
 
 const schema = z.object({
     name: z.string().min(1, "Unfortunately, you can't leave this blank."),
-    displayName: z.string(),
-    title: z.string(),
-    namePronunciation: z.string(),
-    timezone: z.string(),
+    displayName: z.string(), title: z.string(), namePronunciation: z.string(), timezone: z.string(),
 });
 
-export type UserProfile = {
-    name: string;
-    displayName: string;
-    timeZone: string;
-    title?: string;
-    namePronunciation?: string;
-    avatarUrl?: string | null;
-};
+export type UserProfile = { name: string; displayName: string; timeZone: string; title?: string; namePronunciation?: string; avatarUrl?: string | null };
+type Props = { user: UserProfile; onClose: () => void };
+type PatchUserResponse = { id: number; name: string; email: string; display_name?: string | null; avatar?: string | null; status?: string | null };
 
-type ProfileEditorProps = {
-    user: UserProfile;
-    onClose: () => void;
-};
-
-type PatchUserResponse = {
-    id: number;
-    name: string;
-    email: string;
-    display_name?: string | null;
-    avatar?: string | null;
-    status?: string | null;
-    title?: string | null;
-    name_pronunciation?: string | null;
-    timezone?: string | null;
-};
-
-export const ProfileEditor: React.FC<ProfileEditorProps> = ({ user, onClose }) => {
+export const ProfileEditor: React.FC<Props> = ({ user, onClose }) => {
     const { user: authUser, setSessionUser } = useAuth();
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [preview, setPreview] = useState<string>(user.avatarUrl ?? "/images/profilePanel/user.png");
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const { register, handleSubmit, reset, formState: { errors } } = useForm<z.infer<typeof schema>>({
         resolver: zodResolver(schema),
-        defaultValues: {
-            name: user.name,
-            displayName: user.displayName,
-            title: user.title ?? "",
-            namePronunciation: user.namePronunciation ?? "",
-            timezone: user.timeZone,
-        },
+        defaultValues: { name: user.name, displayName: user.displayName, title: user.title ?? "", namePronunciation: user.namePronunciation ?? "", timezone: user.timeZone },
     });
 
     useEffect(() => {
-        reset({
-            name: user.name,
-            displayName: user.displayName,
-            title: user.title ?? "",
-            namePronunciation: user.namePronunciation ?? "",
-            timezone: user.timeZone,
-        });
+        reset({ name: user.name, displayName: user.displayName, title: user.title ?? "", namePronunciation: user.namePronunciation ?? "", timezone: user.timeZone });
         setPreview(user.avatarUrl ?? "/images/profilePanel/user.png");
         setAvatarFile(null);
     }, [user, reset]);
 
     const onSubmit = async (data: z.infer<typeof schema>) => {
         const userId = authUser?.id;
-        if (userId === undefined || userId === null) {
-            setSaveError("You must be signed in to save.");
-            return;
-        }
-        setSaving(true);
-        setSaveError(null);
+        if (userId === undefined || userId === null) { setSaveError("You must be signed in to save."); return; }
+        setSaving(true); setSaveError(null);
         try {
             const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
             const formData = new FormData();
-            formData.append("name", data.name);
-            formData.append("display_name", data.displayName);
-            formData.append("title", data.title);
-            formData.append("name_pronunciation", data.namePronunciation);
+            formData.append("name", data.name); formData.append("display_name", data.displayName);
+            formData.append("title", data.title); formData.append("name_pronunciation", data.namePronunciation);
             formData.append("timezone", data.timezone);
-            if (avatarFile) {
-                formData.append("avatar", avatarFile);
-            }
-            const res = await fetch(`${getHttpOrigin()}/api/users/${userId}`, {
-                method: "PATCH",
-                headers: token ? { Authorization: `Bearer ${token}` } : {},
-                body: formData,
-            });
+            if (avatarFile) formData.append("avatar", avatarFile);
+            const res = await fetch(`${getHttpOrigin()}/api/users/${userId}`, { method: "PATCH", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: formData });
             if (!res.ok) throw new Error("Failed to save");
             const updated: PatchUserResponse = await res.json();
-            setSessionUser({
-                id: updated.id,
-                email: updated.email,
-                name: updated.name,
-                display_name: updated.display_name ?? null,
-                avatar: updated.avatar ?? null,
-                status: updated.status ?? null,
-            });
+            setSessionUser({ id: updated.id, email: updated.email, name: updated.name, display_name: updated.display_name ?? null, avatar: updated.avatar ?? null, status: updated.status ?? null });
             onClose();
-        } catch {
-            setSaveError("Could not save profile. Please try again.");
-        } finally {
-            setSaving(false);
-        }
+        } catch { setSaveError("Could not save profile. Please try again."); }
+        finally { setSaving(false); }
     };
 
     return (
@@ -149,23 +88,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ user, onClose }) =
                             </button>
                         </div>
                     </div>
-                    <div className="flex w-[40%] flex-col">
-                        <label className="block text-[15px] text-gray-700 font-bold pb-2">Profile photo</label>
-                        <img src={preview} alt="Avatar preview" className="w-48 h-48 object-cover rounded" />
-                        <input type="file" accept="image/*" className="hidden" ref={fileInputRef}
-                            onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) { setAvatarFile(file); setPreview(URL.createObjectURL(file)); }
-                            }}
-                        />
-                        <button type="button" onClick={() => fileInputRef.current?.click()} className="border border-[#5e5d6073] rounded-md h-9 font-bold text-[15px] text-gray-600 w-full pr-3 pl-3 mt-2 mr-3 hover:bg-gray-100 hover:shadow cursor-pointer">
-                            Upload Photo
-                        </button>
-                        <button type="button" className="m-auto text-[15px] mt-2 hover:underline text-[#1264A3] bg-transparent border-0 cursor-pointer"
-                            onClick={() => { setAvatarFile(null); setPreview("/images/profilePanel/user.png"); }}>
-                            Remove Photo
-                        </button>
-                    </div>
+                    <AvatarUpload preview={preview} onFileChange={(f) => { setAvatarFile(f); setPreview(URL.createObjectURL(f)); }} onRemove={() => { setAvatarFile(null); setPreview("/images/profilePanel/user.png"); }} />
                 </div>
                 <div>
                     <label htmlFor="name-pronunciation" className="block text-[15px] text-gray-800 font-bold pb-2">Name pronunciation</label>
@@ -190,12 +113,8 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({ user, onClose }) =
                     <p className="text-[13px] text-[#5E5D60] tracking-[-0.5px] mt-1 mb-5">Your current time zone. Used to send summary and notification emails, for times in your activity feeds, and for reminders.</p>
                 </div>
                 <div className="flex justify-end pt-6 pb-6 pl-7 pr-7 border-zinc-300">
-                    <button type="button" onClick={onClose} className="text-[15px] border border-[#5e5d6073] rounded-md h-9 font-bold w-20 mr-3 cursor-pointer hover:bg-gray-100">
-                        Cancel
-                    </button>
-                    <button type="submit" disabled={saving} className="text-[15px] border border-[#5e5d6073] rounded-md h-9 font-bold text-white bg-[#007A5A] pr-3 pl-3 mr-3 cursor-pointer disabled:opacity-50">
-                        {saving ? "Saving…" : "Save Changes"}
-                    </button>
+                    <button type="button" onClick={onClose} className="text-[15px] border border-[#5e5d6073] rounded-md h-9 font-bold w-20 mr-3 cursor-pointer hover:bg-gray-100">Cancel</button>
+                    <button type="submit" disabled={saving} className="text-[15px] border border-[#5e5d6073] rounded-md h-9 font-bold text-white bg-[#007A5A] pr-3 pl-3 mr-3 cursor-pointer disabled:opacity-50">{saving ? "Saving…" : "Save Changes"}</button>
                 </div>
             </form>
         </div>

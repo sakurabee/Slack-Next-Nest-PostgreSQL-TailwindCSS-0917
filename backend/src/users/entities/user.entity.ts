@@ -23,7 +23,7 @@ export class User {
   name!: string;
 
   @Index({ unique: true })
-  @Column({ type: 'varchar', length: 255, unique: true })
+  @Column({ type: 'varchar', length: 255, unique: true, collation: 'C' })
   email!: string;
 
   @Column({ type: 'varchar', length: 255 })

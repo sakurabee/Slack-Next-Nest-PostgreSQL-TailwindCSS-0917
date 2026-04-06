@@ -8,6 +8,7 @@ import { useState } from "react";
 import Channel from "@/types/channel";
 import User from "@/types/user";
 import { useChannel } from "@/hooks/useChannel";
+import { lato } from "@/lib/fonts"
 
 type Key = "channels" | "dms";
 type Props = {
@@ -42,7 +43,7 @@ const ChatChannelList = ({setOpen}:Props) => {
       {(["channels", "dms"] as Key[]).map((key) => (
         <div key={key}>
           <div
-            className="v-center justify-between h-7 item-hover px-1 cursor-pointer"
+            className={`v-center justify-between h-7 item-hover px-1 cursor-pointer`}
             onMouseEnter={() => setHover(key)}
             onMouseLeave={() => setHover(null)}
           >
