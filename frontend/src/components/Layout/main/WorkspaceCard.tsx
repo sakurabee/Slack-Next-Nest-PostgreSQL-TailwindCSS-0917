@@ -75,10 +75,10 @@ export const WorkspaceCard = () => {
                   </div>
                 )}
                 <div>
-                  <h4 className="font-semibold text-gray-900 text-lg group-hover:text-blue-900 transition">{ws.name}</h4>
+                  <h4 className="font-bold text-gray-900 text-lg group-hover:text-[#1d6fbd] transition">{ws.name}</h4>
                   <div className="flex items-center gap-2 mt-1">
                     <MemberAvatars members={ws.members} />
-                    <span className="text-sm text-black group-hover:text-blue-900 transition">
+                    <span className="text-sm text-black group-hover:text-[#1d6fbd] transition">
                       {ws.memberCount} member{ws.memberCount !== 1 ? "s" : ""}
                     </span>
                   </div>

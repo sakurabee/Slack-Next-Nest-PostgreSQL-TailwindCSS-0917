@@ -53,20 +53,20 @@ export default function FilesPanel() {
 
     return (
         <div className="flex h-full">
-            <div className="w-[220px] shrink-0 bg-[#3b0f3c] flex flex-col h-full border-r border-[#4a1a4b]">
+            <div className="w-[320px] shrink-0 bg-[#502651] flex flex-col h-full border-r border-[#4a1a4b]">
                 <div className="px-4 pt-4 pb-2 flex items-center justify-between">
                     <h2 className="text-white font-bold text-lg">Files</h2>
                     <button className="text-gray-300 hover:text-white text-xl leading-none">+</button>
                 </div>
                 <nav className="flex-1 px-2 py-2 space-y-0.5">
                     {navItems.map((item) => (
-                        <button key={item.key} onClick={() => setNavSection(item.key)} className={`w-full flex items-center gap-2 px-3 py-1.5 rounded text-sm text-left transition ${navSection === item.key ? "bg-[#5e345f] text-white" : "text-gray-300 hover:bg-[#4a1a4b] hover:text-white"}`}>
+                        <button key={item.key} onClick={() => setNavSection(item.key)} className={`w-full flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-[15px] text-left transition ${navSection === item.key ? "bg-gray-200 text-[#5e345f] rounded-lg font-semibold" : "text-gray-300 hover:bg-[#4a1a4b] hover:text-white"}`}>
                             <span>{item.icon}</span><span>{item.label}</span>
                         </button>
                     ))}
                     <div className="pt-3 pb-1 px-3"><p className="text-xs text-gray-400 font-semibold uppercase tracking-wide">Recently viewed</p></div>
                     {files.slice(0, 3).map((f) => (
-                        <button key={f.id} onClick={() => handleOpen(f)} className="w-full flex items-center gap-2 px-3 py-1.5 rounded text-sm text-left text-gray-300 hover:bg-[#4a1a4b] hover:text-white transition truncate">
+                        <button key={f.id} onClick={() => handleOpen(f)} className="w-full flex items-center gap-2 px-2 py-1 rounded text-sm text-left text-gray-400 hover:bg-[#4a1a4b] hover:text-white transition truncate">
                             <span className="shrink-0">📄</span><span className="truncate">{f.name}</span>
                         </button>
                     ))}
@@ -86,7 +86,7 @@ export default function FilesPanel() {
                     </div>
                     <div className="flex items-center gap-2">
                         {(["all", "created", "shared"] as FilterTab[]).map((t) => (
-                            <button key={t} onClick={() => setFilterTab(t)} className={`px-3 py-1 rounded text-sm font-medium transition ${filterTab === t ? "bg-gray-200 text-gray-900" : "text-gray-500 hover:text-gray-700"}`}>
+                            <button key={t} onClick={() => setFilterTab(t)} className={`px-3 py-1 rounded text-md font-medium transition ${filterTab === t ? "bg-gray-200 text-gray-900" : "text-gray-500 hover:text-gray-700"}`}>
                                 {t === "all" ? "All" : t === "created" ? "Created by you" : "Shared with you"}
                             </button>
                         ))}

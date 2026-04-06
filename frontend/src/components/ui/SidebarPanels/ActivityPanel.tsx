@@ -36,9 +36,9 @@ export default function ActivityPanel() {
     const handleOpen = (item: ActivityFeedItem) => { setCurrentChannel(item.channel_id); closeSidebarPanel(); router.push(chatPath(item.channel_id, item.is_dm)); };
 
     return (
-        <div className="flex h-full">
+        <div className="flex h-full shadow-2xl">
             <div className="w-[340px] shrink-0 bg-white flex flex-col h-full border-r border-gray-200">
-                <div className="px-4 pt-4 pb-2 border-b border-gray-200">
+                <div className="px-4 pt-4 pb-2 border-b border-gray-200 shadow-2xl">
                     <div className="flex items-center justify-between mb-3">
                         <h2 className="text-gray-900 font-bold text-lg">Activity</h2>
                     </div>
