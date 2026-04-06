@@ -65,3 +65,24 @@ export type ThreadPreview = {
   participants: { id: number; avatar: string | null; name: string }[];
   latest_reply_at: string | null;
 };
+
+export type MessageContextType = {
+  messagesByChannel: Record<number, ChannelMessage[]>;
+  threadMessagesByParent: Record<number, ChannelMessage[]>;
+  threadPreviewsByParent: Record<number, ThreadPreview>;
+  unreadByChannel: Record<number, number>;
+  mentionCount: number;
+  activeThreadParent: ChannelMessage | null;
+  createMessage: (input: { content: string; parent_id?: number | null; channel_id?: number }) => void;
+  createMessageWithFiles: (input: { content: string; files: File[]; parent_id?: number | null; channel_id?: number }) => Promise<void>;
+  editMessage: (input: { id: number; content: string; channel_id?: number }) => void;
+  deleteMessage: (input: { id: number; channel_id?: number }) => void;
+  toggleEmoticon: (input: { message_id: number; code: number; channel_id?: number }) => void;
+  requestMessages: (channelId?: number | null) => void;
+  requestThreadMessages: (parentId: number, channelId?: number | null) => void;
+  requestThreadPreview: (parentId: number, channelId: number) => void;
+  openThread: (message: ChannelMessage) => void;
+  closeThread: () => void;
+  clearUnread: (channelId: number) => void;
+  clearMentions: () => void;
+};
