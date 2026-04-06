@@ -23,10 +23,18 @@ import { SharedModule } from './shared/shared.module';
       database: process.env.DB_NAME ?? 'postgres',
       synchronize: true,
       autoLoadEntities: true,
+      connectTimeoutMS: 10000,
       extra: {
-        max: 10,
-        idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 2000,
+        // Pool size — enough headroom for HTTP + WebSocket + scheduler concurrency
+        max: 20,
+        min: 2,
+        // How long a client can sit idle before being destroyed
+        idleTimeoutMillis: 60000,
+        // How long to wait for a free connection before throwing
+        connectionTimeoutMillis: 10000,
+        // Keep TCP connections alive so the OS doesn't silently drop them
+        keepAlive: true,
+        keepAliveInitialDelayMillis: 10000,
       },
     }),
     JwtModule.register({

@@ -9,18 +9,27 @@ import { WorkspaceFile, formatTime } from "./dmUtils";
 interface Props {
     files: WorkspaceFile[];
     loading: boolean;
+    starredOnly?: boolean;
 }
 
-export function FilesView({ files, loading }: Props) {
+export function FilesView({ files, loading, starredOnly = false }: Props) {
     const { setCurrentChannel } = useChannel();
     const router = useRouter();
 
+    // "Starred" toggle: since we don't have a starred flag on files yet,
+    // show an empty state when starredOnly is true (no starred files)
+    const visibleFiles = starredOnly ? [] : files;
+
     if (loading) return <div className="flex items-center justify-center h-full text-gray-400 text-sm">Loading…</div>;
-    if (files.length === 0) return <div className="flex items-center justify-center h-full text-gray-400 text-sm px-4 text-center">No files uploaded this week.</div>;
+    if (visibleFiles.length === 0) return (
+        <div className="flex items-center justify-center h-full text-gray-400 text-sm px-4 text-center">
+            {starredOnly ? "No starred files yet." : "No files uploaded this week."}
+        </div>
+    );
 
     return (
         <div className="flex flex-col">
-            {files.map((file) => {
+            {visibleFiles.map((file) => {
                 const ext = file.name.includes(".") ? file.name.split(".").pop()?.toUpperCase() ?? "FILE" : "FILE";
                 const isImage = file.mime_type?.startsWith("image/");
                 const fileUrl = resolveMediaUrl(file.url);

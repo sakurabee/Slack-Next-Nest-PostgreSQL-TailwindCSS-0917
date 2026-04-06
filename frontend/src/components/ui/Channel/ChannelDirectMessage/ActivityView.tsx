@@ -7,10 +7,11 @@ interface Props {
     items: ActivityFeedItem[];
     loading: boolean;
     selfId: number | null;
+    highlight?: boolean;
     onOpenChannel: (channelId: number) => void;
 }
 
-export function ActivityView({ items, loading, selfId, onOpenChannel }: Props) {
+export function ActivityView({ items, loading, selfId, highlight = false, onOpenChannel }: Props) {
     if (loading) return <div className="flex items-center justify-center h-full text-gray-400 text-sm">Loading…</div>;
     if (items.length === 0) return <div className="flex items-center justify-center h-full text-gray-400 text-sm">No recent activity.</div>;
 
@@ -36,7 +37,7 @@ export function ActivityView({ items, loading, selfId, onOpenChannel }: Props) {
                                         <>Message in <span className="text-[#611f69] font-medium">{contextLabel}</span></>
                                     )}
                                 </span>
-                                <span className="text-xs text-gray-400 shrink-0 ml-2">{formatTime(item.created_at)}</span>
+                                <span className={`text-xs shrink-0 ml-2 ${highlight ? "text-red-500 font-semibold" : "text-gray-400"}`}>{formatTime(item.created_at)}</span>
                             </div>
                             <p className="text-sm font-semibold text-gray-900 leading-tight">{item.sender_name}</p>
                             <p className="text-sm text-gray-500 truncate">{preview}</p>

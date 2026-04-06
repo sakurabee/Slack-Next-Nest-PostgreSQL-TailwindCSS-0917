@@ -8,6 +8,7 @@ type Props = {
   avatar?: string | null;
   online?: boolean;
   isTyping?: boolean;
+  highlight?: boolean;
   onClick?: () => void;
 };
 
@@ -18,6 +19,7 @@ export default function DirectMessageItem({
   avatar,
   online,
   isTyping,
+  highlight = false,
   onClick,
 }: Props) {
   const avatarSrc = resolveMediaUrl(avatar) ?? "/sidebar/init-avatar.png";
@@ -47,8 +49,8 @@ export default function DirectMessageItem({
         {/* Top row */}
         <div className="flex justify-between items-center">
           <p className="text-sm font-semibold text-gray-900">{name}</p>
-          <div className="flex items-center gap-2 text-[#613861] text-xs">
-            <span>{time}</span>
+          <div className="flex items-center gap-2 text-xs">
+            <span className={highlight ? "text-red-500 font-semibold" : "text-[#613861]"}>{time}</span>
           </div>
         </div>
         {/* Message */}
