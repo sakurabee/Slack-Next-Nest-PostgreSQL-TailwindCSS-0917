@@ -32,7 +32,7 @@ export default function WelcomePage() {
       <Navbar />
       <div className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-10">
         {/* Top Section */}
-        <div className="flex mb-5 lg:grid-cols-3 gap-6">
+        <div className="flex mb-5 lg:grid-cols-3 gap-6 ">
           {isMenubar && <MenubarSticky />}
           {/* LEFT */}
           <div className="flex flex-col">

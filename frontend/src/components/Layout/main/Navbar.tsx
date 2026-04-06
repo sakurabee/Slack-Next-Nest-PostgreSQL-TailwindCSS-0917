@@ -51,12 +51,12 @@ export const Navbar = () => {
 
               <div className="flex items-center cursor-pointer gap-4">
                 <FaSearch />
-                <button className="hidden md:block border transition duration-500 border-white cursor-pointer px-4 py-2 rounded-md hover:bg-white hover:text-[#481a54]">
+                <button className="hidden md:block border duration-300 border-white cursor-pointer px-4 py-2 rounded-md transition-all hover:outline-1 hover:border-[#ffffff] hover:text-[#fffffa]">
                   TALK TO SALES
                 </button>
                 <button
                   onClick={handleCreateWorkspace}
-                  className="bg-white text-[#481a54] px-4 py-2 rounded-md cursor-pointer hover:bg-gray-200 transition"
+                  className="bg-white text-[#481a54] border-[#481a54] px-4 py-2 rounded-md cursor-pointer hover:bg-gray-200 transition  hover:outline-2 hover:border-[#ffffff]"
                 >
                   CREATE A NEW WORKSPACE
                 </button>
