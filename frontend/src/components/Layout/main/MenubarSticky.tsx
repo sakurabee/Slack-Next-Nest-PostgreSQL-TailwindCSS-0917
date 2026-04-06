@@ -19,8 +19,8 @@ export const MenubarSticky = () => {
   }
 
   return (
-    <div className='fixed top-3 px-8 py-4 w-fit rounded-4xl bg-white z-30'>
-      <header className="flex items-center justify-around">
+    <div className='fixed top-3 shadow-2xl px-8 flex items-center justify-center h-20 w-fit rounded-[80px] bg-white z-30'>
+      <header className="flex items-center justify-around gap-50">
         <div className="flex items-center gap-8">
           <div className="flex items-center gap-2 cursor-pointer font-bold text-lg">
             <img src="/slack-salesforce-logo-nav-black.png" />
@@ -41,7 +41,7 @@ export const MenubarSticky = () => {
         </div>
 
         <div className="flex items-center cursor-pointer gap-4">
-          <FaSearch /><button className="hidden md:block border transition  duration-500 border-[#4A154B] cursor-pointer px-4 py-2 rounded-md hover:bg-white hover:text-[#4A154B] ">
+          <FaSearch /><button className="hidden md:block border border-[#4A154B] text-[#4A154B] px-4 py-2 rounded-md cursor-pointer transition-all duration-100 hover:outline-2 hover:border-[#611f69] hover:text-[#611f69]">
             TALK TO SALES
           </button>
           <button
