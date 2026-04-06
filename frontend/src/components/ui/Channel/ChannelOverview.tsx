@@ -8,6 +8,7 @@ import { actioncard } from "@/temp/actioncard";
 import AddPeopleModal from "@/components/ui/Channel/Card/AddPeopleModal";
 import AddDescriptionModal from "./Card/AddDescriptionModal";
 import SendEmailModal from "./Card/SendEmailModal";
+import TemplateModal from "@/components/templates/TemplateModal"; // Make sure this path is correct
 
 export default function ChannelOverview() {
     const { currentChannelTitle, channels, currentChannel } = useChannel();
@@ -62,7 +63,9 @@ export default function ChannelOverview() {
                                 else if (item.id === "email") {
                                     setOpenModal("email");
                                 }
-
+                                else if (item.id === "template") {  // ADD THIS CONDITION
+                                    setOpenModal("template");
+                                }
                             }}
                         >
                             <p className="text-[15px] font-700 font-semibold flex tracking-tighter text-left">
@@ -94,6 +97,12 @@ export default function ChannelOverview() {
 
             {openModal === "email" && (
                 <SendEmailModal onClose={() => setOpenModal(null)} />
+            )}
+
+            {openModal === "template" && (
+                <TemplateModal 
+                    onClose={() => setOpenModal(null)}
+                />
             )}
         </div>
     );
