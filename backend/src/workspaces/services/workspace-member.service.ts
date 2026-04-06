@@ -58,7 +58,7 @@ export class WorkspaceMemberService {
         const workspace = await this.workspacesRepo.findOne({ where: { id: workspaceId }, relations: { members: true } });
         if (!workspace) throw new NotFoundException('Workspace not found');
         for (const email of emails) {
-            const trimmed = email.trim().toLowerCase();
+            const trimmed = email.trim();
             if (!trimmed) continue;
             if (!await this.invitesRepo.findOne({ where: { workspace_id: workspaceId, email: trimmed } })) {
                 await this.invitesRepo.save(this.invitesRepo.create({ workspace_id: workspaceId, email: trimmed }));
@@ -73,7 +73,7 @@ export class WorkspaceMemberService {
     }
 
     async processInvitesForNewUser(userId: number, email: string) {
-        const invites = await this.invitesRepo.find({ where: { email: email.toLowerCase() } });
+        const invites = await this.invitesRepo.find({ where: { email: email.trim() } });
         const user = await this.usersRepo.findOne({ where: { id: userId } });
         if (!user) return;
         for (const invite of invites) {
@@ -91,6 +91,6 @@ export class WorkspaceMemberService {
     }
 
     async isEmailInvited(workspaceId: number, email: string): Promise<boolean> {
-        return !!(await this.invitesRepo.findOne({ where: { workspace_id: workspaceId, email: email.trim().toLowerCase() } }));
+        return !!(await this.invitesRepo.findOne({ where: { workspace_id: workspaceId, email: email.trim() } }));
     }
 }

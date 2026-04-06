@@ -8,17 +8,13 @@ import { useMessage } from "@/hooks/useMessage";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannel } from "@/hooks/useChannel";
 import { resolveMediaUrl } from "@/lib/utils";
-import { renderMentions } from "@/lib/renderMentions";
 import { MentionUser } from "@/components/ui/Message/MentionPicker";
-import ThreadPreviewBar from "@/components/ui/Message/ThreadPreviewBar";
 import { useUserStatus } from "@/providers/userStatusContext";
 import { usePanel } from "@/providers/panelProvider";
 import MentionHoverCard from "@/components/ui/Message/MentionHoverCard";
 import { createPortal } from "react-dom";
-import { FileAttachment } from "./MessageItem/FileAttachment";
 import { DeleteConfirmDialog } from "./MessageItem/DeleteConfirmDialog";
-import { EmoticonBadges } from "./MessageItem/EmoticonBadges";
-import { MessageEditForm } from "./MessageItem/MessageEditForm";
+import { MessageBody } from "./MessageItem/MessageBody";
 
 type MessageItemProps = {
   message: ChannelMessage;
@@ -85,9 +81,9 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
   }, [openProfile, displaySender, avatarSrc, liveStatus, isOwnMessage]);
 
   const mentionCallbacks = {
-    onHover: (user: MentionUser, rect: DOMRect) => { if (closeTimerRef.current) clearTimeout(closeTimerRef.current); setHoveredMention({ user, rect }); },
+    onHover: (u: MentionUser, rect: DOMRect) => { if (closeTimerRef.current) clearTimeout(closeTimerRef.current); setHoveredMention({ user: u, rect }); },
     onLeave: () => { closeTimerRef.current = setTimeout(() => setHoveredMention(null), 120); },
-    onClick: (user: MentionUser) => { setHoveredMention(null); openProfile({ id: user.id, isSelf: false, name: user.display_name ?? user.name ?? "User", name1: user.display_name ?? user.name ?? "User", avatar: resolveMediaUrl(user.avatar) ?? "/init-avatar.png", email: "", status: (user.status === "online" || user.status === "offline") ? user.status : "online", lastSeen: "local time" }); },
+    onClick: (u: MentionUser) => { setHoveredMention(null); openProfile({ id: u.id, isSelf: false, name: u.display_name ?? u.name ?? "User", name1: u.display_name ?? u.name ?? "User", avatar: resolveMediaUrl(u.avatar) ?? "/init-avatar.png", email: "", status: (u.status === "online" || u.status === "offline") ? u.status : "online", lastSeen: "local time" }); },
   };
 
   const handleSaveEdit = () => {
@@ -183,6 +179,16 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
               })()}
             </div>
           )}
+          <MessageBody
+            message={message} variant={variant} members={members}
+            isEditing={isEditing} editContent={editContent} editInputRef={editInputRef}
+            groupedEmoticons={groupedEmoticons} mentionCallbacks={mentionCallbacks}
+            onEditChange={setEditContent} onSaveEdit={handleSaveEdit}
+            onCancelEdit={() => { setIsEditing(false); setEditContent(message.content); }}
+            onReactionClick={(code) => toggleEmoticon({ message_id: message.id, code, channel_id: message.channel_id })}
+            onOpenThread={() => openThread(message)}
+            threadPreview={threadPreviewsByParent[message.id]}
+          />
         </div>
         {messageAction && !isEditing && (
           <div className="absolute right-8 -top-5">

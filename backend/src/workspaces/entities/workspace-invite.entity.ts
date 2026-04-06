@@ -21,7 +21,7 @@ export class WorkspaceInvite {
     @Column({ type: 'int' })
     workspace_id!: number;
 
-    @Column({ type: 'varchar', length: 255 })
+    @Column({ type: 'varchar', length: 255, collation: 'C' })
     email!: string;
 
     @ManyToOne(() => Workspace, { nullable: false, onDelete: 'CASCADE' })
