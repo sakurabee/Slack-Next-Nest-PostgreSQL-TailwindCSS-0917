@@ -24,7 +24,7 @@ export default function DirectMessageItem({
 
   return (
     <div
-      className="group flex items-start gap-3 px-4 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer relative"
+      className="group flex items-start gap-3 px-4 py-3 border-b border-[#E2E2E2] hover:bg-gray-50 cursor-pointer relative"
       onClick={onClick}
     >
       {/* Avatar */}
@@ -47,7 +47,7 @@ export default function DirectMessageItem({
         {/* Top row */}
         <div className="flex justify-between items-center">
           <p className="text-sm font-semibold text-gray-900">{name}</p>
-          <div className="flex items-center gap-2 text-gray-400 text-xs">
+          <div className="flex items-center gap-2 text-[#613861] text-xs">
             <span>{time}</span>
           </div>
         </div>
@@ -58,10 +58,10 @@ export default function DirectMessageItem({
       </div>
 
       {/* Hover actions */}
-      <div className="absolute right-3 top-3 hidden group-hover:flex items-center gap-2 bg-white border border-gray-200 rounded-md px-2 py-1 shadow-md">
+      {/* <div className="absolute right-3 top-3 hidden group-hover:flex items-center gap-2 bg-white border border-gray-200 rounded-md px-2 py-1 shadow-md">
         <Bookmark size={16} className="text-gray-500" />
         <MoreVertical size={16} className="text-gray-500" />
-      </div>
+      </div> */}
     </div>
   );
 }
