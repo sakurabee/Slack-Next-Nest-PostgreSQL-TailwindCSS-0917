@@ -16,8 +16,8 @@ export function AuthDiscoverSection() {
                 <DiscoverBox title="Quick start guide to Slack" description="Learn the basics of using Slack." bgColor="bg-[#f8f8f8]" buttonText="Get started" image="/Apps@2x.png" imageSize="w-30" />
             </div>
             <div className="w-full flex flex-col justify-center text-center my-12">
-                <h4>Need support?</h4>
-                <p>Find the help you need in our{" "}<a className="text-blue-800 hover:underline mb-2">Help Center</a></p>
+                <h4 className="font-bold">Need support?</h4>
+                <p>Find the help you need in our{" "}<a className="text-blue-800 hover:underline mb-2 cursor-pointer">Help Center</a></p>
             </div>
         </div>
     );
