@@ -42,6 +42,7 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, onInviteClic
           <div className="v-center gap-2">
             {type === "Channel" && onPlusClick && <button type="button" className="channel-action" onClick={() => onPlusClick()}><Image width={16} height={16} className="fa-size" src="/faPlus.svg" alt="add" /></button>}
             {type === "DirectMsg" && onStartDmClick && <button type="button" className="channel-action" onClick={() => onStartDmClick()}><Image width={16} height={16} className="fa-size" src="/faPlus.svg" alt="new DM" /></button>}
+            <button type="button" className="channel-action"><Image width={16} height={16} className="fa-size rotate-90" src="/plus.svg" alt="more" /></button>
             <button type="button" className="channel-action"><Image width={16} height={16} className="fa-size rotate-90" src="/icons/threedots.svg" alt="more" /></button>
           </div>
         )}

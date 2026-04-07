@@ -51,11 +51,11 @@ export default function Attach({ onUpload }: AttachProps) {
     }
 
     const menuItems: AttachMenuItem[] = [
-        { icon: <LuLayoutDashboard size={16} />, label: "Canvas" },
-        { icon: <LuList size={16} />, label: "List" },
+        { icon: <img src="/images/MessageInput/canvas.svg" alt="" className="w-4 h-4" />, label: "Canvas" },
+        { icon: <img src="/images/MessageInput/list.svg" alt="" className="w-4 h-4" />, label: "List" },
         { icon: <LuClock size={16} />, label: "Recent file", hasSubmenu: true },
         { icon: <LuType size={16} />, label: "Text snippet", shortcut: "Ctrl+Shift+Enter" },
-        { icon: <LuPlay size={16} />, label: "Workflow" },
+        { icon: <img src="/images/MessageInput/workflow.svg" alt="" className="w-4 h-4" />, label: "Workflow" },
         {
             icon: <LuUpload size={16} />,
             label: "Upload from your computer",
@@ -126,7 +126,7 @@ export default function Attach({ onUpload }: AttachProps) {
                             )}
 
                             {item.hasSubmenu && (
-                                <span className="text-[#616061] text-lg group-hover:text-white">
+                                <span className="text-[#616061]  group-hover:text-white">
                                     ›
                                 </span>
                             )}
