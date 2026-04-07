@@ -104,7 +104,7 @@ const ChannelInfo: React.FC<Props> = ({ onClose, channelName = "#general", chann
     };
 
     return (
-        <div className="relative max-w-145 min-h-[87vh] bg-white shadow-lg font-sans">
+        <div className="relative max-w-145 min-h-[87vh] bg-white shadow-lg font-sans rounded-lg">
             <h2 className="text-[22px] text-[#1D1C1D] font-bold pr-19 pt-5 pl-7">{channelName}</h2>
             <button onClick={onClose} className="absolute right-5 top-7 text-gray-600 w-6 h-6 text-[18px] font-bold cursor-pointer hover:bg-gray-200 transition">✕</button>
             <div className="flex gap-2 pt-3 pb-2 pl-7">
@@ -122,7 +122,7 @@ const ChannelInfo: React.FC<Props> = ({ onClose, channelName = "#general", chann
             </div>
             <div className="pl-5">
                 {(["About", "Members", "Tabs", "Integrations", "Settings"] as Tab[]).map((tab) => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} className={`py-2 mr-5 ml-2 cursor-pointer hover:border-b-2 hover:border-blue-200 text-sm font-medium text-center ${activeTab === tab ? "border-b-2 border-blue-600" : "text-gray-600"}`}>
+                    <button key={tab} onClick={() => setActiveTab(tab)} className={`py-2 mr-5 ml-2 cursor-pointer hover:border-b-2 hover:border-[#83388a5d] text-sm font-medium text-center ${activeTab === tab ? "border-b-2 border-[#83388A]" : "text-gray-600"}`}>
                         {tab}{tab === "Members" ? ` ${members.length || ""}` : ""}
                     </button>
                 ))}
