@@ -72,13 +72,13 @@ export function SenderNameRow({ creator, time, displaySender, closeTimerRef,isOw
     return (
         <div className="flex items-center gap-2">
             <span onClick={onOpenProfile} onMouseEnter={handleEnter} onMouseLeave={handleLeave}
-                className="font-semibold text-[15px] text-[var(--foreground)] hover:underline cursor-pointer">
+                className="font-bold font-sans text-[17px] text-[var(--foreground)] hover:underline cursor-pointer">
                 {creator}
             </span>
             <div className="relative group inline-block">
-                <span className="text-xs cursor-pointer hover:underline">{time}</span>
+                <span className="text-xs font-sans text-gray-600 cursor-pointer hover:underline">{time}</span>
                 <div className="absolute left-1/2 -translate-x-1/2 -top-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 delay-150 pointer-events-none z-50">
-                    <div className="bg-black text-white text-[11px] px-2 py-1 rounded shadow-md whitespace-nowrap">{time}</div>
+                    <div className="bg-black text-white text-sm font-sans px-2 py-1 rounded shadow-md whitespace-nowrap">{time}</div>
                     <div className="w-2 h-2 bg-black rotate-45 mx-auto -mt-1"></div>
                 </div>
             </div>
