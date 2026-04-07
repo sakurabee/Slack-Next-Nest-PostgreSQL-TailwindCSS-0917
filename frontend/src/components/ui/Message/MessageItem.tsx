@@ -53,7 +53,7 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
   const creator = displaySender?.display_name ?? displaySender?.name ?? "Unknown";
   const avatarSrc = resolveMediaUrl(displaySender?.avatar) ?? "/init-avatar.png";
   const hideThreadAction = variant === "thread" || message.parent_id != null;
-  const time = message.created_at ? new Date(message.created_at).toLocaleString() : "";
+  const time = message.created_at ? new Date(message.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
   const isForwarded = message.content.startsWith("Forwarded from ") || message.content.startsWith("Forwarded message:");
 
   const groupedEmoticons = Object.values(

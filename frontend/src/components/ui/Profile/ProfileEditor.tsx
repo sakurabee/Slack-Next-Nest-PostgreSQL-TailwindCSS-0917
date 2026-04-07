@@ -60,7 +60,7 @@ export const ProfileEditor: React.FC<Props> = ({ user, onClose }) => {
         <div className="max-w-175 bg-white shadow-xl/10 rounded-lg">
             <div className="flex justify-between pt-5 pb-5 pr-19 pl-7 relative">
                 <h2 className="text-[#1a191a] text-[22px] font-bold">Edit your profile</h2>
-                <button onClick={onClose} className="text-[20px] absolute top-5 right-5 px-2 hover:bg-gray-200 cursor-pointer">✕</button>
+                <button onClick={onClose} className="text-[20px] absolute top-5 right-5 px-2 rounded-md hover:bg-gray-200 cursor-pointer">✕</button>
             </div>
             <form className="pl-7 pr-7" onSubmit={handleSubmit(onSubmit)}>
                 {saveError && <p className="text-red-600 text-sm mb-3">{saveError}</p>}

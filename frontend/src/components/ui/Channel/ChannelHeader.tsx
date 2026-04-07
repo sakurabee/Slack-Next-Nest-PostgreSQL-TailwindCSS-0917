@@ -74,7 +74,7 @@ const ChannelHeader = () => {
                         <TooltipBottom text="More actions">
                             <MoreIconButton onClick={() => setOpenMoreActionPanel(!openMoreActionPanel)} icon={<MoreVertical size={19} />} />
                         </TooltipBottom>
-                        {openMoreActionPanel && <div className="absolute top-5 right-0"><Moreactions /></div>}
+                        {openMoreActionPanel && <div className="absolute top-8 right-0"><Moreactions /></div>}
                     </div>
                 </div>
             </div>

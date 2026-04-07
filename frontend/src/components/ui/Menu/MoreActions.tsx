@@ -9,7 +9,7 @@ export default function Moreactions() {
   const baseItem ="relative px-4 py-2 flex justify-between cursor-pointer hover:bg-blue-600 hover:text-white";
 
   return (
-    <div className="relative w-64 bg-white border border-gray-200 rounded-md shadow-lg z-20">
+    <div className="relative w-72 bg-[#ffffff] border border-gray-200 rounded-md shadow-lg z-20">
       <ul className="text-sm text-gray-700">
 
         {menuConfig.map((item:any, index) => {
@@ -29,10 +29,10 @@ export default function Moreactions() {
               onMouseLeave={() => item.key && setHoveredItem(null)}
             >
               {/* right */}
-              <div className="flex flex-col">
+              <div className="flex flex-col text-[15px] font-sans">
                 <span>{item.label}</span>
                 {item.subLabel && (
-                  <span className="text-xs text-gray-300">
+                  <span className="text-xs text-gray-400">
                     {item.subLabel}
                   </span>
                 )}
