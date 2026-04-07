@@ -6,6 +6,7 @@ import { getApiBaseUrl } from "@/config/publicBackend";
 const axiosClient = axios.create({
   baseURL: getApiBaseUrl(),
 });
+console.log(axiosClient.defaults.baseURL);
 
 // Public routes that never need a token and must never trigger auth redirect
 const PUBLIC_URL_PATTERNS = [

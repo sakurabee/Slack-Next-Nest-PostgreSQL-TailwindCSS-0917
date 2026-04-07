@@ -33,7 +33,7 @@ export async function fetchUserFromApi(token: string): Promise<User | null> {
 }
 
 export async function fetchFreshUser(userId: number, token: string): Promise<User | null> {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.118:5000/api";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.122:5000/api";
     const r = await fetch(`${apiUrl}/users/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
     });

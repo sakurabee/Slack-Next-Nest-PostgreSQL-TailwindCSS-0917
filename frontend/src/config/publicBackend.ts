@@ -4,7 +4,7 @@
  * `.env.local`:
  */
 
-const DEFAULT_ORIGIN = "http://192.168.137.118:5000";
+const DEFAULT_ORIGIN = "http://192.168.137.122:5000";
 
 function stripTrailingSlashes(s: string) {
   return s.replace(/\/+$/, "");
