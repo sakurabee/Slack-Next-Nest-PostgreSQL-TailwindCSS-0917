@@ -46,9 +46,9 @@ export default function DirectoriesPage() {
     const publicChannels = channels.filter((c) => !c.isDM && !c.is_private);
 
     return (
-        <div className="h-full overflow-y-auto bg-white px-[15%]">
+        <div className="flex flex-col h-full overflow-y-auto bg-white px-[15%]">
             <DirectoriesHeader tab={tab} setTab={setTab} />
-            <div>
+            <div className="flex-1">
                 {tab === "people" && <PeopleTab users={users} loading={usersLoading} selfId={selfId} search={peopleSearch} setSearch={setPeopleSearch} onClickSelf={() => { closeThread(); openProfile(); }} />}
                 {tab === "channels" && <ChannelsTab channels={publicChannels} />}
                 {tab === "groups" && <GroupsTab />}
