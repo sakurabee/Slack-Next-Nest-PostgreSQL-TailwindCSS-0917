@@ -1,7 +1,7 @@
 export function socketBaseUrl(): string {
     const explicit = process.env.NEXT_PUBLIC_SOCKET_URL;
     if (explicit) return explicit;
-    const rawApi = process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.118:5000";
+    const rawApi = process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.122:5000";
     return rawApi.replace(/\/api\/?$/, "");
 }
 

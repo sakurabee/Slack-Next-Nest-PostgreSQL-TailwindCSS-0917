@@ -41,7 +41,7 @@ const Login = () => {
                 localStorage.setItem("currentWorkspaceId", pendingWorkspace);
                 localStorage.removeItem("pendingWorkspaceId");
                 try {
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.118:5000/api"}/workspaces/${pendingWorkspace}/channels`, { headers: { Authorization: `Bearer ${json.accessToken}` } });
+                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.122:5000/api"}/workspaces/${pendingWorkspace}/channels`, { headers: { Authorization: `Bearer ${json.accessToken}` } });
                     const d = await res.json();
                     const firstChannel = d?.channels?.[0];
                     if (firstChannel?.id) { router.push(chatPath(firstChannel.id, false)); return; }

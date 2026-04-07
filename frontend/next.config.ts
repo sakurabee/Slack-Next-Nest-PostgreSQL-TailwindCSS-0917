@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 
 const backendHost = process.env.NEXT_PUBLIC_API_URL
   ? new URL(process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "")).hostname
-  : "192.168.137.118";
+  : "192.168.137.122";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
-  allowedDevOrigins: ['192.168.137.118'],
+  allowedDevOrigins: ['192.168.137.122'],
   images: {
     remotePatterns: [
       {
