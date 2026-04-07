@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +12,7 @@ import { CiCircleAlert } from "react-icons/ci";
 import { IoIosCheckmarkCircle } from "react-icons/io";
 import { AuthFooter } from "./components/AuthFooter";
 import { SocialButtons } from "./components/SocialButtons";
+import { useRouteLoading } from "@/providers/routeLoadingProvider";
 
 const schema = z.object({
     email: z.string().email("This is required — you'll need to enter an email."),
@@ -26,33 +27,83 @@ const Login = () => {
     const changedPassword = watch("password");
     const [isSubmitted, setIsSubmitted] = useState(false);
     const router = useRouter();
+    const { startLoading } = useRouteLoading();
+    const { stopLoading } = useRouteLoading();
+    const [isReady, setIsReady] = useState(false);
 
-    const onSubmit = async (data: LoginFormData) => {
-        try {
-            const json: any = await api.post("/users/login", data);
-            if (!json.accessToken || !json.user) return;
-            localStorage.setItem("accessToken", json.accessToken);
-            localStorage.setItem("user", JSON.stringify(json.user));
-            localStorage.setItem("userEmail", json.user.email);
-            localStorage.setItem("slack-daik.com", "true");
-            localStorage.setItem("slack.com-!@#$%^&*()", "registered");
-            const pendingWorkspace = localStorage.getItem("pendingWorkspaceId");
+    useEffect(() => {
+        const token = localStorage.getItem("accessToken");
+        const pendingWorkspace = localStorage.getItem("pendingWorkspaceId");
+
+        if (token) {
+            startLoading();
+
             if (pendingWorkspace) {
                 localStorage.setItem("currentWorkspaceId", pendingWorkspace);
                 localStorage.removeItem("pendingWorkspaceId");
-                try {
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://192.168.137.122:5000/api"}/workspaces/${pendingWorkspace}/channels`, { headers: { Authorization: `Bearer ${json.accessToken}` } });
-                    const d = await res.json();
-                    const firstChannel = d?.channels?.[0];
-                    if (firstChannel?.id) { router.push(chatPath(firstChannel.id, false)); return; }
-                } catch { }
-                router.push(chatPath(Number(pendingWorkspace), false));
+
+                api.get(`/workspaces/${pendingWorkspace}/channels`)
+                    .then((data: any) => {
+                        const firstChannel = data?.channels?.[0];
+                        router.replace(
+                            firstChannel?.id
+                                ? chatPath(firstChannel.id, false)
+                                : "/auth"
+                        );
+                    })
+                    .catch(() => router.replace("/auth"));
+            } else {
+                router.replace("/auth");
+            }
+        }
+    }, []);
+
+    useEffect(() => {
+        setIsReady(true);
+    }, []);
+
+    if (!isReady) return null;
+
+    const onSubmit = async (data: LoginFormData) => {
+        startLoading();
+
+        try {
+            const json: any = await api.post("/users/login", data);
+
+            if (!json.accessToken || !json.user) {
+                stopLoading();
+                return;
+            }
+
+            localStorage.setItem("accessToken", json.accessToken);
+            localStorage.setItem("user", JSON.stringify(json.user));
+            localStorage.setItem("userEmail", json.user.email);
+
+            const pendingWorkspace = localStorage.getItem("pendingWorkspaceId");
+
+            if (pendingWorkspace) {
+                localStorage.setItem("currentWorkspaceId", pendingWorkspace);
+                localStorage.removeItem("pendingWorkspaceId");
+
+                const res = await api.get(`/workspaces/${pendingWorkspace}/channels`);
+                const firstChannel = res?.channels?.[0];
+
+                router.push(
+                    firstChannel?.id
+                        ? chatPath(firstChannel.id, false)
+                        : "/auth"
+                );
             } else {
                 router.push("/auth");
             }
+
         } catch (err: any) {
-            if (err?.response?.status === 404) { router.push("/auth/register"); return; }
-            console.error("Login failed:", err);
+            stopLoading(); // ✅ only on error
+
+            if (err?.response?.status === 404) {
+                router.push("/auth/register");
+                return;
+            }
         }
     };
 

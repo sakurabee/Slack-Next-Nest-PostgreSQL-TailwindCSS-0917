@@ -38,7 +38,7 @@ export default function ChannelOverview() {
                 </p>
 
                 {/* Cards */}
-                <div className="mt-6 flex md:grid-cols-4 gap-2">
+                <div className="mt-6 flex md:grid-cols-4 gap-5">
                     {actioncard.map((item, index) => (
                         <div
                             key={index}
