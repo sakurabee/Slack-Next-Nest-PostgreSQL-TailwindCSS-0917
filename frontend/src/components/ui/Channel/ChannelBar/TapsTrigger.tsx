@@ -44,11 +44,12 @@ export function TabsTrigger({ value, children }: Props) {
       <span>{children}</span>
 
       {/* underline */}
-      <span
-        className={`absolute left-0 bottom-[-2px] h-[2px] w-full rounded-full bg-[#611f69] transition-all duration-200
+      {value == "canvas" ? "" :
+        <span
+          className={`absolute left-0 bottom-[-2px] h-[2px] w-full rounded-full bg-[#611f69] transition-all duration-200
           ${isActive ? "opacity-100" : "opacity-0"}
         `}
-      />
+        />}
     </button>
   );
 }

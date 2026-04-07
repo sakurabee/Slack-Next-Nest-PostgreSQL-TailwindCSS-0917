@@ -14,12 +14,12 @@ export function DirectoriesHeader({ tab, setTab }: { tab: Tab; setTab: (t: Tab) 
     return (
         <div className="px-6 pt-5 pb-0 border-b border-gray-200">
             <h1 className="text-[18px] font-bold text-[#1d1c1d] mb-3">Directories</h1>
-            <div className="flex gap-7">
+            <div className="flex ">
                 {tabs.map((t) => (
                     <button
                         key={t.key}
                         onClick={() => setTab(t.key)}
-                        className={`flex items-center gap-1.5 px-4 py-2 text-[14px] font-medium border-b-2 transition-colors cursor-pointer ${tab === t.key ? "border-[#611f69] text-[#1d1c1d]" : "border-transparent text-gray-500 hover:text-[#1d1c1d]"}`}
+                        className={`flex items-center font-sans gap-1.5 px-3 py-1 text-[14px] font-medium border-b-2 transition-colors cursor-pointer ${tab === t.key ? "border-[#611f69] text-[#1d1c1d]" : "border-transparent text-gray-500 hover:text-[#1d1c1d]"}`}
                     >
                         <img src={`/images/chats/${t.label}.svg`} className="w-4" alt={t.label} />
                         {t.label}
