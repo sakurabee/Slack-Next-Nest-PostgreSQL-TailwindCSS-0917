@@ -55,11 +55,11 @@ const InvitePeopleModal = ({ modal, onClose, workspaceId, workspaceName }: Props
   if (!modal) return null;
 
   return (
-    <div ref={overlayRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={(e) => { if (e.target === overlayRef.current) reset(); }}>
+    <div ref={overlayRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 " onClick={(e) => { if (e.target === overlayRef.current) reset(); }}>
       <div className="w-[560px] bg-white rounded-xl shadow-2xl p-6 flex flex-col gap-4">
         <div className="flex justify-between items-center">
           <h2 className="text-xl font-semibold text-gray-800">Invite people to {workspaceName ?? "this workspace"}</h2>
-          <button onClick={reset} className="text-gray-500 hover:text-gray-800 transition"><X className="w-5 h-5" /></button>
+          <button onClick={reset} className="text-gray-500 hover:text-gray-800 transition cursor-pointer"><X className="w-5 h-5" /></button>
         </div>
         {success && <div className="bg-green-50 border border-green-200 text-green-700 rounded-lg px-4 py-3 text-sm">Invite sent successfully.</div>}
         <div className="flex flex-col gap-1">

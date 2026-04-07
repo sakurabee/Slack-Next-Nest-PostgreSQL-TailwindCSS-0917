@@ -42,7 +42,7 @@ export function PeopleTab({ users, loading, selfId, search, setSearch, onClickSe
                             <div key={u.id} className="group relative bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => { if (isSelf) onClickSelf(); }}>
                                 <div className="h-[170px] bg-gray-100 overflow-hidden relative">
                                     <img src={avatarSrc} alt={label} className="w-full h-full object-cover" />
-                                    {isSelf && <button className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 bg-white/90 rounded-md text-[12px] font-medium text-[#1d1c1d] shadow hover:bg-white transition-colors">✏️ Edit</button>}
+                                    {isSelf && <button className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 bg-white/90 rounded-md text-[12px] cursor-pointer font-medium text-[#1d1c1d] shadow hover:bg-white transition-colors">✏️ Edit</button>}
                                 </div>
                                 <div className="px-3 py-5">
                                     <div className="flex items-center gap-1.5">
