@@ -16,7 +16,6 @@ export default function ChannelOverview() {
     const currentCh = channels.find((c) => c.id === currentChannel);
     const isPrivate = currentCh?.is_private ?? false;
     const [openModal, setOpenModal] = useState<string | null>(null);
-    console.log(setOpenModal);
 
     return (
         <div className="p-6 font-sans text-foreground">

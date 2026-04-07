@@ -46,7 +46,7 @@ export function SidebarTopbar() {
         <section className="flex justify-between px-2 py-2 relative">
             <div className="relative">
                 <button ref={workspaceBtnRef} className="v-center w-fit max-w-full px-2  hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 cursor-pointer" onClick={openWorkspace}>
-                    <span className="text-lg text-ellipsis overflow-hidden mr-1 w-auto text-[18px] text-background [text-shadow:0_0_1px_#ffffff]">{workspaceName}</span>
+                    <span className="text-lg font-sans font-semibold overflow-hidden mr-1 w-auto text-[18px] text-background">{workspaceName}</span>
                     <Image width={8} height={8} className="w-8 h-8" src="/faAngleDown.svg" alt="Down" />
                 </button>
             </div>

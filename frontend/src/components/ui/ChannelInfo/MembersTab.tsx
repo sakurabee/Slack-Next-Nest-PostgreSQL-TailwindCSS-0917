@@ -20,18 +20,10 @@ export function MembersTab({ members, membersLoading, memberSearch, setMemberSea
     const filtered = members.filter((m) => { const q = memberSearch.toLowerCase(); return (m.display_name ?? m.name).toLowerCase().includes(q) || (m.email ?? "").toLowerCase().includes(q); });
 
     return (
-        <div className="bg-white rounded-xl border border-gray-300 overflow-hidden">
-            <div className="px-4 pt-4 pb-2">
-                <div className="flex  gap-2">
-                    <input type="text" placeholder="Find members" value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} className="w-[60%] border border-[#b4b4b5] focus:outline-4 focus:border-[#1264a3] focus:outline-[#b7d0e3] rounded-lg px-3 py-1.5 text-[16px]" />
-                    <select id="timezone" className="w-[40%] border border-[#b4b4b5] focus:outline-4 focus:border-[#1264a3] focus:outline-[#b7d0e3] text-gray-800 rounded-lg pb-1 px-2 cursor-pointer">
-                        <option value="everyone">Everyone</option>
-                        <option value="channel Managers">Channel Managers</option>
-                        <option value="members">Members</option>
-                        <option value="guests">Guests</option>
-                    </select>
-                </div>
-                {isManager && <button onClick={() => setShowAddPeople((v) => !v)} className="flex items-center gap-2 text-sm text-[#1264A3] font-medium hover:underline w-fit"><span className="text-lg leading-none">+</span> Add people</button>}
+        <div className="bg-white rounded-xl border border-gray-300 overflow-hidden cursor-pointer">
+            <div className="px-4 pt-4 pb-2 flex flex-col gap-2">
+                <input type="text" placeholder="Find members" value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400" />
+                {isManager && <button onClick={() => setShowAddPeople((v) => !v)} className="flex items-center gap-2 text-sm text-[#1264A3] font-medium hover:underline w-fit cursor-pointer">+ Add people</button>}
             </div>
             {isManager && showAddPeople && (
                 <div className="mx-4 mb-3 border border-gray-200 rounded-lg p-3 bg-gray-50">
