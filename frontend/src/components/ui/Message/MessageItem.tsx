@@ -94,7 +94,7 @@ const MessageItem = ({ message, variant = "channel", members = [], isBookmarked 
   return (
     <>
       <div
-        className={`relative px-5 flex gap-2 text-[var(--forground)] transition-colors ${isBookmarked ? "bg-[#e8f4fd] hover:bg-[#daeef9]" : isForwarded ? "bg-[rgba(0,0,0,0.04)] hover:bg-[rgba(0,0,0,0.07)]" : "hover:bg-[var(--dark-background)]"} ${isBookmarked ? "pt-5 pb-2" : "py-2"}`}
+        className={`relative px-5 flex gap-2 text-[var(--forground)] transition-colors cursor-pointer ${isBookmarked ? "bg-[#e8f4fd] hover:bg-[#daeef9]" : isForwarded ? "bg-[rgba(0,0,0,0.04)] hover:bg-[rgba(0,0,0,0.07)]" : "hover:bg-[var(--dark-background)]"} ${isBookmarked ? "pt-5 pb-2" : "py-2"}`}
         onMouseOver={() => { if (!isToolbarActive && !isEditing) setMessageAction(true); }}
         onMouseLeave={() => { if (!isToolbarActive) setMessageAction(false); }}
       >

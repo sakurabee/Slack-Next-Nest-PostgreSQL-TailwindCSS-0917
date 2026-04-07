@@ -11,7 +11,8 @@ async function bootstrap() {
   app.useStaticAssets(join(process.cwd(), 'public'), { prefix: '/' });
 
   app.enableCors({
-    origin: true,
+    origin: ["http://localhost:3000",
+      "http://192.168.137.122:3000"],
     credentials: true,
   });
 
