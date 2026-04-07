@@ -33,18 +33,26 @@ export const WorkspaceCard = () => {
   }, []);
 
   const handleWorkspaceClick = (workspaceId: number) => {
+
     localStorage.setItem("pendingWorkspaceId", String(workspaceId));
     localStorage.setItem("currentWorkspaceId", String(workspaceId));
+
     const accessToken = localStorage.getItem("accessToken");
+
     if (accessToken) {
-      import("@/services/api").then(({ api }) => {
-        api.get(`/workspaces/${workspaceId}/channels`)
-          .then((res: any) => {
-            const firstChannel = res?.channels?.[0];
-            router.push(firstChannel?.id ? chatPath(firstChannel.id, false) : "/auth/login");
-          })
-          .catch(() => router.push("/auth/login"));
-      });
+      api.get(`/workspaces/${workspaceId}/channels`)
+        .then((res: any) => {
+          const firstChannel = res?.channels?.[0];
+
+          router.push(
+            firstChannel?.id
+              ? chatPath(firstChannel.id, false)
+              : "/auth/login"
+          );
+        })
+        .catch(() => {
+          router.push("/auth/login");
+        });
     } else {
       router.push("/auth/login");
     }

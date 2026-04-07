@@ -12,6 +12,7 @@ import { MentionUser } from "@/components/ui/Message/MentionPicker";
 import { decodeChannelSlug, chatPath } from "@/lib/channelSlug";
 import { groupMessagesByDate } from "./utils/dateGrouping";
 import { DateGroup } from "./components/DateGroup";
+import { useRouteLoading } from "@/providers/routeLoadingProvider";
 
 export default function Page() {
   const params = useParams<{ id: string }>();
@@ -29,15 +30,19 @@ export default function Page() {
   const highlightRef = useRef<HTMLDivElement>(null);
   const [activeHighlight, setActiveHighlight] = useState<number | null>(null);
   const { bookmarkedIds, toggleBookmark } = useBookmarks();
-
+  const { startLoading } = useRouteLoading();
+  const { stopLoading } = useRouteLoading();
+  
   useEffect(() => {
-    if (!channelId || channels.length === 0) return;
-    const channel = channels.find((c) => c.id === channelId);
-    if (channel && channel.is_private && channel.is_member === false) {
-      const fallback = channels.find((c) => !c.isDM && c.is_member !== false);
-      if (fallback) { setCurrentChannel(fallback.id); router.replace(chatPath(fallback.id, fallback.isDM)); }
+    if (!channelId || Number.isNaN(channelId)) return;
+    startLoading()
+    const hasChannel = channels.some((c) => c.id === channelId);
+    const hasMessages = messagesByChannel[channelId] !== undefined;
+
+    if (hasChannel || hasMessages) {
+      stopLoading()
     }
-  }, [channelId, channels]);
+  }, [channelId, channels, messagesByChannel]);
 
   useEffect(() => {
     if (channelId && !Number.isNaN(channelId) && currentChannel !== channelId) setCurrentChannel(channelId);
@@ -72,6 +77,12 @@ export default function Page() {
       if (el) el.scrollTop = el.scrollHeight;
     }
   }, [rootMessages.length, channelId, highlightMessageId]);
+
+  useEffect(() => {
+    if (messagesByChannel[channelId]) {
+      stopLoading(); //  stop when data ready
+    }
+  }, [channelId, messagesByChannel]);
 
   return (
     <div ref={scrollRef} className="relative z-10 h-full overflow-y-auto">
