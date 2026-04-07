@@ -2,10 +2,10 @@
 'use client';
 
 import React from 'react';
-// import Modal from '@/components/ui/Modal';
+import Modal from '@/components/ui/Modal';
 import TemplateSidebar from './TemplateSidebar';
 import TemplateContent from './TemplateContent';
-// import { useTemplateModal } from '@/hooks/useTemplateModal';
+import { useTemplateModal } from '@/hooks/useTemplateModal';
 import { TemplateModalProps } from './types';
 
 export default function TemplateModalClient({
