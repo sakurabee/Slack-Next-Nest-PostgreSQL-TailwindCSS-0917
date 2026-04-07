@@ -64,11 +64,11 @@ export default function DraftsPage() {
                     </div>
                 )}
                 {tab === "scheduled" && (
-                    <div className="flex flex-col items-center justify-center py-16 gap-4">
-                        <div className="text-7xl select-none">🕐</div>
+                    <div className="flex flex-col items-center justify-center py-16 gap-4 mt-20">
+                        <img src="/images/chats/clock.png" alt="" className="w-25 h-25" />
                         <h2 className="text-[20px] font-bold text-[#1d1c1d]">Write now, send later</h2>
                         <p className="text-[16px] text-gray-500 text-center max-w-sm">Schedule messages to be sent at a later time, or another day altogether.</p>
-                        <button className="mt-2 px-3 py-1 border border-gray-300 rounded-md text-[16px] font-medium text-[#1d1c1d] shadow hover:bg-gray-100 transition-colors cursor-pointer hover:shadow-2xl">Start New Message</button>
+                        <button className="mt-2 px-3 py-1 border border-gray-300 rounded-md text-[16px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer hover:shadow-2xl">Start New Message</button>
                     </div>
                 )}
                 {tab === "sent" && <SentTab messages={sentMessages} loading={sentLoading} onOpen={handleOpenChannel} />}

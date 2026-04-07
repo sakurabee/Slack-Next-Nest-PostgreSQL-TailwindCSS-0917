@@ -10,7 +10,7 @@ function dateKey(iso?: string) {
 function dateLabel(iso?: string) {
     const d = iso ? new Date(iso) : new Date();
     if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 }
 
 export function groupMessagesByDate(messages: ChannelMessage[]) {
