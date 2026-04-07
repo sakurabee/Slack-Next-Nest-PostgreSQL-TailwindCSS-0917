@@ -55,14 +55,15 @@ interface NameRowProps {
     time: string;
     displaySender: MentionUser | null | undefined;
     closeTimerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>;
+    isOwnMessage: boolean;
     onOpenProfile: () => void;
     setIsHoverMention: (v: boolean) => void;
     setHoveredMention: (v: { user: MentionUser; rect: DOMRect } | null) => void;
 }
 
-export function SenderNameRow({ creator, time, displaySender, closeTimerRef, onOpenProfile, setIsHoverMention, setHoveredMention }: NameRowProps) {
+export function SenderNameRow({ creator, time, displaySender, closeTimerRef,isOwnMessage, onOpenProfile, setIsHoverMention, setHoveredMention }: NameRowProps) {
     const handleEnter = (e: React.MouseEvent<HTMLElement>) => {
-        setIsHoverMention(false);
+        setIsHoverMention(isOwnMessage);
         if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
         if (displaySender) setHoveredMention({ user: displaySender, rect: (e.currentTarget as HTMLElement).getBoundingClientRect() });
     };
