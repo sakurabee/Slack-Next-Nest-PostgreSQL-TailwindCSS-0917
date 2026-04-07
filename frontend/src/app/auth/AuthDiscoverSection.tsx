@@ -7,8 +7,8 @@ export function AuthDiscoverSection() {
     return (
         <div className="space-y-4 mt-auto">
             <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl z-10">
-                <Sparkles className="w-4 h-4 text-gray-700" />
-                <p className="text-xl font-medium text-gray-800">Discover more</p>
+                <img src="/star1.svg" alt="shining start" className="w-6 h-6" /> 
+                <p className="text-md font-bold text-gray-800">Discover more</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <DiscoverBox title="Download Slack for Windows" description="Stay up to date on notifications." buttonText="Download App" bgColor="bg-[#f8f8f8]" height="230px" image="/Download-mobile.png" imageSize="w-30" />
