@@ -18,7 +18,7 @@ export function DateGroup({ group, highlightMessageId, activeHighlight, highligh
     return (
         <div key={group.key} className="relative">
             <div className="sticky top-0 z-20 flex justify-center py-3">
-                <span className="rounded-full border border-[#e0e0e0] bg-[var(--background)] px-3 py-1 text-[12px] font-semibold text-[#616061] shadow-sm">{group.label}</span>
+                <span className="rounded-full font-sans border border-[#e0e0e0] bg-[var(--background)] px-4 py-0.5 text-[14px] font-semibold text-gray-700 shadow-sm cursor-pointer">{group.label}</span>
             </div>
             {group.items.map((item) => (
                 <div key={item.id} ref={item.id === highlightMessageId ? highlightRef : undefined} className={item.id === activeHighlight ? "bg-black/10 rounded transition-colors duration-500" : ""}>

@@ -24,27 +24,27 @@ export function PeopleTab({ users, loading, selfId, search, setSearch, onClickSe
     return (
         <div className="px-4 py-4">
             <div className="flex items-center gap-3 mb-4">
-                <div className="flex-1 flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white focus-within:border-[#1264a3] focus-within:ring-1 focus-within:ring-[#1264a3]">
-                    <img src="/images/chats/search.svg" alt="" className="w-5 h-5 text-gray-300" />
-                    <input type="text" placeholder="Search for people" value={search} onChange={(e) => setSearch(e.target.value)} className="flex-1 outline-none text-[14px] text-[#1d1c1d] placeholder-gray-400 bg-transparent" />
+                <div className="flex-1 flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-whitebg-white transition-all duration-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/30 shadow-sm focus-within:shadow-md">
+                    <img src="/images/chats/search.svg" alt="" className="w-5 h-5 text-gray-900" />
+                    <input type="text" placeholder="Search for people" value={search} onChange={(e) => setSearch(e.target.value)} className="flex-1 outline-none text-[14px] text-[#1d1c1d] placeholder-gray-400 bg-transparent focus:border-blue-500/30" />
                 </div>
-                <button className="px-4 py-1.5 border border-gray-300 rounded-md text-[16px] font-bold text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer whitespace-nowrap">Invite People</button>
+                <button className="px-4 py-1 border border-gray-300 rounded-lg text-[16px] font-bold font-sans text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer whitespace-nowrap">Invite People</button>
             </div>
             {loading ? (
                 <div className="text-sm text-gray-400 py-8 text-center">Loading…</div>
             ) : (
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-5 gap-3">
                     {filtered.map((u) => {
                         const avatarSrc = resolveMediaUrl(u.avatar) ?? "/sidebar/init-avatar.png";
                         const label = u.display_name || u.name;
                         const isSelf = u.id === selfId;
                         return (
                             <div key={u.id} className="group relative bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => { if (isSelf) onClickSelf(); }}>
-                                <div className="h-[140px] bg-gray-100 overflow-hidden relative">
+                                <div className="h-[170px] bg-gray-100 overflow-hidden relative">
                                     <img src={avatarSrc} alt={label} className="w-full h-full object-cover" />
                                     {isSelf && <button className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 bg-white/90 rounded-md text-[12px] font-medium text-[#1d1c1d] shadow hover:bg-white transition-colors">✏️ Edit</button>}
                                 </div>
-                                <div className="px-3 py-2">
+                                <div className="px-3 py-5">
                                     <div className="flex items-center gap-1.5">
                                         <span className="text-[14px] font-semibold text-[#1d1c1d] truncate">{label}</span>
                                         <span className={`w-2 h-2 rounded-full shrink-0 ${statusDotClass(u.status)}`} />
