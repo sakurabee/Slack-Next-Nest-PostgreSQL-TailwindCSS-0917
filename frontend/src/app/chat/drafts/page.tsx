@@ -34,9 +34,9 @@ export default function DraftsPage() {
         <div className="h-full overflow-y-auto bg-white">
             <div className="px-5 pt-3 pb-0 border-b border-gray-200">
                 <h1 className="text-[18px] font-bold text-[#1d1c1d] mb-3">Drafts &amp; sent</h1>
-                <div className="flex gap-5">
+                <div className="flex gap-3">
                     {(["drafts", "scheduled", "sent"] as Tab[]).map((t) => (
-                        <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 text-[15px] font-medium capitalize border-b-2 transition-colors cursor-pointer ${tab === t ? "border-[#611f69] text-[#1d1c1d]" : "border-transparent text-gray-500 hover:text-[#1d1c1d]"}`}>
+                        <button key={t} onClick={() => setTab(t)} className={`px-4 pt-2 text-[15px] font-medium capitalize border-b-2 transition-colors cursor-pointer ${tab === t ? "border-[#611f69] text-[#1d1c1d]" : "border-transparent text-gray-500 hover:text-[#1d1c1d]"}`}>
                             {t.charAt(0).toUpperCase() + t.slice(1)}
                         </button>
                     ))}
@@ -44,10 +44,10 @@ export default function DraftsPage() {
             </div>
             <div className="px-6 py-5 space-y-5">
                 {!bannerDismissed && (
-                    <div className="relative rounded-xl bg-[#f7d59e31] p-5 flex items-center justify-between overflow-hidden">
+                    <div className="relative rounded-xl bg-[#f7d59e31] px-5 py-9 flex items-center justify-between overflow-hidden shadow">
                         <button onClick={() => setBannerDismissed(true)} className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-lg leading-none cursor-pointer" aria-label="Dismiss">✕</button>
                         <div className="max-w-[75%]">
-                            <h2 className="text-[18px] font-bold text-[#1d1c1d] mb-1">All your outgoing messages</h2>
+                            <h2 className="text-[18px] font-extrabold text-[#1d1c1d]">All your outgoing messages</h2>
                             <p className="text-[16px] text-gray-800">Everything you send, draft, and schedule can now be found here.</p>
                         </div>
                         <div className="w-[100px] h-[70px] shrink-0 flex items-center justify-center mr-5 text-5xl select-none">
@@ -56,19 +56,19 @@ export default function DraftsPage() {
                     </div>
                 )}
                 {tab === "drafts" && (
-                    <div className="flex flex-col items-center justify-center gap-4">
+                    <div className="flex flex-col items-center justify-center h-full gap-4 mt-30">
                         <img src="/images/chats/pencil.svg" alt="" className="w-55 h-25" />
-                        <h2 className="text-[18px] font-bold text-[#1d1c1d]">Draft messages to send when you're ready</h2>
-                        <p className="text-[14px] text-gray-500 text-center max-w-sm">Start typing a message anywhere, then find it here. Re-read, revise, and send whenever you'd like.</p>
-                        <button className="mt-2 px-4 py-2 border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer">New Message</button>
+                        <h2 className="text-[20px] font-bold text-[#1d1c1d]">Draft messages to send when you're ready</h2>
+                        <p className="text-[16px] text-gray-500 text-center max-w-sm">Start typing a message anywhere, then find it here. Re-read, revise, and send whenever you'd like.</p>
+                        <button className="mt-2 px-4 py-2 border border-gray-300 rounded-md text-[16px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer">New Message</button>
                     </div>
                 )}
                 {tab === "scheduled" && (
                     <div className="flex flex-col items-center justify-center py-16 gap-4">
                         <div className="text-7xl select-none">🕐</div>
-                        <h2 className="text-[18px] font-bold text-[#1d1c1d]">Write now, send later</h2>
-                        <p className="text-[14px] text-gray-500 text-center max-w-sm">Schedule messages to be sent at a later time, or another day altogether.</p>
-                        <button className="mt-2 px-4 py-2 border border-gray-300 rounded-md text-[14px] font-medium text-[#1d1c1d] hover:bg-gray-100 transition-colors cursor-pointer">Start New Message</button>
+                        <h2 className="text-[20px] font-bold text-[#1d1c1d]">Write now, send later</h2>
+                        <p className="text-[16px] text-gray-500 text-center max-w-sm">Schedule messages to be sent at a later time, or another day altogether.</p>
+                        <button className="mt-2 px-3 py-1 border border-gray-300 rounded-md text-[16px] font-medium text-[#1d1c1d] shadow hover:bg-gray-100 transition-colors cursor-pointer hover:shadow-2xl">Start New Message</button>
                     </div>
                 )}
                 {tab === "sent" && <SentTab messages={sentMessages} loading={sentLoading} onOpen={handleOpenChannel} />}
