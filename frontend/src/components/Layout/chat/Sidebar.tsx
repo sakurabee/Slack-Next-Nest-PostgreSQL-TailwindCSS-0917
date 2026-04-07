@@ -9,8 +9,8 @@ import InvitePeopleModal from "@/components/ui/Modal/InvitePeopleModal";
 import ManageMembersModal from "@/components/ui/Admin/ManageMembersModal";
 import EditWorkspaceModal from "@/components/ui/Admin/EditWorkspaceModal";
 import MenuItems from "@/components/ui/Menu/MenuItems";
-import { useWorkspaceState } from "./Sidebar/useWorkspaceState";
-import { SidebarNav } from "./Sidebar/SidebarNav";
+import { useWorkspaceState } from "@/components/Layout/chat/sidebar/useWorkspaceState";
+import { SidebarNav } from "@/components/Layout/chat/sidebar/SidebarNav";
 
 type Props = { onOpenProfile: () => void };
 
