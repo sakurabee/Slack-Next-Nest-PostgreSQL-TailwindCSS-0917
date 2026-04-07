@@ -54,14 +54,14 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, onInviteClic
         const isPrivate = !!channel.is_private;
         return (
           <div key={channel.id} title={!isMember ? "You don't have access to this private channel" : undefined}
-            className={`v-center h-7 px-1 pl-4 hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300  ${isMember ? "cursor-pointer" : "cursor-not-allowed opacity-60"} ${currentChannel === channel.id ? "selected text-gray-300" : ""}`}
+            className={`v-center h-7 px-1 pl-4 hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300  ${isMember ? "cursor-pointer" : "cursor-not-allowed opacity-60"} ${currentChannel === channel.id ? "selected text-[#f8f8f8] rounded-lg" : ""}`}
             onClick={() => { if (!isMember) return; setCurrentChannel(channel.id); router.push(chatPath(channel.id, channel.isDM)); }}>
             {isPrivate ? (
               <svg className="fa-size mr-2 shrink-0" width="8" height="8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z" /></svg>
             ) : (
               <Image width={8} height={8} className="fa-size mr-2" src="/faChannel.svg" alt="channel" />
             )}
-            <span className="truncate font-semibold min-w-0 flex-1">{channel.displayName}</span>
+            <span className={`truncate font-semibold min-w-0 flex-1`}>{channel.displayName}</span>
             {isMember && (unreadByChannel[channel.id] ?? 0) > 0 && (
               <span className="ml-2 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#e01e5a] text-[11px] text-white font-semibold">{formatUnread(unreadByChannel[channel.id] ?? 0)}</span>
             )}

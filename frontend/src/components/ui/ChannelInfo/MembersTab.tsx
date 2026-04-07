@@ -20,10 +20,10 @@ export function MembersTab({ members, membersLoading, memberSearch, setMemberSea
     const filtered = members.filter((m) => { const q = memberSearch.toLowerCase(); return (m.display_name ?? m.name).toLowerCase().includes(q) || (m.email ?? "").toLowerCase().includes(q); });
 
     return (
-        <div className="bg-white rounded-xl border border-gray-300 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-300 overflow-hidden cursor-pointer">
             <div className="px-4 pt-4 pb-2 flex flex-col gap-2">
                 <input type="text" placeholder="Find members" value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400" />
-                {isManager && <button onClick={() => setShowAddPeople((v) => !v)} className="flex items-center gap-2 text-sm text-[#1264A3] font-medium hover:underline w-fit"><span className="text-lg leading-none">+</span> Add people</button>}
+                {isManager && <button onClick={() => setShowAddPeople((v) => !v)} className="flex items-center gap-2 text-sm text-[#1264A3] font-medium hover:underline w-fit cursor-pointer">+ Add people</button>}
             </div>
             {isManager && showAddPeople && (
                 <div className="mx-4 mb-3 border border-gray-200 rounded-lg p-3 bg-gray-50">
