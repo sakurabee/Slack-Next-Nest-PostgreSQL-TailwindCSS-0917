@@ -71,7 +71,7 @@ const ChannelHeader = () => {
                     </div>
                     <div ref={moreActionsRef} className="flex items-center gap-2 relative">
                         <TooltipBottom text="Edit notifications"><IconButton icon={<Bell size={16} />} /></TooltipBottom>
-                        <TooltipBottom text="More actions">
+                        <TooltipBottom text="More">
                             <MoreIconButton onClick={() => setOpenMoreActionPanel(!openMoreActionPanel)} icon={<MoreVertical size={19} />} />
                         </TooltipBottom>
                         {openMoreActionPanel && <div className="absolute top-8 right-0"><Moreactions /></div>}
