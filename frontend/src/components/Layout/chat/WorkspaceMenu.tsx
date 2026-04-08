@@ -54,28 +54,28 @@ export const WorkspaceMenu: React.FC<{ onClose?: () => void }> = ({ onClose }) =
   ];
 
   return (
-    <div className="w-[344px] bg-[#faf8f8] text-[#4b4a4a] rounded-lg border border-[#e9e8e8d7] shadow-xl p-3" onMouseLeave={() => { setOpen(null); onClose?.(); }}>
+    <div onMouseLeave={() => { setOpen(null); onClose?.(); }} className="w-86 bg-[#faf8f8] text-[#4b4a4a] rounded-lg border border-[#e9e8e8d7] shadow-xl" >
       <WorkspaceMenuHeader workspaceName={workspaceInfo?.name ?? "Workspace"} creatorEmail={workspaceInfo?.creator_email ?? (user?.email ?? "")} />
       <div className="border-t border-[#e6e1e1] my-2" />
       <WorkspaceSwitcher otherWorkspaces={otherWorkspaces} onSwitch={switchWorkspace} onClose={onClose} />
       <div className="border-t border-[#e6e1e1] mt-2" />
-      <div className="mt-2">
+      <div className="mt-2 pb-2">
         {menuList.map((item, i) =>
           item === "divider" ? (
             <div key={i} className="border-t border-[#e6e1e1] my-2" />
           ) : (
-            <div key={i} className="flex pt-1 items-center justify-between hover:bg-[#1381ffaf] hover:text-white cursor-pointer relative"
+            <div key={i} className="flex items-center justify-between hover:bg-[#206DA8] hover:text-white cursor-pointer relative"
               onMouseEnter={() => (item as any).submenu && setOpen((item as any).label)}
               onMouseLeave={() => (item as any).submenu && setOpen(null)}
               onClick={() => (item as any).onClick?.()}
             >
-              <p className="pl-3">{(item as any).label}</p>
+              <p className="px-6 py-1">{(item as any).label}</p>
               {(item as any).submenu && open === (item as any).label && (
                 <div className="absolute top-0 -right-75" onMouseEnter={() => setOpen((item as any).label)} onMouseLeave={() => setOpen(null)}>
-                  <div className="w-[300px] bg-[#faf8f8] text-[#4b4a4a] rounded-lg border border-[#e9e8e8d7] shadow-xl p-3">
+                  <div className="w-75 bg-[#faf8f8] text-[#4b4a4a] rounded-lg border border-[#e9e8e8d7] shadow-xl p-3">
                     {(item as any).submenu.map((sub: any, j: number) =>
                       sub === "divider" ? <div key={j} className="border-t border-[#e6e1e1] my-2" /> :
-                        <div key={j} className="flex mt-1.5 items-center justify-between hover:bg-[#1381ffaf] hover:text-white cursor-pointer" onClick={(e) => { e.stopPropagation(); sub.onClick?.(); onClose?.(); }}>
+                        <div key={j} className="flex mt-1.5 items-center justify-between hover:bg-[#206DA8] hover:text-white cursor-pointer" onClick={(e) => { e.stopPropagation(); sub.onClick?.(); onClose?.(); }}>
                           <p className="pl-3">{sub.label}</p>
                         </div>
                     )}
@@ -89,3 +89,4 @@ export const WorkspaceMenu: React.FC<{ onClose?: () => void }> = ({ onClose }) =
     </div>
   );
 };
+

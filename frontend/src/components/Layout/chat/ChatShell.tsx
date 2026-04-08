@@ -28,7 +28,7 @@ function VerticalHandle({
       role="separator"
       aria-orientation="vertical"
       aria-label={ariaLabel}
-      className="group relative bg-white w-0.5 hover:w-1 shrink-0 cursor-col-resize select-none bg-transparent hover:bg-[#1264a3] transition-all duration-200 ease-in-out -z-10"
+      className="group relative bg-white w-0.5 hover:w-1 shrink-0 cursor-col-resize select-none bg-transparent hover:bg-[#1264a3] transition-all duration-200 ease-in-out"
       onMouseDown={(e) => {
         e.preventDefault();
         e.stopPropagation();
