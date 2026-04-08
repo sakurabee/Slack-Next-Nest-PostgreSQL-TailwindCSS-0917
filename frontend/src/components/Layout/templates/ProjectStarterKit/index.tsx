@@ -1,4 +1,4 @@
-// components/templates/ProjectStarterKit/index.tsx
+// components/Layout/templates/ProjectStarterKit/index.tsx
 'use client';
 
 import React, { useState } from 'react';

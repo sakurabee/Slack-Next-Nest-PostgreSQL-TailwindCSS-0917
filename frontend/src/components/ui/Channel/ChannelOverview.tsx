@@ -8,7 +8,7 @@ import { actioncard } from "@/temp/actioncard";
 import AddPeopleModal from "@/components/ui/Channel/Card/AddPeopleModal";
 import AddDescriptionModal from "./Card/AddDescriptionModal";
 import SendEmailModal from "./Card/SendEmailModal";
-import TemplateModal from "@/components/templates/TemplateModal"; // Make sure this path is correct
+import TemplateModal from "@/components/Layout/templates/TemplateModal"; // Make sure this path is correct
 
 export default function ChannelOverview() {
     const { currentChannelTitle, channels, currentChannel } = useChannel();

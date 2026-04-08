@@ -1,4 +1,4 @@
-// components/templates/TemplateModal/index.tsx
+// components/Layout/templates/TemplateModal/index.tsx
 'use client';
 
 import dynamic from 'next/dynamic';

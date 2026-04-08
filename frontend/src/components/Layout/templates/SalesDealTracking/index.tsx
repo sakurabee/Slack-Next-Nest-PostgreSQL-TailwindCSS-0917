@@ -1,4 +1,4 @@
-// components/templates/SalesDealTracking/index.tsx
+// components/Layout/templates/SalesDealTracking/index.tsx
 'use client';
 
 import React from 'react';

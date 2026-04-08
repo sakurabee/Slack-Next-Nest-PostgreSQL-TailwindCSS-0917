@@ -1,4 +1,4 @@
-// components/templates/TemplateModal/TemplateModalClient.tsx
+// components/Layout/templates/TemplateModal/TemplateModalClient.tsx
 'use client';
 
 import React from 'react';

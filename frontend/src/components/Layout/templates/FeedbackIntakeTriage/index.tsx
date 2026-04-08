@@ -1,4 +1,4 @@
-// components/templates/FeedbackIntakeTriage/index.tsx
+// components/Layout/templates/FeedbackIntakeTriage/index.tsx
 'use client';
 
 import React from 'react';

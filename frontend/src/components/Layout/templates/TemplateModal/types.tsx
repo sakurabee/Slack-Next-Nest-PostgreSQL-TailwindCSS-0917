@@ -1,4 +1,4 @@
-// components/templates/TemplateModal/types.ts
+// components/Layout/templates/TemplateModal/types.ts
 export interface TemplateModalProps {
   isOpen: boolean;
   onClose: () => void;

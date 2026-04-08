@@ -1,7 +1,7 @@
 // hooks/useTemplateModal.ts
 import { useState, useCallback, useEffect } from 'react';
-import { TEMPLATES } from '@/components/templates/TemplateModal/constants';
-import { Template } from '@/components/templates/TemplateModal/types';
+import { TEMPLATES } from '@/components/Layout/templates/TemplateModal/constants';
+import { Template } from '@/components/Layout/templates/TemplateModal/types';
 
 interface UseTemplateModalProps {
   initialTemplateId?: string;

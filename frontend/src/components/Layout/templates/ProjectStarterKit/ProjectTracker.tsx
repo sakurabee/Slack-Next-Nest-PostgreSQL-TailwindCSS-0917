@@ -1,4 +1,4 @@
-// components/templates/ProjectStarterKit/ProjectTracker.tsx
+// components/Layout/templates/ProjectStarterKit/ProjectTracker.tsx
 'use client';
 
 import React from 'react';

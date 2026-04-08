@@ -12,6 +12,7 @@ import { LayoutGrid, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AuthDiscoverSection } from "./AuthDiscoverSection";
 import { useRouteLoading } from "@/providers/routeLoadingProvider";
+import Button from "@/components/ui/Admin/Button";
 
 export default function WelcomePage() {
   const [isMenubar, setIsMenubar] = useState(false);
@@ -29,6 +30,11 @@ export default function WelcomePage() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const onclick = () =>{
+    console.log("This is onClick event");
+    
+  }
 
   return (
     <div className="bg-white min-h-screen">
@@ -55,6 +61,7 @@ export default function WelcomePage() {
               <DiscoverBox title="Your Slack Pro Plan" description="See what's included in your plan." height="150px" buttonText="Learn more" bgColor="bg-white" buttonBg="bg-[#611f69]" buttonTextColor="text-white" buttonIcon={<Sparkles size={16} />} image="/Invite-small@2x.png" imageSize="w-20" />
               <DiscoverBox title="Get started with a template." description="Kickstart projects with one click." buttonText="Browse templates" height="150px" bgColor="bg-white" image="/workspace-file.png" imageSize="w-20" />
             </div>
+            {/* <Button title="This" onClick={onclick()}/> */}
           </div>
         </div>
         {/* Bottom Section */}

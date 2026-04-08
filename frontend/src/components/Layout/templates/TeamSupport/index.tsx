@@ -1,4 +1,4 @@
-// components/templates/TeamSupport/index.tsx
+// components/Layout/templates/TeamSupport/index.tsx
 'use client';
 
 import React from 'react';

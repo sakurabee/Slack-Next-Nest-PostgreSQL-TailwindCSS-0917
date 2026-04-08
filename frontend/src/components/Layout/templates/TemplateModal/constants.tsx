@@ -1,4 +1,4 @@
-// components/templates/TemplateModal/constants.ts
+// components/Layout/templates/TemplateModal/constants.ts
 import { Template, Task, Deal, Feedback, OnboardingTask, HelpRequest, Workflow, TeamMember, Resource } from './types';
 import ProjectStarterKit from '../ProjectStarterKit';
 import HelpRequestsProcess from '../HelpRequestsProcess';

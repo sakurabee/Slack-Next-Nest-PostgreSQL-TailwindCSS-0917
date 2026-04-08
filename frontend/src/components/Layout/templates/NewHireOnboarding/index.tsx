@@ -1,4 +1,4 @@
-// components/templates/NewHireOnboarding/index.tsx
+// components/Layout/templates/NewHireOnboarding/index.tsx
 'use client';
 
 import React from 'react';

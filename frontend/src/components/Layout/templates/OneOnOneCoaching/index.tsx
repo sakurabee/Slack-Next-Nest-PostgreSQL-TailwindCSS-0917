@@ -1,4 +1,4 @@
-// components/templates/OneOnOneCoaching/index.tsx
+// components/Layout/templates/OneOnOneCoaching/index.tsx
 'use client';
 
 import React from 'react';
