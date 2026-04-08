@@ -43,7 +43,7 @@ const SidebarCreateMenuItem = ({
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between">
-          <span className="text-[14px] font-medium text-[#1d1c1d]">{title}</span>
+          <span className="text-[14px] font-[700] text-[#1d1c1d]">{title}</span>
           {badge && (
             <span className="text-[10px] font-semibold text-white bg-[#83388a] px-[6px] py-[1px] rounded">
               {badge}
@@ -89,7 +89,7 @@ const SidebarCreateMenu = ({ onClose, onInvitePeople }: { onClose?: () => void; 
         <div className="w-9 h-9 flex items-center justify-center rounded-full bg-white text-[#333133] group-hover:bg-[#333133]">
           <Image src="/sidebarIcons/InviteIcon.svg" alt="Invite people" width={16} height={16} className="group-hover:invert" />
         </div>
-        <span className="text-[14px] font-medium text-[#1d1c1d]">Invite people</span>
+        <span className="text-[14px] font-[700] text-[#1d1c1d]">Invite people</span>
       </div>
     </div>
   );
