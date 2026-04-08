@@ -39,11 +39,11 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, onInviteClic
           <span className="text-gray-300 font-semibold">{type === "DirectMsg" ? "Direct messages" : `${type}s`}</span>
         </div>
         {hover && (
-          <div className="v-center gap-2">
-            {type === "Channel" && onPlusClick && <button type="button" className="channel-action" onClick={() => onPlusClick()}><Image width={16} height={16} className="fa-size" src="/faPlus.svg" alt="add" /></button>}
-            {type === "DirectMsg" && onStartDmClick && <button type="button" className="channel-action" onClick={() => onStartDmClick()}><Image width={16} height={16} className="fa-size" src="/faPlus.svg" alt="new DM" /></button>}
-            <button type="button" className="channel-action"><Image width={16} height={16} className="fa-size rotate-90" src="/plus.svg" alt="more" /></button>
-            <button type="button" className="channel-action"><Image width={16} height={16} className="fa-size rotate-90" src="/icons/threedots.svg" alt="more" /></button>
+          <div className="v-center gap-0.5">
+            {type === "Channel" && onPlusClick && <button type="button" className="w-6 h-6 p-0 flex items-center justify-center text-[17px] hover:rounded-sm hover:bg-[#7c5980] cursor-pointer" onClick={() => onPlusClick()}>+</button>}
+            {type === "DirectMsg" && <button type="button" className="w-6 h-6 p-0 flex items-center justify-center text-[17px] hover:rounded-sm hover:bg-[#7c5980] hover:shadow-lg cursor-pointer" onClick={() => setShowInvitePeopelModal(true)}>+</button>}
+            {/* <button type="button" className="channel-action"><Image width={16} height={16} className="fa-size rotate-90" src="/plus.svg" alt="more" /></button> */}
+            <button type="button" className="w-6 h-6 p-0 flex items-center justify-center text-[17px] hover:rounded-sm hover:bg-[#7c5980] cursor-pointer"><Image width={14} height={14} className="fa-size rotate-90 cursor-pointer" src="/icons/threedots.svg" alt="more" /></button>
           </div>
         )}
       </div>
@@ -64,7 +64,7 @@ const ChannelList = ({ type, channels, onPlusClick, onStartDmClick, onInviteClic
             )}
             <span className={`truncate font-semibold min-w-0 flex-1`}>{channel.displayName}</span>
             {isMember && (unreadByChannel[channel.id] ?? 0) > 0 && (
-              <span className="ml-2 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#e01e5a] text-[11px] text-white font-semibold">{formatUnread(unreadByChannel[channel.id] ?? 0)}</span>
+              <span className="ml-2 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#e9bcfa] text-[11px] text-white font-semibold">{formatUnread(unreadByChannel[channel.id] ?? 0)}</span>
             )}
           </div>
         );
