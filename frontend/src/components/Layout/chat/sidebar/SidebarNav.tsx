@@ -33,6 +33,7 @@ export function SidebarNav({ activeMenu, setActiveMenu, isWorkspaceAdmin, onMana
     const { useState } = require("react");
     const [hoveredMenu, setHoveredMenu] = useState(null);
     const [showAdmin, setShowAdmin] = useState(false);
+    const hoverKeyRef = useRef<MenuKey | null>(null);
 
     const handleMouseEnter = (key: MenuKey) => {
         if (justClickedKey.current === key) return;
@@ -44,7 +45,19 @@ export function SidebarNav({ activeMenu, setActiveMenu, isWorkspaceAdmin, onMana
         },1000)
         
     };
-    const handleMouseLeave = (key?: MenuKey) => { if (key && justClickedKey.current === key) justClickedKey.current = null; hideTimer.current = setTimeout(() => setHoveredMenu(null), 100); };
+    const handleMouseLeave = (key?: MenuKey) => {
+    if (key && justClickedKey.current === key) {
+        justClickedKey.current = null;
+    }
+
+    hoverKeyRef.current = null; // 
+
+    if (showTimer.current) clearTimeout(showTimer.current);
+
+    hideTimer.current = setTimeout(() => {
+        setHoveredMenu(null);
+    }, 100);
+};
 
     const renderPanel = (key: MenuKey) => {
         if (key === "dm") return <ChannelDirectMessage variant="dm" />;
