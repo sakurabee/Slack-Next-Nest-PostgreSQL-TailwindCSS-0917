@@ -1,23 +1,69 @@
 "use client";
 
+import { ReactNode } from "react";
 import { Button } from "@/components/ui/Admin/Element/Button";
-import { FiPlus } from "react-icons/fi";
 
-export function InviteHeader() {
+type AdminHeaderProps = {
+  title: string;
+  description: string;
+  linkText?: string;
+  onLinkClick?: () => void;
+
+  buttonLabel: string;
+  buttonIcon?: ReactNode;
+  onButtonClick?: () => void;
+};
+
+export function AdminHeader({
+  title,
+  description,
+  linkText,
+  onLinkClick,
+  buttonLabel,
+  buttonIcon,
+  onButtonClick,
+}: AdminHeaderProps) {
   return (
-    <div className="w-full bg-[#ffffff] px-6 py-4 flex items-center justify-between">
-      <div>
-        <h1 className="text-2xl font-extrabold text-gray-900">
-          Invite people
+    <div className="w-full bg-white px-6 py-4 flex items-center justify-between">
+      
+      {/* Left */}
+      <div className="max-w-[70%]">
+        <h1 className="text-3xl font-sans font-bold text-gray-800">
+          {title}
         </h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          Add teammates to your workspace.
+
+        <p className="text-[15px] text-gray-600 mt-2 leading-relaxed">
+          {description}{" "}
+          {linkText && (
+            <button
+              onClick={onLinkClick}
+              className="text-blue-700 hover:underline hover:cursor-pointer ml-1"
+            >
+              {linkText}
+            </button>
+          )}
         </p>
       </div>
 
-      <Button icon={<FiPlus />}>
-        Invite People
+      {/* Right */}
+      <Button icon={buttonIcon} onClick={onButtonClick}>
+        {buttonLabel}
       </Button>
     </div>
   );
 }
+
+// --- Usage ----
+
+// import { InviteHeader } from "@/components/InviteHeader";
+// import { FiPlus } from "react-icons/fi";
+
+// <InviteHeader
+//   title="Invite people"
+//   description="Add teammates to your workspace."
+//   linkText="Setup your email domain"
+//   buttonLabel="Invite People"
+//   buttonIcon={<FiPlus />}
+//   onButtonClick={() => console.log("Invite clicked")}
+//   onLinkClick={() => console.log("Link clicked")}
+// />
