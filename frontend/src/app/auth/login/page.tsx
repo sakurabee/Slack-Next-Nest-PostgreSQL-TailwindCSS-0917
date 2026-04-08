@@ -128,7 +128,7 @@ const Login = () => {
                         {changedPassword && !errors.password && <IoIosCheckmarkCircle className="absolute text-[25px] text-[#1264a3] top-2.5 right-3" />}
                         {isSubmitted && errors.password && <p className="text-[#c01343] flex flex-row items-center text-[15px] my-3"><CiCircleAlert className="mr-1" />{errors.password.message}</p>}
                     </div>
-                    <button type="submit" className={`w-100 h-11 text-[16px] opacity-100 rounded-[12px] hover:opacity-90 hover:cursor-pointer transition ${isSubmitted && !isValid ? "bg-[#eaeaea] text-[#454447]" : "bg-[#611F69] text-[#ffffff]"}`} onClick={() => setIsSubmitted(true)}>
+                    <button type="submit" className={`w-100 h-11 text-[18px] opacity-100 font-bold rounded-xl hover:opacity-90 hover:cursor-pointer transition ${isSubmitted && !isValid ? "bg-[#eaeaea] text-[#454447]" : "bg-[#4A154B] text-[#ffffff]"}`} onClick={() => setIsSubmitted(true)}>
                         Sign In
                     </button>
                 </form>
