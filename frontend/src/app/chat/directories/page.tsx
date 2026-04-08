@@ -43,11 +43,19 @@ export default function DirectoriesPage() {
             .finally(() => setUsersLoading(false));
     }, [tab, selfId, currentWorkspaceId]);
 
-    const publicChannels = channels.filter((c) => !c.isDM && !c.is_private);
+    const publicChannels = channels
+        .filter((c) => !c.isDM && !(c.is_private ?? false))
+        .map((c) => ({
+            id: c.id,
+            displayName: c.displayName,
+            members: c.members,
+            isDM: c.isDM ?? false,
+            is_private: c.is_private ?? false, 
+        }));
 
     return (
         <div className="flex flex-col h-full overflow-y-auto bg-white ">
-            <DirectoriesHeader tab={tab} setTab={setTab}  />
+            <DirectoriesHeader tab={tab} setTab={setTab} />
             <div className="flex-1">
                 {tab === "people" && <PeopleTab users={users} loading={usersLoading} selfId={selfId} search={peopleSearch} setSearch={setPeopleSearch} onClickSelf={() => { closeThread(); openProfile(); }} />}
                 {tab === "channels" && <ChannelsTab channels={publicChannels} />}

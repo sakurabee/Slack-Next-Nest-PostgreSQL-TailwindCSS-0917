@@ -57,7 +57,7 @@ export default function Page() {
     socket.emit("CHANNEL_MEMBERS_GET", { channel_id: channelId });
     const handler = (data: { channel_id: number; members: MentionUser[] }) => { if (data.channel_id === channelId) setChannelMembers(data.members); };
     socket.on("CHANNEL_MEMBERS", handler);
-    return () => { socket.off("CHANNEL_MEMBERS", handler); };
+    return () => { socket.off("CHANNEL_MEMBERS", handler); };  
   }, [socket, channelId]);
 
   useEffect(() => { if (Number.isNaN(channelId)) return; closeThread(); closePanel(); }, [channelId]);
