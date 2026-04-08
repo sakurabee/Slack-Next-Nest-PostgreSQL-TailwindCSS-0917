@@ -1,4 +1,3 @@
-// components/templates/ProjectStarterKit/WorkflowsList.tsx
 'use client';
 
 import React, { useState } from 'react';
@@ -21,12 +20,6 @@ interface WorkflowsListProps {
 export default function WorkflowsList({ workflows: initialWorkflows }: WorkflowsListProps) {
   const [workflows, setWorkflows] = useState(initialWorkflows);
 
-  const handleToggleWorkflow = (id: string) => {
-    setWorkflows(prev => prev.map(w => 
-      w.id === id ? { ...w, isActive: !w.isActive } : w
-    ));
-  };
-
   const handleCreateWorkflow = () => {
     console.log('Create new workflow');
   };
@@ -36,27 +29,31 @@ export default function WorkflowsList({ workflows: initialWorkflows }: Workflows
   };
 
   return (
-    <motion.div key="workflows" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold text-[#1d1c1d]">Workflows</h2>
-        <button 
-          onClick={handleCreateWorkflow}
-          className="text-sm border border-gray-300 px-3 py-1.5 rounded-md hover:bg-gray-50 flex items-center gap-1 transition"
-        >
-          <FiPlus className="w-3 h-3" /> Create workflow
-        </button>
-      </div>
-      <div className="space-y-2">
+    <motion.div
+      key="workflows"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="bg-white rounded-xl  border-gray-200 p-4 shadow-sm"
+    >
+      
+
+      {/* List */}
+      <div className="divide-y divide-gray-100">
         {workflows.map((workflow) => (
-          <WorkflowCard
+          <motion.div
             key={workflow.id}
-            title={workflow.title}
-            desc={workflow.desc}
-            icon={workflow.icon}
-            isActive={workflow.isActive}
-            onToggle={() => handleToggleWorkflow(workflow.id)}
-            onClick={() => handleWorkflowClick(workflow)}
-          />
+            whileHover={{ scale: 1.01 }}
+            className="py-2"
+          >
+            <WorkflowCard
+              title={workflow.title}
+              desc={workflow.desc}
+              icon={workflow.icon}
+              isActive={workflow.isActive}
+            />
+          </motion.div>
         ))}
       </div>
     </motion.div>

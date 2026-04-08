@@ -115,8 +115,8 @@ export const DEFAULT_GOALS: string[] = [
 ];
 
 export const DEFAULT_WORKFLOWS: Workflow[] = [
-  { id: '1', title: "Item status notification", desc: "Automatically send a message when a status changes.", icon: "🔄", isActive: true },
-  { id: '2', title: "Welcome message", desc: "Send a message when someone joins the channel.", icon: "👋", isActive: false },
+  { id: '1', title: "Item status notification", desc: "Automatically send a message when a status changes.", icon: "/Speaker.png", isActive: true },
+  { id: '2', title: "Welcome message", desc: "Send a message when someone joins the channel.", icon: "/Present.png", isActive: false },
   { id: '3', title: "Daily standup reminder", desc: "Post a reminder in the channel every morning.", icon: "⏰", isActive: true },
 ];
 
