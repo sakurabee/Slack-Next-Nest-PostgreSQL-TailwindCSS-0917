@@ -1,5 +1,5 @@
-// app/components/ChannelOverview.tsx
 "use client";
+// app/components/ChannelOverview.tsx
 
 import React, { useState } from "react";
 import Image from "next/image";
@@ -49,7 +49,7 @@ export default function ChannelOverview() {
                                 text-[rgb(29,28,29)] text-[15px] font-normal leading-5.5 
                                 overflow-hidden relative text-left 
                                 hover:-translate-y-1.25 
-                                hover:transition-transform duration-0.3s
+                                hover:transition-transform duration-400
                                 hover:shadow-gray-400/50
                             `}
                             onClick={() => {
