@@ -28,7 +28,7 @@ export default function Sidebar({ onOpenProfile }: Props) {
   const handleProfileClick = useCallback(() => { setShowMenuItems(false); onOpenProfile(); }, [onOpenProfile]);
 
   return (
-    <aside className="h-[calc(100vh-40px)] w-18 bg-[#3f0e40] flex flex-col items-center py-4 justify-between relative">
+    <aside className="h-[calc(100vh-40px)] w-18 bg-[#3f0e40] flex flex-col items-center py-2 justify-between relative">
       <div className="flex flex-col items-center">
         <div className="w-10 h-10 rounded-lg bg-[#877688] flex items-center justify-center font-semibold cursor-pointer overflow-hidden">
           {workspaceAvatar ? (

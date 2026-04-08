@@ -30,7 +30,7 @@ export function SidebarNav({ activeMenu, setActiveMenu, isWorkspaceAdmin, onMana
     const adminHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const justClickedKey = useRef<MenuKey | null>(null);
     const { useState } = require("react");
-    const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
+    const [hoveredMenu, setHoveredMenu] = useState(null);
     const [showAdmin, setShowAdmin] = useState(false);
 
     const handleMouseEnter = (key: MenuKey) => { if (justClickedKey.current === key) return; if (hideTimer.current) clearTimeout(hideTimer.current); setHoveredMenu(key); };

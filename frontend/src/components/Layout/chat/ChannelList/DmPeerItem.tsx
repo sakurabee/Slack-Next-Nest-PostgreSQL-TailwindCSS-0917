@@ -29,8 +29,8 @@ export function DmPeerItem({ peer, isActive, unread, onClick }: Props) {
                 <span className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#3f0e40] ${peerStatusClass(statuses[peer.id] ?? peer.status)}`} />
             </div>
             <span className="truncate  min-w-0 text-[14px] font-semibold flex-1">{label}</span>
-            {unread > 0 && <span className="ml-1 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#e01e5a] text-[11px] text-white font-semibold">{formatUnread(unread)}</span>}
-            {tagpDelete&&(< FiX className="w-5 h-full hover:bg-[#69406b]" />)}
+            {unread > 0 && <span className="ml-1 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#e9bcfa] text-[11px] text-white font-semibold">{formatUnread(unread)}</span>}
+            {tagpDelete&&(< FiX className="w-5 h-5 rounded-sm hover:bg-[#69406b]" />)}
         </div>
     );
 }

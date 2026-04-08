@@ -47,7 +47,7 @@ export function SidebarTopbar() {
             <div className="relative">
                 <button ref={workspaceBtnRef} className="v-center w-fit max-w-full px-2  hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 cursor-pointer" onClick={openWorkspace}>
                     <span className="text-lg font-sans font-semibold overflow-hidden mr-1 w-auto text-[18px] text-background">{workspaceName}</span>
-                    <Image width={8} height={8} className="w-8 h-8" src="/faAngleDown.svg" alt="Down" />
+                    <Image width={4} height={6} className="w-4 h-6" src="/faAngleDown.svg" alt="Down" />
                 </button>
             </div>
             <div className="v-center">
