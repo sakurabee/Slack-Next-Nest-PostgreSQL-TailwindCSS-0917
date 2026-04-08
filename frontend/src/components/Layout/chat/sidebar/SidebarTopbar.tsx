@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { WorkspaceMenu } from "@/components/Layout/chat/WorkspaceMenu";
 import ChannelOptionsMenu from "@/components/ui/Channel/ChannelOptionsMenu";
 import { useWorkspaceName } from "./useWorkspaceName";
+import { TooltipBottom } from "@/components/ui/TooltipBottom";
 
 function useClickOutside(ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
     const { useEffect } = require("react");
@@ -46,17 +47,21 @@ export function SidebarTopbar() {
         <section className="flex justify-between px-2 py-2 relative">
             <div className="relative">
                 <button ref={workspaceBtnRef} className="v-center w-fit max-w-full px-2  hover:bg-[#5e3660] hover:rounded-md hover:text-gray-300 cursor-pointer" onClick={openWorkspace}>
-                    <span className="text-lg text-ellipsis overflow-hidden mr-1 w-auto text-[18px] text-background [text-shadow:0_0_1px_#ffffff]">{workspaceName}</span>
-                    <Image width={8} height={8} className="w-8 h-8" src="/faAngleDown.svg" alt="Down" />
+                    <span className="text-lg font-sans font-semibold overflow-hidden mr-1 w-auto text-[18px] text-background">{workspaceName}</span>
+                    <Image width={4} height={6} className="w-4 h-6" src="/faAngleDown.svg" alt="Down" />
                 </button>
             </div>
             <div className="v-center">
-                <button ref={cogBtnRef} className="w-6 h-6 flex border-1 border-gray-500 rounded-md mr-1 justify-center items-center cursor-pointer hover:bg-[#5e3660] hover:rounded-md" onClick={openChannelOptions}>
-                    <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faCog.svg" alt="icon" />
-                </button>
-                <button className="w-6 h-6 border-1 border-gray-500 rounded-md flex justify-center items-center hover:bg-[#5e3660] hover:rounded-md cursor-pointer">
-                    <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faEdit.svg" alt="icon" />
-                </button>
+                <TooltipBottom text="Manage my sidebar">
+                    <button ref={cogBtnRef} className="w-9 h-9 flex border-gray-500 rounded-md mr-1 justify-center items-center cursor-pointer hover:bg-[#5e3660] hover:rounded-md" onClick={openChannelOptions}>
+                        <img className="w-5 h-5" src="/faCog.svg" alt="icon" />
+                    </button>
+                </TooltipBottom>
+                <TooltipBottom text="New message">
+                    <button className="w-9 h-9 border-gray-500 rounded-md flex justify-center items-center hover:bg-[#5e3660] hover:rounded-md cursor-pointer">
+                        <img className="w-5 h-5" src="/faEdit.svg" alt="icon" />
+                    </button>
+                </TooltipBottom>
             </div>
             {showWorkspace && typeof window !== "undefined" && createPortal(
                 <div ref={workspaceMenuRef} className="fixed z-[9999]" style={{ top: workspacePos.top, left: workspacePos.left }}>

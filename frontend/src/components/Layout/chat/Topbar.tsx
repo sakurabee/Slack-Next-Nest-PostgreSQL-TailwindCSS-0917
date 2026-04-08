@@ -94,7 +94,7 @@ const Topbar = () => {
                     <div className="p-[2px] border-[.5px] border-white/50 rounded-lg">
                         <div className="relative rounded-md w-5 h-5 flex overflow-hidden cursor-pointer" suppressHydrationWarning>
                             <Image src="/images/Topbar/slackbot.png" alt="slackbot" width={20} height={20} unoptimized
-                                className="absolute w-auto max-w-none h-5 top-0 left-0 transition-transform duration-[.02s] hover:translate-x-[-100px]"
+                                className="absolute w-auto h-full max-w-none top-0 left-0 transition-transform duration-[.02s] hover:translate-x-[-100px]"
                                 suppressHydrationWarning
                             />
                         </div>

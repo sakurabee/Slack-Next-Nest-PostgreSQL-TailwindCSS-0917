@@ -20,10 +20,10 @@ export function MembersTab({ members, membersLoading, memberSearch, setMemberSea
     const filtered = members.filter((m) => { const q = memberSearch.toLowerCase(); return (m.display_name ?? m.name).toLowerCase().includes(q) || (m.email ?? "").toLowerCase().includes(q); });
 
     return (
-        <div className="bg-white rounded-xl border border-gray-300 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-300 overflow-hidden cursor-pointer">
             <div className="px-4 pt-4 pb-2 flex flex-col gap-2">
                 <input type="text" placeholder="Find members" value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} className="w-full border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400" />
-                {isManager && <button onClick={() => setShowAddPeople((v) => !v)} className="flex items-center gap-2 text-sm text-[#1264A3] font-medium hover:underline w-fit"><span className="text-lg leading-none">+</span> Add people</button>}
+                {isManager && <button onClick={() => setShowAddPeople((v) => !v)} className="flex items-center gap-2 text-sm text-[#1264A3] font-medium hover:underline w-fit cursor-pointer">+ Add people</button>}
             </div>
             {isManager && showAddPeople && (
                 <div className="mx-4 mb-3 border border-gray-200 rounded-lg p-3 bg-gray-50">
@@ -45,6 +45,14 @@ export function MembersTab({ members, membersLoading, memberSearch, setMemberSea
                 </div>
             )}
             <div className="divide-y divide-gray-100 max-h-96 overflow-y-auto">
+                {filtered.length !== 0 ? <div className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50">
+                    <div className="h-8 w-8 p-1.5 bg-blue-200 rounded shrink-0">
+                        <img src="/images/profilePanel/plusUser.svg " alt="" className="h-5 w-5  rounded object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-800 truncate">Add People</p>
+                    </div>
+                </div>:""}
                 {membersLoading ? <p className="text-sm text-gray-400 text-center py-6">Loading...</p>
                     : filtered.length === 0 ? <p className="text-sm text-gray-400 text-center py-6">No members found.</p>
                         : filtered.map((m) => {
@@ -53,7 +61,6 @@ export function MembersTab({ members, membersLoading, memberSearch, setMemberSea
                             return (
                                 <div key={m.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50">
                                     <div className="relative h-8 w-8 shrink-0">
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img src={resolveMediaUrl(m.avatar ?? undefined) ?? "/sidebar/init-avatar.png"} alt="" className="h-8 w-8 rounded object-cover" />
                                         <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-white ${statusDot[m.status ?? "offline"] ?? "bg-gray-400"}`} />
                                     </div>

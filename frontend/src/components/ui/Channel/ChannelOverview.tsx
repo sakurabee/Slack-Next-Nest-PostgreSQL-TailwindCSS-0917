@@ -1,5 +1,5 @@
-// app/components/ChannelOverview.tsx
 "use client";
+// app/components/ChannelOverview.tsx
 
 import React, { useState } from "react";
 import Image from "next/image";
@@ -16,7 +16,6 @@ export default function ChannelOverview() {
     const currentCh = channels.find((c) => c.id === currentChannel);
     const isPrivate = currentCh?.is_private ?? false;
     const [openModal, setOpenModal] = useState<string | null>(null);
-    console.log(setOpenModal);
 
     return (
         <div className="p-6 font-sans text-foreground">
@@ -38,7 +37,7 @@ export default function ChannelOverview() {
                 </p>
 
                 {/* Cards */}
-                <div className="mt-6 flex md:grid-cols-4 gap-2">
+                <div className="mt-6 flex md:grid-cols-4 gap-5">
                     {actioncard.map((item, index) => (
                         <div
                             key={index}
@@ -50,7 +49,7 @@ export default function ChannelOverview() {
                                 text-[rgb(29,28,29)] text-[15px] font-normal leading-5.5 
                                 overflow-hidden relative text-left 
                                 hover:-translate-y-1.25 
-                                hover:transition-transform duration-0.3s
+                                hover:transition-transform duration-400
                                 hover:shadow-gray-400/50
                             `}
                             onClick={() => {

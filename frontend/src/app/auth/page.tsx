@@ -11,13 +11,16 @@ import { Footer } from "@/components/Layout/main/Footer";
 import { LayoutGrid, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AuthDiscoverSection } from "./AuthDiscoverSection";
+import { useRouteLoading } from "@/providers/routeLoadingProvider";
 
 export default function WelcomePage() {
   const [isMenubar, setIsMenubar] = useState(false);
   const router = useRouter();
+  const { stopLoading } = useRouteLoading();
 
   useEffect(() => {
     const registrationToken = localStorage.getItem("slack.com-!@#$%^&*()");
+    stopLoading()
     if (!registrationToken) { router.replace("/auth/register"); return; }
   }, [router]);
 
