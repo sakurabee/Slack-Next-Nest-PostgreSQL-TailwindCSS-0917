@@ -24,7 +24,6 @@ export function UserStatusHeader({ user }: { user: User | null }) {
                     <span className={`w-2 h-2 rounded-full shrink-0 ${statusDotClass(user?.status)}`} />
                     {statusLabel(user?.status)}
                 </div>
-                {user?.email && <div className="text-[12px] text-gray-500 truncate mt-0.5">{user.email}</div>}
             </div>
         </div>
     );
