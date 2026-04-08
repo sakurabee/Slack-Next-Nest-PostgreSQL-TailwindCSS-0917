@@ -22,7 +22,7 @@ export function PeopleTab({ users, loading, selfId, search, setSearch, onClickSe
     });
 
     return (
-        <div className="px-4 py-4">
+        <div className="px-4 py-4 px-[15%]">
             <div className="flex items-center gap-3 mb-4">
                 <div className="flex-1 flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-whitebg-white transition-all duration-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/30 shadow-sm focus-within:shadow-md">
                     <img src="/images/chats/search.svg" alt="" className="w-5 h-5 text-gray-900" />

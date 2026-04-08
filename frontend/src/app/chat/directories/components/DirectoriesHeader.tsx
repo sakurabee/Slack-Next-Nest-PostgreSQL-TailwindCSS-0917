@@ -12,7 +12,7 @@ const tabs: { key: Tab; label: string }[] = [
 
 export function DirectoriesHeader({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
     return (
-        <div className="px-6 pt-5 pb-0 border-b border-gray-200">
+        <div className="px-6 pt-5 pb-0 border-b border-gray-200 px-[15%]">
             <h1 className="text-[18px] font-bold text-[#1d1c1d] mb-3">Directories</h1>
             <div className="flex ">
                 {tabs.map((t) => (
