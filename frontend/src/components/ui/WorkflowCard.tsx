@@ -1,6 +1,7 @@
 // components/ui/WorkflowCard.tsx
 'use client';
 
+import Image from 'next/image';
 import React from 'react';
 import { FiChevronRight, FiPlay, FiPause } from 'react-icons/fi';
 
@@ -17,7 +18,17 @@ export default function WorkflowCard({ title, desc, icon, isActive = true, onTog
   return (
     <div className="flex items-center gap-3 p-3 border border-gray-200 rounded-md hover:shadow-sm cursor-pointer group transition">
       <div className="w-10 h-10 rounded-md bg-gray-100 flex items-center justify-center text-lg">
-        {icon}
+        {icon.startsWith("/") ? (
+          <Image
+            src={icon}
+            alt={title}
+            width={32}
+            height={32}
+            className="rounded-[7px] object-contain"
+          />
+        ) : (
+          <span>{icon}</span>
+        )}
       </div>
       <div className="flex-1" onClick={onClick}>
         <div className="font-medium text-gray-800 text-sm">{title}</div>
@@ -35,7 +46,6 @@ export default function WorkflowCard({ title, desc, icon, isActive = true, onTog
             {isActive ? <FiPlay className="w-3 h-3" /> : <FiPause className="w-3 h-3" />}
           </button>
         )}
-        <FiChevronRight className="text-gray-400 group-hover:text-gray-600 transition" />
       </div>
     </div>
   );
