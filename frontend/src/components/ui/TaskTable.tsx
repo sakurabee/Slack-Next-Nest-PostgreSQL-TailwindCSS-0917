@@ -10,8 +10,6 @@ interface Task {
   status: string;
   priority: number;
   desc: string;
-  assignee?: string;
-  dueDate?: string;
 }
 
 interface TaskTableProps {
@@ -36,31 +34,31 @@ export default function TaskTable({ tasks, onTaskClick, showAssignee = false, sh
   const gridCols = `grid-cols-${columnCount}`;
 
   return (
-    <div className="border rounded-md overflow-hidden">
-      <div className="grid grid-cols-12 bg-gray-50 text-xs font-medium text-gray-500 p-3 border-b">
+    <div className="border-[#F8F8F8] rounded-md overflow-hidden">
+      <div className="grid grid-cols-12  bg-gray-50 text-xs font-medium text-gray-500 p-3 ">
         <div className="col-span-4">Task</div>
         <div className="col-span-3">Status</div>
         <div className="col-span-2">Priority</div>
-        {showAssignee && <div className="col-span-2">Assignee</div>}
-        {showDueDate && <div className="col-span-2">Due Date</div>}
-        <div className="col-span-3">Description</div>
+        <div className='col-span-2'>Description</div>
       </div>
-      {tasks.map((task) => (
-        <div 
-          key={task.id} 
-          className="grid grid-cols-12 p-3 text-sm border-b hover:bg-gray-50 cursor-pointer transition"
-          onClick={() => onTaskClick?.(task)}
-        >
-          <div className="col-span-4 font-medium">{task.name}</div>
-          <div className="col-span-3">
-            <StatusBadge status={task.status} />
+      <div className='border rounded-xl'>
+        {tasks.map((task) => (
+          <div
+            key={task.id}
+            className="grid grid-cols-12  p-5 text-sm last:border-b-0 border-b cursor-pointer"
+            onClick={() => onTaskClick?.(task)}
+
+          >
+            <div className="col-span-4 font-medium">{task.name}</div>
+            <div className="col-span-3">
+              <StatusBadge status={task.status} />
+            </div>
+            <div className="col-span-2">{getPriorityStars(task.priority)}</div>
+
+            <div className="col-span-3 text-gray-500 truncate">{task.desc}</div>
           </div>
-          <div className="col-span-2">{getPriorityStars(task.priority)}</div>
-          {showAssignee && <div className="col-span-2 text-gray-600">{task.assignee || '-'}</div>}
-          {showDueDate && <div className="col-span-2 text-gray-600">{task.dueDate || '-'}</div>}
-          <div className="col-span-3 text-gray-500 truncate">{task.desc}</div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
