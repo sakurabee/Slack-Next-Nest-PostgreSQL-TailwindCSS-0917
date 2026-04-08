@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { WorkspaceMenu } from "@/components/Layout/chat/WorkspaceMenu";
 import ChannelOptionsMenu from "@/components/ui/Channel/ChannelOptionsMenu";
 import { useWorkspaceName } from "./useWorkspaceName";
+import { TooltipBottom } from "@/components/ui/TooltipBottom";
 
 function useClickOutside(ref: React.RefObject<HTMLElement | null>, onClose: () => void) {
     const { useEffect } = require("react");
@@ -51,12 +52,16 @@ export function SidebarTopbar() {
                 </button>
             </div>
             <div className="v-center">
-                <button ref={cogBtnRef} className="w-6 h-6 flex border-gray-500 rounded-md mr-1 justify-center items-center cursor-pointer hover:bg-[#5e3660] hover:rounded-md" onClick={openChannelOptions}>
-                    <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faCog.svg" alt="icon" />
-                </button>
-                <button className="w-6 h-6 border-gray-500 rounded-md flex justify-center items-center hover:bg-[#5e3660] hover:rounded-md cursor-pointer">
-                    <Image width={13} height={13} className="w-[15px] h-[15px]" src="/faEdit.svg" alt="icon" />
-                </button>
+                <TooltipBottom text="Manage my sidebar">
+                    <button ref={cogBtnRef} className="w-9 h-9 flex border-gray-500 rounded-md mr-1 justify-center items-center cursor-pointer hover:bg-[#5e3660] hover:rounded-md" onClick={openChannelOptions}>
+                        <img className="w-5 h-5" src="/faCog.svg" alt="icon" />
+                    </button>
+                </TooltipBottom>
+                <TooltipBottom text="New message">
+                    <button className="w-9 h-9 border-gray-500 rounded-md flex justify-center items-center hover:bg-[#5e3660] hover:rounded-md cursor-pointer">
+                        <img className="w-5 h-5" src="/faEdit.svg" alt="icon" />
+                    </button>
+                </TooltipBottom>
             </div>
             {showWorkspace && typeof window !== "undefined" && createPortal(
                 <div ref={workspaceMenuRef} className="fixed z-[9999]" style={{ top: workspacePos.top, left: workspacePos.left }}>
