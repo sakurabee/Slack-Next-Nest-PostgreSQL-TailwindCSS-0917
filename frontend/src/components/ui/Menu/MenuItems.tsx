@@ -20,16 +20,16 @@ const MenuItems = ({ onClose, onProfile }: Props) => {
   }, [onClose]);
 
   return (
-    <div ref={ref} className="w-75 bg-white border border-gray-200 rounded-lg shadow-xl py-3 text-[15px] text-[#1d1c1d]">
+    <div ref={ref} className="w-70 bg-white border border-gray-200 rounded-lg shadow-xl py-3 text-[15px] text-[#1d1c1d]">
       <UserStatusHeader user={user} />
-      <div className="px-4 mb-4">
-        <div className="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 hover:border-gray-400 focus-within:border-blue-500 transition-colors">
-          <span className="text-lg opacity-60">☺</span>
-          <input type="text" placeholder="Update your status" className="outline-none bg-transparent w-full text-[15px] text-gray-700 placeholder-gray-400" />
+      <div className="px-4 mb-1">
+        <div className="flex items-center gap-2 border border-gray-500 rounded-md px-1 hover:border-gray-400 focus-within:border-blue-500 transition-colors">
+          <span className="text-2xl opacity-100">☺</span>
+          <input type="text" placeholder="Update your status" className="outline-none bg-transparent w-full text-sm text-gray-700 placeholder-gray-500" />
         </div>
       </div>
-      <div className="space-y-[1px]">
-        <button type="button" className="w-full px-5 py-1.5 text-left hover:bg-[#1264a3] hover:text-white group transition-colors"
+      <div className="gap-1 text-sm font-sans">
+        <button type="button" className="w-full py-1 px-5 text-left hover:bg-[#1264a3] hover:text-white group transition-colors text-sm"
           onClick={async () => {
             if (user?.id == null) return;
             try { await api.patch(`/users/${user.id}`, { status: "away" }); setSessionUser({ status: "away" }); onClose(); }
@@ -37,18 +37,18 @@ const MenuItems = ({ onClose, onProfile }: Props) => {
           }}>
           Set yourself as <strong>away</strong>
         </button>
-        <button className="w-full px-5 py-1.5 text-left hover:bg-[#1264a3] hover:text-white group flex justify-between items-center transition-colors">
+        <button className="w-full px-5 text-left pb-1 hover:bg-[#1264a3] hover:text-white group flex justify-between items-center transition-colors">
           <span>Pause notifications</span>
           <span className="flex items-center gap-1 text-[13px] text-gray-400 group-hover:text-blue-100">On <span className="text-[10px] ml-1">{">"}</span></span>
         </button>
       </div>
       <hr className="border-gray-200 my-2" />
-      <div className="flex flex-col space-y-[1px]">
-        <button className="w-full px-5 py-1.5 text-left text-[14px] text-[#1d1c1d] hover:bg-[#1264a3] hover:text-white transition-colors" onClick={() => { onProfile(); onClose(); }}>Profile</button>
-        <button className="w-full px-5 py-1.5 text-left text-[14px] text-[#1d1c1d] hover:bg-[#1264a3] hover:text-white transition-colors">Preferences</button>
+      <div className="flex flex-col font-sans">
+        <button className="w-full px-5 text-left text-[14px] text-[#1d1c1d] hover:bg-[#1264a3] hover:text-white transition-colors" onClick={() => { onProfile(); onClose(); }}>Profile</button>
+        <button className="w-full px-5 py-1 text-left text-[14px] text-[#1d1c1d] hover:bg-[#1264a3] hover:text-white transition-colors">Preferences</button>
       </div>
-      <hr className="border-gray-200 my-2" />
-      <button type="button" className="w-full px-5 py-1.5 text-left text-[14px] text-[#1d1c1d] hover:bg-[#1264a3] hover:text-white transition-colors" onClick={() => { logout(); onClose(); router.push("/auth"); }}>Sign out</button>
+      <hr className="border-gray-200 my-1" />
+      <button type="button" className="font-sans w-full px-5 pt-1 text-left text-[14px] text-[#1d1c1d] hover:bg-[#1264a3] hover:text-white transition-colors" onClick={() => { logout(); onClose(); router.push("/auth"); }}>Sign out</button>
     </div>
   );
 };
