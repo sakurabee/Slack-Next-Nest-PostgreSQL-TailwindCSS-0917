@@ -51,7 +51,7 @@ export function SidebarNav({ activeMenu, setActiveMenu, isWorkspaceAdmin, onMana
                 const isActive = activeMenu === key || isSidebarPanelActive;
                 const panel = renderPanel(key);
                 return (
-                    <div key={key} className="relative flex flex-col items-center text-white cursor-pointer group"
+                    <div key={key} className="relative text-gray-400 flex flex-col items-center text-white cursor-pointer group"
                         onMouseEnter={() => panel && handleMouseEnter(key)} onMouseLeave={() => handleMouseLeave(key)}
                         onClick={() => {
                             setActiveMenu(key); justClickedKey.current = key; setHoveredMenu(null);
@@ -60,10 +60,10 @@ export function SidebarNav({ activeMenu, setActiveMenu, isWorkspaceAdmin, onMana
                                 if (sidebarPanel === panelKey) closeSidebarPanel(); else openSidebarPanel(panelKey);
                             } else closeSidebarPanel();
                         }}>
-                        <div className={`w-10 h-10 p-2 flex items-center justify-center rounded-lg ${isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"}`}>
+                        <div className={`w-8.5 h-8.5 p-2 flex items-center justify-center rounded-lg ${isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"}`}>
                             <Image src={isActive ? activeIcon : icon} alt={label} width={20} height={20} className="group-hover:size-6.75" />
                         </div>
-                        <span className="text-xs mt-1 font-bold">{label}</span>
+                        <span className="text-[10px] text-gray-400 mt-1 font-bold">{label}</span>
                         {hoveredMenu === key && panel && (
                             <div className="absolute left-full top-0 ml-2 z-50" onMouseEnter={() => handleMouseEnter(key)} onMouseLeave={() => handleMouseLeave(key)}>{panel}</div>
                         )}
