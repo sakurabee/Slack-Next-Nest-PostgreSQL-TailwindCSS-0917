@@ -1,4 +1,4 @@
-import {  InfoBanner, SettingItemType } from "../../../../types/settingsTypes";
+import {  AttachmentType, InfoBanner, SettingItemType } from "../../../../types/settingsTypes";
 
 export const settingsRows: SettingItemType[] = [
   {
@@ -273,3 +273,11 @@ export const AuthenticationRow: InfoBanner[] = [
     linkHref : "/admin/security"
   }
 ]
+
+export const Attachments: AttachmentType = {
+  intro  : "Slack will automatically display previews for links when possible." ,
+  title : "Blocked previews" ,
+  description : "To block previews from a specific link or domain for your entire workspace, click the  to the left of the preview inside Slack. You’ll then have an option to block all previews from that domain.",
+  overview : "Once a domain is blocked, you’ll see it listed here." 
+}
+  

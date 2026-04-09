@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Settings } from 'lucide-react';
-import SettingItem from './Perimissions/Permission';
-import { settingsRows, permissionsRows, AuthenticationRow } from './Perimissions/PermissionRow';
+import SettingItem from './Perimissions/settingItem';
+import { settingsRows, permissionsRows, AuthenticationRow , Attachments } from './Perimissions/PermissionRow';
 import { InfoBanner } from '../../../components/ui/Admin/Element/InfoBanner';
+import AttachmentsTab from './Perimissions/AttachmentsTab';
 
-const TABS = ['Settings', 'Permissions', 'Authentication', 'Attachments', 'Access Logs'];
+const TABS = ['Settings', 'Permissions', 'Authentication', 'Attachments'];
 
 export default function SettingsPermissionsPage() {
   const [tab, setTab] = useState('Settings');
@@ -70,6 +71,11 @@ export default function SettingsPermissionsPage() {
           {AuthenticationRow.map((row) => (
             <InfoBanner id={row.id} text = {row.text}linkText = {row.linkText}linkHref = {row.linkHref} />
           ))}
+        </div>
+      )}
+      {tab === 'Attachments' && (
+        <div className="border border-gray-200 rounded-b-lg bg-white divide-y divide-gray-200">
+          <AttachmentsTab data = {Attachments}/>
         </div>
       )}
     </div>

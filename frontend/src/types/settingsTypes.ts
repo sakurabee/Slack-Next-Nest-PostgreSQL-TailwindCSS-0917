@@ -43,3 +43,10 @@ export type InfoBanner = {
   linkText: string;
   linkHref: string;
 };
+
+export type AttachmentType = {
+  intro : string ;
+  title : string ;
+  description : string ;
+  overview : string;
+}
