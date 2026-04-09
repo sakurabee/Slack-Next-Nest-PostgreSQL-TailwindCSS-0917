@@ -1,11 +1,14 @@
 "use client";
 
+ import { useRouter } from "next/navigation";
+
 // Admin Tools hover panel — shown when hovering the Admin button in the sidebar
 
 type Props = {
     onManageMembers?: () => void;
     onEditWorkspace?: () => void;
 };
+
 
 const adminMenuItems = [
     "Manage Salesforce organizations",
@@ -17,7 +20,9 @@ const adminMenuItems = [
     "Workspace analytics",
 ];
 
+
 export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Props) {
+    const router= useRouter();
     return (
         <div className="w-[350px] p-3 font-sans rounded-xl bg-white shadow-2xl border border-gray-200 overflow-hidden py-3">
             {/* Header */}
@@ -27,7 +32,9 @@ export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Pr
             <div className="my-1 border-t border-gray-100" />
 
             {/* Current plan row */}
-            <div className="mx-3 mb-2 flex items-center justify-between rounded-lg px-1 py-2">
+            <div className="mx-3 mb-2 flex items-center justify-between rounded-lg px-1 py-2"
+                onClick={()=>router.push("/admin")}
+            >
                 <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#ffffff] shadow-lg">
                         <img src="/slack.png" alt="" width={16} height={16} />
@@ -37,7 +44,7 @@ export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Pr
                         <p className="text-[16px] font-semibold text-gray-900">Slack Free</p>
                     </div>
                 </div>
-                <button className="text-[15px] font-normal text-[#1264a3] hover:underline">
+                <button className="text-[15px] font-normal cursor-pointer text-[#1264a3] ">
                     Manage billing
                 </button>
             </div>
