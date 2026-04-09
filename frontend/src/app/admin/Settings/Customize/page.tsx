@@ -6,6 +6,7 @@ import { EmojiTab } from '@/components/ui/Admin/Element/EmojiTab';
 import { PlaceholderTab } from '@/components/ui/Admin/Element/PlaceholderTab';
 import { AutomatedMessagesTab } from '@/components/ui/Admin/Element/AutomatedMessagesTab';
 import { WorkspaceIconTab } from '@/components/ui/Admin/Element/WorkspaceIconTab';
+import { StatusesTab } from '@/components/ui/Admin/Element/StatusesTab';
 
 const TABS = [
   { label: 'Emoji', value: 'emoji' },
@@ -35,7 +36,7 @@ export default function CustomizePage() {
         {tab === 'emoji' && <EmojiTab />}
         {tab === 'automated' && <AutomatedMessagesTab />}
         {tab === 'icon' && <WorkspaceIconTab />}
-        {tab === 'statuses' && <PlaceholderTab label="Statuses" />}
+        {tab === 'statuses' && <StatusesTab />}
         {tab === 'prefixes' && <PlaceholderTab label="Channel Prefixes" />}
       </CustomizeTabs>
     </div>
