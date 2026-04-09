@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Settings } from 'lucide-react';
-import SettingItem from './Perimissions/settingItem';
+import SettingItem from './Perimissions/SettingItem';
 import { settingsRows, permissionsRows, AuthenticationRow , Attachments } from './Perimissions/PermissionRow';
 import { InfoBanner } from '../../../components/ui/Admin/Element/InfoBanner';
 import AttachmentsTab from './Perimissions/AttachmentsTab';
