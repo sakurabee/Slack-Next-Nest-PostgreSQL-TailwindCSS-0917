@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { DEFAULT_REACTIONS, TOOLBAR_EXTRA } from '../../../../temp/customizeConstants';
-import { GreenButton } from './BillingUI';
+import { DEFAULT_REACTIONS, TOOLBAR_EXTRA } from './customize.constants';
+import { GreenButton } from './AdminUI';
 
 export function CustomizeEmojiTab() {
   const [selected, setSelected] = useState<string[]>(
@@ -16,7 +16,6 @@ export function CustomizeEmojiTab() {
 
   return (
     <div className="space-y-6">
-      {/* One-click reactions */}
       <div>
         <h2 className="text-base font-bold text-gray-900 mb-1">One-click reactions</h2>
         <p className="text-sm text-gray-600 mb-4">
@@ -41,8 +40,8 @@ export function CustomizeEmojiTab() {
 
         <p className="text-xs text-gray-500 mb-2">Here&apos;s an example:</p>
 
-        {/* Message preview with floating toolbar */}
         <div className="relative max-w-lg">
+          {/* Floating reaction toolbar */}
           <div className="absolute -top-4 right-2 z-10 flex items-center gap-0.5 bg-white border border-gray-200 rounded-lg shadow-md px-2 py-1">
             {DEFAULT_REACTIONS.map((r) => (
               <span key={r.id} className="w-7 h-7 flex items-center justify-center text-base rounded border border-gray-200 bg-white">
@@ -56,6 +55,7 @@ export function CustomizeEmojiTab() {
             ))}
           </div>
 
+          {/* Message preview */}
           <div className="border border-gray-200 rounded-lg px-4 pt-6 pb-4 bg-white">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-full overflow-hidden bg-amber-700 shrink-0">

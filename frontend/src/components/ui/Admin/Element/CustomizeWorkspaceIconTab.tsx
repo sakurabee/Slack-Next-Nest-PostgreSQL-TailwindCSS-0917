@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { ICON_TIPS } from '../../../../temp/customizeConstants';
+import { ICON_TIPS } from './customize.constants';
 
 export function CustomizeWorkspaceIconTab() {
   const { user } = useAuth();
@@ -19,7 +19,6 @@ export function CustomizeWorkspaceIconTab() {
 
   return (
     <div className="space-y-5">
-      {/* Current icon */}
       <div className="flex items-center gap-3">
         <div className="w-12 h-12 rounded-lg bg-[#3d2b5e] flex items-center justify-center text-white font-bold text-lg shrink-0">
           {initials}
@@ -31,7 +30,6 @@ export function CustomizeWorkspaceIconTab() {
       </div>
 
       <div className="grid grid-cols-2 gap-8 items-start">
-        {/* Guidelines */}
         <div>
           <h2 className="text-base font-bold text-gray-900 mb-2">Workspace Icon Guidelines</h2>
           <p className="text-sm text-gray-700 mb-3 leading-relaxed">
@@ -46,7 +44,6 @@ export function CustomizeWorkspaceIconTab() {
           </ul>
         </div>
 
-        {/* Upload */}
         <div>
           <h2 className="text-base font-bold text-gray-900 mb-3">Upload a New Icon</h2>
           <div className="flex items-center gap-2 mb-3">
@@ -58,7 +55,13 @@ export function CustomizeWorkspaceIconTab() {
               Choose File
             </button>
             <span className="text-sm text-gray-500">{fileName}</span>
-            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileChange}
+            />
           </div>
           <button
             type="button"

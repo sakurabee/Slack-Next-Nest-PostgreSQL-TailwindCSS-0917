@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from '@/hooks/useAuth';
-import { UserAvatar, Divider } from './BillingUI';
+import { UserAvatar, Divider } from './AdminUI';
 
 export function BillingContactsTab() {
   const { user } = useAuth();

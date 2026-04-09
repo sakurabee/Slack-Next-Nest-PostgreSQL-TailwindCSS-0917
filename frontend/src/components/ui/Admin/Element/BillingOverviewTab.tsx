@@ -1,8 +1,8 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { PRO_FEATURES } from '../../../../temp/billingConstants';
-import { GreenButton, Divider } from './BillingUI';
+import { PRO_FEATURES } from './billing.constants';
+import { GreenButton, Divider } from './AdminUI';
 
 function AiIcon() {
   return <span className="text-purple-500 font-bold text-sm leading-none select-none">✦</span>;

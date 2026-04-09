@@ -1,8 +1,8 @@
 'use client';
 
 import { useAuth } from '@/hooks/useAuth';
-import { UserAvatar } from './BillingUI';
-import type { MemberChange } from '../../../../types/billingTypes';
+import { UserAvatar } from './AdminUI';
+import type { MemberChange } from './billing.types';
 
 export function BillingMemberChangesTab() {
   const { user } = useAuth();

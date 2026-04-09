@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { XCircle } from 'lucide-react';
-import { INITIAL_PREFIXES } from '../../../../temp/customizeConstants';
-import type { Prefix } from '../../../../types/customizeTypes';
+import { INITIAL_PREFIXES } from './customize.constants';
+import type { Prefix } from './customize.types';
 
 export function CustomizeChannelPrefixesTab() {
   const [prefixes, setPrefixes] = useState<Prefix[]>(INITIAL_PREFIXES);

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { COUNTRIES } from '../../../../temp/billingConstants';
-import { GreenButton, FormField, Divider, inputCls } from './BillingUI';
-import type { PurchaseRole } from '../../../../types/billingTypes';
+import { COUNTRIES } from './billing.constants';
+import { GreenButton, FormField, Divider, inputCls } from './AdminUI';
+import type { PurchaseRole } from './billing.types';
 
 export function BillingSettingsTab() {
   const [orgName, setOrgName]       = useState('');

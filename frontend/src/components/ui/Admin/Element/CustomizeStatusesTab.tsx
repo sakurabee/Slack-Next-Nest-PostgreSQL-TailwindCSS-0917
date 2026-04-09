@@ -1,8 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { CLEAR_OPTIONS, INITIAL_STATUSES, SELECT_CHEVRON_STYLE, STATUS_TIPS } from '../../../../temp/customizeConstants';
-import type { StatusRow } from '../../../../types/customizeTypes';
+import {
+  CLEAR_OPTIONS,
+  INITIAL_STATUSES,
+  SELECT_CHEVRON_STYLE,
+  STATUS_TIPS,
+} from './customize.constants';
+import type { StatusRow } from './customize.types';
 
 export function CustomizeStatusesTab() {
   const [statuses, setStatuses] = useState<StatusRow[]>(INITIAL_STATUSES);
@@ -49,7 +54,7 @@ export function CustomizeStatusesTab() {
                 className="border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-800 bg-white appearance-none pr-7 bg-no-repeat cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400"
                 style={SELECT_CHEVRON_STYLE}
               >
-                {CLEAR_OPTIONS.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+                {CLEAR_OPTIONS.map((opt: string) => <option key={opt} value={opt}>{opt}</option>)}
               </select>
             </div>
           ))}
@@ -65,7 +70,7 @@ export function CustomizeStatusesTab() {
       <div>
         <p className="text-sm font-bold text-gray-900 mb-1">Tips for statuses:</p>
         <ul className="list-disc list-outside pl-5 space-y-0.5 text-sm text-gray-700">
-          {STATUS_TIPS.map((tip) => <li key={tip}>{tip}</li>)}
+          {STATUS_TIPS.map((tip: string) => <li key={tip}>{tip}</li>)}
         </ul>
       </div>
     </div>
