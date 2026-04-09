@@ -1,11 +1,12 @@
 "use client";
 
 import React from 'react'
+import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader'
-import { InviteTabs } from '@/components/ui/Admin/Element/InviteTabs'
 import { SplitTable } from '@/components/ui/Admin/Element/SplitTable'
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch'
-import { FiPlus } from "react-icons/fi";
+
 type TableData = {
   left: { id: string; name: string }[];
   right: {
@@ -18,7 +19,23 @@ type TableData = {
   }[];
 };
 
-const People = () => {
+export default function PeoplePage() {
+  const [tab, setTab] = useState('Members');
+  const [search, setSearch] = useState('');
+  const { user } = useAuth();
+
+  const members = user
+    ? [{ name: user.display_name || user.name || 'User', id: 'U0APJAA9BL0', displayName: user.display_name || '', email: user.email, type: 'Primary Workspace' }]
+    : [];
+
+  const filtered = members.filter(
+    (m) =>
+      m.name.toLowerCase().includes(search.toLowerCase()) ||
+      m.email.toLowerCase().includes(search.toLowerCase())
+  );
+  console.log(members);
+  
+
   const tableData = {
     left: [
       { id: "1", name: "jeans.torre14" },
@@ -52,31 +69,24 @@ const People = () => {
       },
     ],
   };
-  return (
-    <div className="h-full ">
-      {/* Welcome to Slack ! */}
-      <AdminHeader
-        title="Invite people"
-        description="Add teammates to your workspace."
-        linkText="Setup your email domain"
-        buttonLabel="Invite People"
-        buttonIcon={<FiPlus />}
-        onButtonClick={() => console.log("Invite clicked")}
-        onLinkClick={() => console.log("Link clicked")}
-      />
-      <InviteTabs
-        tabs={[
-          { label: "Pending", value: "pending" },
-          { label: "Accepted", value: "accepted" },
-          { label: "Invite Links", value: "links" },
-          { label: "access Links", value: "ok" },
-        ]}
-        defaultValue="pending"
-        searchPlaceholder="Search pending invitations by email"
-      />
-      <SplitTable data={tableData} />
-    </div>
-  )
-}
 
-export default People
+  return (
+    <>
+      <div className='px-8 bg-white py-2'>
+        <AdminHeader
+          title="Manage members"
+          buttonLabel="Invite People"
+          onButtonClick={() => console.log("Invite clicked")}
+          onLinkClick={() => console.log("Link clicked")}
+        />
+      </div>
+      <div className="px-8 py-1">
+        <TableSearch memberCount={members.length} />
+      </div>
+      <div className='px-10 bg-white'>
+        <SplitTable data={tableData}/>
+
+      </div>
+    </>
+  );
+}
