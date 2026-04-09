@@ -4,9 +4,10 @@ import { ReactNode } from "react";
 import { Button } from "@/components/ui/Admin/Element/Button";
 
 type AdminHeaderProps = {
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
   linkText?: string;
+  bgColor?: string;
   onLinkClick?: () => void;
 
   buttonLabel?: string; //  optional
@@ -18,13 +19,14 @@ export function AdminHeader({
   title,
   description,
   linkText,
+  bgColor,
   onLinkClick,
   buttonLabel,
   buttonIcon,
   onButtonClick,
 }: AdminHeaderProps) {
   return (
-    <div className="w-full bg-white px-6 py-4 flex items-center justify-between">
+    <div className={`w-full ${bgColor} px-6 py-4 flex items-center justify-between`}>
       
       {/* Left */}
       <div className="max-w-[70%]">

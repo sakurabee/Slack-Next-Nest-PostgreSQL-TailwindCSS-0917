@@ -4,7 +4,7 @@ import { FiSearch, FiSliders } from "react-icons/fi";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  memberCount: number;
+  memberCount?: number;
   onExport?: () => void;
 
   filterLabel?: string;
@@ -61,7 +61,7 @@ export function TableSearch({
             className={cn(
               "w-[220px] h-7",
               "pl-9 pr-3 py-2",
-              "rounded-lg border border-gray-300",
+              "rounded-lg border bg-white border-gray-300",
               "text-sm",
               "focus:outline-none focus:ring-3 focus:ring-blue-200 focus:border-blue-500",
               "placeholder:text-gray-400"

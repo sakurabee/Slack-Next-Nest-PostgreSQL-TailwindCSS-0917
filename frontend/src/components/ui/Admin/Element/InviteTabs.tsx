@@ -39,7 +39,7 @@ export function InviteTabs({
   };
 
   return (
-    <div className="w-full bg-[#f8f8f8] border-b-2 border-gray-400">
+    <div className="w-full bg-[#f8f8f8] border-gray-300">
 
       {/* Tabs */}
       <div className="flex gap-6 px-6 pt-3">
@@ -64,7 +64,7 @@ export function InviteTabs({
           );
         })}
       </div>
-        <hr className="w-full border-gray-400" />
+        <hr className="w-full border-gray-300" />
 
       {/* Search */}
       <div className="px-6 py-3">
@@ -74,11 +74,11 @@ export function InviteTabs({
           <input
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
-            placeholder={searchPlaceholder}
+            placeholder={`Search ${active} invitations by email`}
             className={cn(
               "w-full pl-10 pr-3 py-1.5",
               "rounded-md border",
-              "border-gray-300",
+              "border-gray-300 bg-white",
               "text-sm",
               "focus:outline-none focus:ring-3 focus:ring-blue-200 focus:border-blue-500",
               "placeholder:text-gray-400"
