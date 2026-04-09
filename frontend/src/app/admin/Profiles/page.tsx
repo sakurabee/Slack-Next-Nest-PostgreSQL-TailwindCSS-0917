@@ -1,6 +1,6 @@
 'use client';
 
-import { AdminHeader } from "@/components/ui/Admin/Element/adminHeader";
+import { AdminHeader } from "@/components/ui/Admin/Element/AdminHeader";
 import FieldRow from "@/components/ui/Admin/Element/FieldRow";
 import SectionCard from "@/components/ui/Admin/Element/SectionCard";
 import { Button } from "@/components/ui/Admin/Element/Button";
@@ -68,7 +68,7 @@ export default function ProfilesPage() {
         buttonLabel="Publish Changes"
       />
 
-      <div className="px-8 py-8">
+      <div className="px-6 py-8">
 
         {sections.map((section, index) => (
           <SectionCard key={index} title={section.title} checked={section.checked}>
