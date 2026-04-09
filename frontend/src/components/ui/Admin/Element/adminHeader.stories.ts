@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { AdminHeader } from "./adminHeader";
+import { AdminHeader } from "./AdminHeader";
 import { FiPlus } from "react-icons/fi";
 
 const meta: Meta<typeof AdminHeader> = {

@@ -59,7 +59,7 @@ export function AdminHeader({
 // import { FiPlus } from "react-icons/fi";
 
 // <InviteHeader
-//   title="Invite people"
+//   title="click me"
 //   description="Add teammates to your workspace."
 //   linkText="Setup your email domain"
 //   buttonLabel="Invite People"
