@@ -1,30 +1,41 @@
 'use client';
 
-const rows = [
-  { title: 'Workspace icon', desc: 'Upload a custom icon to represent your workspace.' },
-  { title: 'Slackbot responses', desc: 'Add custom responses for Slackbot to reply with.' },
-  { title: 'Loading messages', desc: 'Add custom loading messages that appear when Slack loads.' },
+import { useState } from 'react';
+import { CustomizeTabs } from '@/components/ui/Admin/Element/CustomizeTabs';
+import { EmojiTab } from '@/components/ui/Admin/Element/EmojiTab';
+import { PlaceholderTab } from '@/components/ui/Admin/Element/PlaceholderTab';
+
+const TABS = [
+  { label: 'Emoji', value: 'emoji' },
+  { label: 'Automated Messages', value: 'automated' },
+  { label: 'Workspace Icon', value: 'icon' },
+  { label: 'Statuses', value: 'statuses' },
+  { label: 'Channel Prefixes', value: 'prefixes' },
 ];
 
 export default function CustomizePage() {
-  return (
-    <div className="px-8 py-8 max-w-3xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Customize</h1>
-      <p className="text-sm text-gray-500 mb-6">Personalize your workspace's look and feel.</p>
+  const [tab, setTab] = useState('emoji');
 
-      <div className="border border-gray-200 rounded-lg bg-white divide-y divide-gray-100">
-        {rows.map((row) => (
-          <div key={row.title} className="flex items-start justify-between px-5 py-5 gap-6">
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-gray-900 mb-1">{row.title}</p>
-              <p className="text-sm text-gray-500">{row.desc}</p>
-            </div>
-            <button className="shrink-0 px-3 py-1.5 border border-gray-300 text-sm rounded-md text-gray-700 hover:bg-gray-50">
-              Edit
-            </button>
-          </div>
-        ))}
-      </div>
+  return (
+    <div className="px-8 py-6 max-w-4xl">
+      {/* Header */}
+      <h1 className="text-2xl font-bold text-gray-900 mb-2">Customize Your Workspace</h1>
+      <p className="text-sm text-gray-600 mb-6">
+        Use these settings to make Slack your own. Let your imagination run wild and free! As an
+        admin, you can prevent members from editing these on the{' '}
+        <a href="/admin/Settings/Perimissions" className="text-blue-600 hover:underline">
+          Permissions page
+        </a>
+        .
+      </p>
+
+      <CustomizeTabs tabs={TABS} active={tab} onChange={setTab}>
+        {tab === 'emoji' && <EmojiTab />}
+        {tab === 'automated' && <PlaceholderTab label="Automated Messages" />}
+        {tab === 'icon' && <PlaceholderTab label="Workspace Icon" />}
+        {tab === 'statuses' && <PlaceholderTab label="Statuses" />}
+        {tab === 'prefixes' && <PlaceholderTab label="Channel Prefixes" />}
+      </CustomizeTabs>
     </div>
   );
 }

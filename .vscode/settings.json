@@ -1,5 +1,6 @@
 {
     "typescript.autoClosingTags": false,
     "blockman.n01LineHeight": 1,
-    "kiroAgent.configureMCP": "Disabled"
+    "kiroAgent.configureMCP": "Disabled",
+    "compile-hero.disable-compile-files-on-did-save-code": true
 }
