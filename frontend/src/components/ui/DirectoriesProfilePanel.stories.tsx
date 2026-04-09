@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import DirectoriesProfilePanel from "./DirectoriesProfilePanel";
 
 const meta: Meta<typeof DirectoriesProfilePanel> = {
-  title: "Components/DirectoriesProfilePanel",
+  title: "Components/ui/workspace/DirectoriesProfilePanel",
   component: DirectoriesProfilePanel,
   tags: ["autodocs"],
 };
