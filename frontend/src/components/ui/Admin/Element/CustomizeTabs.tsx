@@ -2,7 +2,7 @@
 
 import { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import type { CustomizeTab } from '../../../../types/customizeTypes';
+import type { CustomizeTab } from './customize.types';
 
 type Tab = { label: string; value: CustomizeTab };
 
@@ -16,7 +16,6 @@ type Props = {
 export function CustomizeTabs({ tabs, active, onChange, children }: Props) {
   return (
     <div>
-      {/* Tab bar — active tab merges into the content box below */}
       <div className="flex">
         {tabs.map((tab) => (
           <button
@@ -35,7 +34,6 @@ export function CustomizeTabs({ tabs, active, onChange, children }: Props) {
           </button>
         ))}
       </div>
-      {/* Content box */}
       <div className="border border-gray-300 rounded-b-lg rounded-tr-lg bg-white p-6">
         {children}
       </div>

@@ -1,16 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { CustomizeTabs }        from '@/components/ui/Admin/Element/CustomizeTabs';
-import { CustomizeEmojiTab }             from '@/components/ui/Admin/Element/CustomizeEmojiTab';
+import { CustomizeTabs }                from '@/components/ui/Admin/Element/CustomizeTabs';
+import { CustomizeEmojiTab }            from '@/components/ui/Admin/Element/CustomizeEmojiTab';
 import { CustomizeAutomatedMessagesTab } from '@/components/ui/Admin/Element/CustomizeAutomatedMessagesTab';
-import { CustomizeWorkspaceIconTab }     from '@/components/ui/Admin/Element/CustomizeWorkspaceIconTab';
-import { CustomizeStatusesTab }          from '@/components/ui/Admin/Element/CustomizeStatusesTab';
-import { CustomizeChannelPrefixesTab }   from '@/components/ui/Admin/Element/CustomizeChannelPrefixesTab';
-import { CUSTOMIZE_TABS }       from '@/temp/customizeConstants';
-import type { CustomizeTab }    from '@/types/customizeTypes';
+import { CustomizeWorkspaceIconTab }    from '@/components/ui/Admin/Element/CustomizeWorkspaceIconTab';
+import { CustomizeStatusesTab }         from '@/components/ui/Admin/Element/CustomizeStatusesTab';
+import { CustomizeChannelPrefixesTab }  from '@/components/ui/Admin/Element/CustomizeChannelPrefixesTab';
+import { CUSTOMIZE_TABS }               from '@/components/ui/Admin/Element/customize.constants';
+import type { CustomizeTab }            from '@/components/ui/Admin/Element/customize.types';
 
-// Tab → component map — adding a new tab is one entry here + one in CUSTOMIZE_TABS
 const TAB_CONTENT: Record<CustomizeTab, React.ReactNode> = {
   emoji:     <CustomizeEmojiTab />,
   automated: <CustomizeAutomatedMessagesTab />,

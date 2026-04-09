@@ -2,9 +2,8 @@
 
 import { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
-import { GreenButton } from './BillingUI';
-import type { AutomatedMessage } from '../../../../types/customizeTypes';
-
+import { GreenButton } from './AdminUI';
+import type { AutomatedMessage } from './customize.types';
 const COLUMNS = ['When someone says', 'Automated message', 'Last edited by'] as const;
 const EMPTY: AutomatedMessage[] = [];
 
@@ -30,7 +29,6 @@ export function CustomizeAutomatedMessagesTab() {
         you can dream up!
       </p>
 
-      {/* Search + Add */}
       <div className="flex items-center gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -47,7 +45,6 @@ export function CustomizeAutomatedMessagesTab() {
         </GreenButton>
       </div>
 
-      {/* Table */}
       <div>
         <div className="grid grid-cols-3 px-2 py-2 text-xs text-gray-500">
           {COLUMNS.map((c) => <span key={c}>{c}</span>)}
