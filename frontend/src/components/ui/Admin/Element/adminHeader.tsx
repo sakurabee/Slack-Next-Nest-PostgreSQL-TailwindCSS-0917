@@ -54,18 +54,3 @@ export function AdminHeader({
     </div>
   );
 }
-
-// --- Usage ----
-
-// import { InviteHeader } from "@/components/InviteHeader";
-// import { FiPlus } from "react-icons/fi";
-
-// <InviteHeader
-//   title="click me"
-//   description="Add teammates to your workspace."
-//   linkText="Setup your email domain"
-//   buttonLabel="Invite People"
-//   buttonIcon={<FiPlus />}
-//   onButtonClick={() => console.log("Invite clicked")}
-//   onLinkClick={() => console.log("Link clicked")}
-// />
