@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import SecuritySettingsRow from "./SecuritySettingsRow";
 
 const meta: Meta<typeof SecuritySettingsRow> = {
-  title: "Components/SecuritySettingsRow",
+  title: "Components/ui/admin/element/SecuritySettingsRow",
   component: SecuritySettingsRow,
   tags: ["autodocs"],
   parameters: {

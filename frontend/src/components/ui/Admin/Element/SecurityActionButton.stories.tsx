@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import SecurityActionButton from "./SecurityActionButton";
 
 const meta: Meta<typeof SecurityActionButton> = {
-  title: "Components/SecurityActionButton",
+  title: "Components/ui/admin/element/SecurityActionButton",
   component: SecurityActionButton,
   tags: ["autodocs"],
   args: {
