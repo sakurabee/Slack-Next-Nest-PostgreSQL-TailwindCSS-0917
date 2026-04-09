@@ -9,7 +9,7 @@ type AdminHeaderProps = {
   linkText?: string;
   onLinkClick?: () => void;
 
-  buttonLabel: string;
+  buttonLabel?: string; //  optional
   buttonIcon?: ReactNode;
   onButtonClick?: () => void;
 };
@@ -46,9 +46,9 @@ export function AdminHeader({
       </div>
 
       {/* Right */}
-      <Button icon={buttonIcon} onClick={onButtonClick}>
+      {buttonLabel && <Button icon={buttonIcon} onClick={onButtonClick}>
         {buttonLabel}
-      </Button>
+      </Button>}
     </div>
   );
 }
