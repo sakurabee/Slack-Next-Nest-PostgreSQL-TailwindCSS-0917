@@ -67,3 +67,80 @@ export function FormField({ label, children }: FieldProps) {
 // ── Shared input style ────────────────────────────────────────────────────────
 export const inputCls =
   'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400';
+
+// ── Custom select dropdown ────────────────────────────────────────────────────
+// Grouped options, blue highlighted selected row, checkmark, outside-click close.
+// Usage: <SelectDropdown groups={...} value={...} onChange={...} />
+
+import { useState, useRef, useEffect } from 'react';
+
+export type SelectOption = { label: string; value: string };
+export type SelectGroup  = { groupLabel?: string; options: SelectOption[] };
+
+type SelectDropdownProps = {
+  groups: SelectGroup[];
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+};
+
+export function SelectDropdown({ groups, value, onChange, className }: SelectDropdownProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const selectedLabel =
+    groups.flatMap((g) => g.options).find((o) => o.value === value)?.label ?? value;
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  return (
+    <div ref={ref} className={cn('relative', className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          'w-full flex items-center justify-between gap-2 px-3 py-2 text-sm bg-white border rounded transition-colors',
+          open ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-300 hover:border-gray-400'
+        )}
+      >
+        <span className="truncate text-gray-800">{selectedLabel}</span>
+        <span className="text-gray-500 text-xs shrink-0">&#8964;</span>
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full mt-0.5 z-50 min-w-full bg-white border border-gray-200 rounded shadow-lg py-1">
+          {groups.map((g, gi) => (
+            <div key={gi}>
+              {g.groupLabel && (
+                <p className="px-4 pt-2 pb-1 text-sm text-gray-400 select-none">{g.groupLabel}</p>
+              )}
+              {g.options.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => { onChange(opt.value); setOpen(false); }}
+                    className={cn(
+                      'w-full flex items-center gap-2 px-4 py-2 text-sm text-left transition-colors',
+                      isSelected ? 'bg-[#1264a3] text-white' : 'text-gray-800 hover:bg-gray-100'
+                    )}
+                  >
+                    <span className="w-4 shrink-0">{isSelected ? '✓' : ''}</span>
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
