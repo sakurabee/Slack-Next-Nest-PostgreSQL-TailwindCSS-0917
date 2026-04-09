@@ -1,5 +1,7 @@
 'use client';
+import { FiPlus } from "react-icons/fi";
 
+import { AdminHeader } from '@/components/ui/Admin/Element/adminHeader';
 import { BarChart2, Users, MessageSquare, Hash } from 'lucide-react';
 
 const stats = [
@@ -12,9 +14,15 @@ const stats = [
 export default function AnalyticsPage() {
   return (
     <div className="px-8 py-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Analytics</h1>
-      <p className="text-sm text-gray-500 mb-8">Track usage and engagement across your workspace.</p>
-
+      <AdminHeader
+        title="Initations"
+      
+        description="Invite others to join your workspace. You can also allow members to sign up using your company’s email domain."
+        linkText="Setup your email domain"
+        buttonLabel="Invite People"
+        onButtonClick={() => console.log("Invite clicked")}
+        onLinkClick={() => console.log("Link clicked")}
+      />
       <div className="grid grid-cols-2 gap-4 max-w-2xl mb-8">
         {stats.map((s) => {
           const Icon = s.icon;
