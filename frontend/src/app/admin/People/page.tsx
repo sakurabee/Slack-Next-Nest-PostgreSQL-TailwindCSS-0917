@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader'
 import { SplitTable } from '@/components/ui/Admin/Element/SplitTable'
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch'
+import { FilterIcon } from 'lucide-react';
 
 type TableData = {
   left: { id: string; name: string }[];
@@ -34,7 +35,7 @@ export default function PeoplePage() {
       m.email.toLowerCase().includes(search.toLowerCase())
   );
   console.log(members);
-  
+
 
   const tableData = {
     left: [
@@ -81,10 +82,16 @@ export default function PeoplePage() {
         />
       </div>
       <div className="px-8 py-1">
-        <TableSearch memberCount={members.length} />
+        <TableSearch
+          memberCount={members.length}
+          label='member'
+          linkLabel='Export full member list'
+          filterIcon='Filter'
+          filterLabel='Filter'
+           />
       </div>
       <div className='px-10 bg-white'>
-        <SplitTable data={tableData}/>
+        <SplitTable data={tableData} />
 
       </div>
     </>

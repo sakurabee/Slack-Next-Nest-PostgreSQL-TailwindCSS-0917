@@ -36,7 +36,13 @@ const navItems = [
     ],
   },
   { label: 'Analytics', href: '/admin/Analytics', icon: BarChart2 },
-  { label: 'Roles & permissions', href: '/admin/RolePermissions', icon: Shield },
+  {
+    label: 'Roles & permissions', href: '/admin/RolePermissions', icon: Shield ,
+    sub: [
+      { label: 'SSO & Authentication', href: '/admin/RolePermissions/Roles' },
+      { label: 'Import & export data', href: '/admin/RolePermissions/FeatureAccess' },
+    ]
+  },
   {
     label: 'Security', href: '/admin/Security', icon: Lock,
     sub: [
@@ -89,11 +95,10 @@ export default function AdminSidebar() {
             <div key={item.href}>
               <Link
                 href={item.href}
-                className={`flex items-center gap-3 px-4 py-2 text-sm rounded-md mx-1 transition-colors ${
-                  isActive
+                className={`flex items-center gap-3 px-4 py-2 text-sm rounded-md mx-1 transition-colors ${isActive
                     ? 'bg-gray-100 text-gray-900 font-medium'
                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                }`}
+                  }`}
               >
                 <Icon size={16} className="shrink-0" />
                 <span className="flex-1">{item.label}</span>
@@ -106,11 +111,10 @@ export default function AdminSidebar() {
                     <Link
                       key={s.href}
                       href={s.href}
-                      className={`block px-2 py-1 text-xs rounded transition-colors ${
-                        pathname === s.href
+                      className={`block px-2 py-1 text-xs rounded transition-colors ${pathname === s.href
                           ? 'text-gray-900 font-medium'
                           : 'text-gray-500 hover:text-gray-800'
-                      }`}
+                        }`}
                     >
                       {s.label}
                     </Link>

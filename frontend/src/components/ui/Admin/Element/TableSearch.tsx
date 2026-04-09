@@ -5,6 +5,9 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   memberCount?: number;
+  label?: string;
+  linkLabel?: string;
+  filterIcon?: string;
   onExport?: () => void;
 
   filterLabel?: string;
@@ -16,39 +19,42 @@ type Props = {
 
 export function TableSearch({
   memberCount,
+  label,
+  linkLabel,
+  filterIcon,
   onExport,
-  filterLabel = "Filter",
+  filterLabel,
   onFilterClick,
   searchPlaceholder = "Filter by name, email, or ID...",
   onSearchChange,
 }: Props) {
   return (
     <div className="w-full flex items-center justify-between px-6 py-1 bg-[#f8f8f8]">
-      
+
       {/* Left */}
       <div className="flex items-center gap-4 text-sm">
         <span className="text-gray-800 font-medium">
-          {memberCount} member{memberCount > 1 ? "s" : ""}
+          {memberCount} {label}{memberCount > 1 ? "s" : ""}
         </span>
 
         <button
           onClick={onExport}
           className="text-blue-900 cursor-pointer hover:underline"
         >
-          Export full member list
+          {linkLabel}
         </button>
       </div>
 
       {/* Right */}
       <div className="flex items-center gap-3">
-        
+
         {/* Filter */}
         <button
           onClick={onFilterClick}
           className="flex items-center gap-1 text-sm text-gray-700 hover:text-gray-900"
         >
           {filterLabel}
-          <FiSliders className="text-gray-500 cursor-pointer" />
+          {filterIcon && <FiSliders className="text-gray-500 cursor-pointer" />}
         </button>
 
         {/* Search */}
