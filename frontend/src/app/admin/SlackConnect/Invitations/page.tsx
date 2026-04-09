@@ -4,9 +4,25 @@ import { useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader';
 
-const TABS = ['Channel invitations', 'Sent invitations', 'Open requests'];
+type TabType =
+  | 'Channel invitations'
+  | 'Sent invitations'
+  | 'Open requests';
 
-const TAB_CONFIG: Record<string, any> = {
+const TABS: TabType[] = [
+  'Channel invitations',
+  'Sent invitations',
+  'Open requests',
+];
+
+type TabConfig = {
+  countText: string;
+  emptyTitle: string;
+  emptyDesc: string;
+  columns: string[];
+};
+
+const TAB_CONFIG: Record<TabType, TabConfig> = {
   'Channel invitations': {
     countText: '0 invitations',
     emptyTitle: 'No Slack Connect invitations yet',
@@ -57,28 +73,30 @@ const TAB_CONFIG: Record<string, any> = {
 };
 
 export default function SlackConnectInvitationsPage() {
-  const [tab, setTab] = useState('Channel invitations');
+  const [tab, setTab] = useState<TabType>('Channel invitations');
+
   const config = TAB_CONFIG[tab];
 
   return (
     <div>
-      <AdminHeader
-        title="Invitations"
-        description="Manage and review Slack Connect invitation requests from members of your workspace."
-        linkText=""
-        buttonLabel=""
-      />
+      <div className="px-6 pt-6 pb-10 bg-white">
+        <h1 className="text-3xl font-bold text-gray-900">Invitations</h1>
+        <div className="text-[15px] max-w-160">
+          Manage and review Slack Connect invitation requests from members of your workspace.
+        </div>
+      </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b px-6 border-gray-200">
+      <div className="flex gap-1 border-b px-6 bg-white border-gray-200">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`pb-2 pt-5 mr-6 text-[12px] cursor-pointer font-bold border-b-2 transition-colors
-              ${tab === t
-                ? 'border-[#1264A3]'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+              ${
+                tab === t
+                  ? 'border-[#1264A3]'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
           >
             {t}
@@ -95,11 +113,14 @@ export default function SlackConnectInvitationsPage() {
             Filter <SlidersHorizontal size={15} />
           </button>
 
-          <div className="relative">
-            <Search size={10} className="absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <div className="relative  ">
+            <Search
+              size={10}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2"
+            />
             <input
               placeholder="Search by channel name, etc."
-              className="pl-7 py-0.75 border border-gray-400 rounded-md text-[12px] w-52 focus:outline-4 focus:border-[#1264a3] focus:outline-[#b7d0e3]"
+              className="pl-7 py-0.75 border border-gray-400 rounded-md text-[13px] bg-white w-52 focus:outline-4 focus:border-[#1264a3] focus:outline-[#b7d0e3]"
             />
           </div>
         </div>
@@ -110,7 +131,7 @@ export default function SlackConnectInvitationsPage() {
         <table className="w-full text-sm h-[80vh]">
           <thead className="border-b border-gray-200">
             <tr>
-              {config.columns.map((col: string, index: number) => (
+              {config.columns.map((col, index) => (
                 <th
                   key={index}
                   className="text-left pl-4 py-2 font-bold text-gray-800 text-[13px]"
