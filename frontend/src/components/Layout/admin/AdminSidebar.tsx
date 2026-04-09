@@ -37,7 +37,7 @@ const navItems = [
   },
   { label: 'Analytics', href: '/admin/Analytics', icon: BarChart2 },
   {
-    label: 'Roles & permissions', href: '/admin/RolePermissions', icon: Shield ,
+    label: 'Roles & permissions', href: '/admin/RolePermissions', icon: Shield,
     sub: [
       { label: 'SSO & Authentication', href: '/admin/RolePermissions/Roles' },
       { label: 'Import & export data', href: '/admin/RolePermissions/FeatureAccess' },
@@ -71,71 +71,73 @@ export default function AdminSidebar() {
   const displayName = user?.display_name || user?.name || 'User';
 
   return (
-    <aside className="w-56 min-w-56 bg-white border-r border-gray-200 flex flex-col h-full">
-      {/* Workspace logo / name */}
-      <div className="px-4 py-5 border-b border-gray-200">
-        <div className="flex items-center gap-2 mb-1">
-          <div className="w-8 h-8 rounded bg-linear-to-br from-green-400 to-teal-500 flex items-center justify-center">
-            <span className="text-white font-bold text-xs">S</span>
+    <aside className=" min-w-[239px] bg-white border-r justify-between border-gray-200 flex flex-col h-screen">
+      <div>
+
+        {/* Workspace logo / name */}
+        <div className="px-4 w-[full] h-[190px] pt-[40px] pb-[32px] flex items-center flex-col gap-2 mb-1">
+          <div className="w-[78px] h-[78px] rounded bg-linear-to-br from-green-400 to-teal-500 flex items-center justify-center">
+            <span className="text-white  font-bold text-6xl">S</span>
           </div>
-          <span className="font-semibold text-gray-800 text-sm truncate">
+          <span className=" text-gray-800 text-[18px] font-bold truncate">
             {displayName}
           </span>
         </div>
-      </div>
 
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-2">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.href === '/admin'
-            ? pathname === '/admin'
-            : pathname === item.href || pathname.startsWith(item.href + '/');
-          return (
-            <div key={item.href}>
-              <Link
-                href={item.href}
-                className={`flex items-center gap-3 px-4 py-2 text-sm rounded-md mx-1 transition-colors ${isActive
+        {/* Nav */}
+        <nav className="flex flex-col gap-2 overflow-y-auto py-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.href === '/admin'
+              ? pathname === '/admin'
+              : pathname === item.href || pathname.startsWith(item.href + '/');
+            return (
+              <div key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`flex items-center justify-center gap-3 h-[38px] px-4 text-sm rounded-md mx-1 transition-colors ${isActive
                     ? 'bg-gray-100 text-gray-900 font-medium'
                     : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                  }`}
-              >
-                <Icon size={16} className="shrink-0" />
-                <span className="flex-1">{item.label}</span>
-                {item.external && <ExternalLink size={12} className="text-gray-400" />}
-              </Link>
-              {/* Sub-items shown when active */}
-              {isActive && item.sub && (
-                <div className="ml-9 mb-1">
-                  {item.sub.map((s) => (
-                    <Link
-                      key={s.href}
-                      href={s.href}
-                      className={`block px-2 py-1 text-xs rounded transition-colors ${pathname === s.href
+                    }`}
+                >
+
+                  <Icon size={16} className="shrink-0" />
+                  <span className="flex-1 text-[16px]">{item.label}</span>
+                  {item.external && <ExternalLink size={12} className="text-gray-400" />}
+                </Link>
+                {/* Sub-items shown when active */}
+                {isActive && item.sub && (
+                  <div className="ml-9 mb-1">
+                    {item.sub.map((s) => (
+                      <Link
+                        key={s.href}
+                        href={s.href}
+                        className={`block px-2 py-1 text-xs rounded transition-colors ${pathname === s.href
                           ? 'text-gray-900 font-medium'
                           : 'text-gray-500 hover:text-gray-800'
-                        }`}
-                    >
-                      {s.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </nav>
+                          }`}
+                      >
+                        {s.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* User footer */}
-      <div className="border-t border-gray-200 px-4 py-3 flex items-center gap-2">
+      <div className="border-t border-gray-200 px-4 py-3 w-[239px] h-[56px] bottom-0 flex items-center gap-4">
         {avatarUrl ? (
           <img src={avatarUrl} alt={displayName} className="w-7 h-7 rounded-full object-cover" />
         ) : (
-          <div className="w-7 h-7 rounded-full bg-green-600 flex items-center justify-center text-white text-xs font-bold">
+          <div className="w-[32px] h-[32px] rounded-[5px] bg-green-600 flex items-center justify-center text-white text-xs font-bold">
             {displayName[0]?.toUpperCase()}
           </div>
         )}
-        <span className="text-sm text-gray-700 font-medium flex-1 truncate">{displayName}</span>
+        <span className="text-[15px]  text-gray-700 font-[900] flex-1 truncate">{displayName}</span>
         <ChevronDown size={14} className="text-gray-400" />
       </div>
     </aside>
