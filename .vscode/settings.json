@@ -1,4 +1,5 @@
 {
     "typescript.autoClosingTags": false,
-    "blockman.n01LineHeight": 1
+    "blockman.n01LineHeight": 1,
+    "kiroAgent.configureMCP": "Disabled"
 }
