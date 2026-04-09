@@ -4,13 +4,12 @@ import { ReactNode } from "react";
 import { Button } from "@/components/ui/Admin/Element/Button";
 
 type AdminHeaderProps = {
-  title?: string;
-  description?: string;
+  title: string;
+  description: string;
   linkText?: string;
-  bgColor?: string;
   onLinkClick?: () => void;
 
-  buttonLabel?: string; //  optional
+  buttonLabel: string;
   buttonIcon?: ReactNode;
   onButtonClick?: () => void;
 };
@@ -19,14 +18,13 @@ export function AdminHeader({
   title,
   description,
   linkText,
-  bgColor,
   onLinkClick,
   buttonLabel,
   buttonIcon,
   onButtonClick,
 }: AdminHeaderProps) {
   return (
-    <div className={`w-full ${bgColor} px-6 py-4 flex items-center justify-between`}>
+    <div className="w-full bg-white px-6 py-4 flex items-center justify-between">
       
       {/* Left */}
       <div className="max-w-[70%]">
@@ -48,9 +46,9 @@ export function AdminHeader({
       </div>
 
       {/* Right */}
-      {buttonLabel && <Button icon={buttonIcon} onClick={onButtonClick}>
+      <Button icon={buttonIcon} onClick={onButtonClick}>
         {buttonLabel}
-      </Button>}
+      </Button>
     </div>
   );
 }
@@ -61,7 +59,7 @@ export function AdminHeader({
 // import { FiPlus } from "react-icons/fi";
 
 // <InviteHeader
-//   title="click me"
+//   title="Invite people"
 //   description="Add teammates to your workspace."
 //   linkText="Setup your email domain"
 //   buttonLabel="Invite People"
