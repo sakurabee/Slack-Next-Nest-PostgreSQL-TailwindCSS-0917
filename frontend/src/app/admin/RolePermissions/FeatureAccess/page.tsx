@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader'
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
+import { SplitTable } from '@/components/ui/Admin/Element/SplitTable';
 
 const roles = [
   { name: 'Workspace Owner', desc: 'Full control over the workspace, billing, and all settings.', count: 1 },
@@ -20,6 +21,14 @@ const permissions = [
   { label: 'Export data', owner: true, admin: false, member: false },
 ];
 
+const users = [
+  {
+    type: "4",
+    name: "AI",
+    description: "Features in Slack that use generative AI",
+  }
+];
+
 export default function FeatureAccess() {
 
   return (
@@ -30,8 +39,18 @@ export default function FeatureAccess() {
 
       </div>
       <TableSearch memberCount={1} label='feature' />
-      <div>
-        <div className='w-full bg-white'></div>
+      <div className="bg-white px-8">
+        <SplitTable
+          data={users}
+          leftColumn={{
+            key: "name",
+            title: "Name",
+          }}
+          columns={[
+            { key: "feature", title: "Feature" },
+            { key: "description", title: "Description" },
+          ]}
+        />
       </div>
     </div>
   );

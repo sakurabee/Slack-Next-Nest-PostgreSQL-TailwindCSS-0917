@@ -6,17 +6,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { AdminHeader } from "@/components/ui/Admin/Element/AdminHeader"
 import { SplitTable } from "@/components/ui/Admin/Element/SplitTable"
 import { TableSearch } from "@/components/ui/Admin/Element/TableSearch"
-type TableData = {
-  left: { id: string; name: string }[];
-  right: {
-    id: string;
-    email: string;
-    role: string;
-    status: string;
-    auth: string;
-    joined: string;
-  }[];
-};
 
 export default function Roles() {
 
@@ -37,13 +26,19 @@ export default function Roles() {
 
   const users = [
     {
-      id: "U123",
-      name: "John",
-      email: "john@gmail.com",
-      role: "Admin",
-      status: "Active",
-      auth: "Google",
-      joined: "2024-01-01",
+      type: "Legacy",
+      name: "Channel Email Admin",
+      description: "Create and manage channel email addresses",
+    },
+    {
+      type: "System",
+      name: "Salesforce Admin",
+      description: "Manages connections to Salesforce orgs",
+    },
+    {
+      type: "Workflow Admin",
+      name: "System",
+      description: "Can view and manage published workflows in the admin dashboard",
     },
   ];
 
@@ -53,20 +48,16 @@ export default function Roles() {
         <AdminHeader title="Roles" description="You can assign roles to members who need additional permissions, like taking administrative actions or viewing dashboards." />
       </div>
       <TableSearch memberCount={3} label="role" />
-      <div>
+      <div className="bg-white px-8">
         <SplitTable
           data={users}
           leftColumn={{
             key: "name",
-            title: "Full name",
+            title: "Name",
           }}
           columns={[
-            { key: "id", title: "Member ID" },
-            { key: "email", title: "Email" },
-            { key: "role", title: "Role" },
-            { key: "status", title: "Status" },
-            { key: "auth", title: "Auth" },
-            { key: "joined", title: "Joined" },
+            { key: "type", title: "Type" },
+            { key: "description", title: "Description" },
           ]}
         />
       </div>
