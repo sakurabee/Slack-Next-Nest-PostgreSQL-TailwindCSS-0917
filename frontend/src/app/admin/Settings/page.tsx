@@ -3,32 +3,36 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Settings } from 'lucide-react';
+import SettingItem from './Perimissions/Permission';
+import { SettingItemType } from './Perimissions/types';
 
 const TABS = ['Settings', 'Permissions', 'Authentication', 'Attachments', 'Access Logs'];
-
-const settingsRows = [
+const settingsRows: SettingItemType[] = [
   {
+    id: 'email-domain',
     title: 'Allow people with approved email domains to join this workspace',
     desc: 'Along with email invitations, people can also securely join your workspace if their email address matches an approved domain. People with approved domains will generate a link when they sign into Slack, that will confirm their email address and allow them to join your workspace.',
+    type: 'checkbox',
+    options: [{ label: 'Let people with approved email addresses join this workspace', value: true }],
   },
   {
+    id: 'language',
     title: 'Workspace Language',
-    desc: 'Set the language for your workspace. This affects system notifications, Slackbot messages, and sign-up emails. Your workspace language is currently set to: English (US)',
+    desc: 'Set the language...',
+    type: 'radio',
+    options: [
+      { label: 'English (US)', value: 'en' },
+      { label: 'Spanish', value: 'es' },
+    ],
   },
   {
-    title: 'Default Channels',
-    desc: 'Choose the channels new members will automatically be added to (in addition to #all-ymn).',
-  },
-  {
+    id: 'workspace-name',
     title: 'Workspace Name & URL',
-    desc: 'Change the name and URL of your workspace.',
-  },
-  {
-    title: 'Message Retention & Deletion',
-    desc: 'Choose how long to keep messages and files in your workspace.',
+    desc: 'Change the name...',
+    type: 'input',
+    placeholder: 'Enter workspace name...',
   },
 ];
-
 export default function SettingsPermissionsPage() {
   const [tab, setTab] = useState('Settings');
   const { user } = useAuth();
@@ -68,11 +72,10 @@ export default function SettingsPermissionsPage() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-              tab === t
+            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${tab === t
                 ? 'border-gray-900 text-gray-900'
                 : 'border-transparent text-blue-600 hover:text-blue-700'
-            }`}
+              }`}
           >
             {t}
           </button>
@@ -83,15 +86,7 @@ export default function SettingsPermissionsPage() {
       {tab === 'Settings' && (
         <div className="space-y-0 border border-gray-200 rounded-lg bg-white divide-y divide-gray-100">
           {settingsRows.map((row) => (
-            <div key={row.title} className="flex items-start justify-between px-5 py-5 gap-6">
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-gray-900 mb-1">{row.title}</p>
-                <p className="text-sm text-gray-500">{row.desc}</p>
-              </div>
-              <button className="shrink-0 px-3 py-1.5 border border-gray-300 text-sm rounded-md text-gray-700 hover:bg-gray-50">
-                Expand
-              </button>
-            </div>
+            <SettingItem key={row.id} item={row} />
           ))}
         </div>
       )}
