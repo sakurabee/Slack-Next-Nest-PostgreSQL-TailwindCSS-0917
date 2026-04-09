@@ -5,16 +5,16 @@ import '@/app/globals.css'
 
 export type TableData = {
   left: {
-    id: string;
-    name: string;
+    id?: string;
+    name?: string;
   }[];
   right: {
-    id: string;
-    email: string;
-    role: string;
-    status: string;
-    auth: string;
-    joined: string;
+    id?: string;
+    email?: string;
+    role?: string;
+    status?: string;
+    auth?: string;
+    joined?: string;
   }[];
 };
 

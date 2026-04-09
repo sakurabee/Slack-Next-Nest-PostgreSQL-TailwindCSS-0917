@@ -30,8 +30,8 @@ export default function RolePermissionsPage() {
 
       </div>
       <TableSearch memberCount={27} label='permission' />
-      <div>
-        <table></table>
+      <div className='w-full h-full bg-white'>
+
       </div>
     </div>
   );
