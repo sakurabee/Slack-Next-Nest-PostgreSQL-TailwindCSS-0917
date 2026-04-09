@@ -5,6 +5,7 @@ import { CreditCard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BillingOverviewTab } from '@/components/ui/Admin/Element/BillingOverviewTab';
 import { BillingHistoryTab } from '@/components/ui/Admin/Element/BillingHistoryTab';
+import { BillingSettingsTab } from '@/components/ui/Admin/Element/BillingSettingsTab';
 
 const TABS = ['Overview', 'History', 'Settings', 'Contacts', 'Member Changes', 'Payment Methods'];
 
@@ -44,7 +45,8 @@ export default function BillingPage() {
       <div className="border border-gray-300 rounded-b-lg rounded-tr-lg bg-white min-h-64 px-8 py-2">
         {tab === 'Overview' && <BillingOverviewTab />}
         {tab === 'History' && <BillingHistoryTab />}
-        {tab !== 'Overview' && tab !== 'History' && (
+        {tab === 'Settings' && <BillingSettingsTab />}
+        {tab !== 'Overview' && tab !== 'History' && tab !== 'Settings' && (
           <div className="py-16 text-center text-gray-400 text-sm">{tab} coming soon.</div>
         )}
       </div>
