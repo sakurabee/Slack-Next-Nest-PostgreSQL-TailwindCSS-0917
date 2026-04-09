@@ -39,8 +39,9 @@ const navItems = [
   {
     label: 'Roles & permissions', href: '/admin/RolePermissions', icon: Shield ,
     sub: [
-      { label: 'SSO & Authentication', href: '/admin/RolePermissions/Roles' },
-      { label: 'Import & export data', href: '/admin/RolePermissions/FeatureAccess' },
+      { label: 'Account', href: '/admin/RolePermissions' },
+      { label: 'Roles', href: '/admin/RolePermissions/Roles' },
+      { label: 'Feature access', href: '/admin/RolePermissions/FeatureAccess' },
     ]
   },
   {
