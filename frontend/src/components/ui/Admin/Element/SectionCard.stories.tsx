@@ -17,7 +17,7 @@ type Story = StoryObj<typeof SectionCard>;
 export const HeaderSection: Story = {
   render: () => (
     <div className="w-200">
-      <SectionCard title="Header">
+      <SectionCard title="Header" checked="on">
         <FieldRow
           label="Profile Picture"
           status={false}
@@ -26,7 +26,7 @@ export const HeaderSection: Story = {
           API="edit"
           fieldId=""
           editDelete="edit"
-          checked="true"
+          checked="on"
         />
 
         <FieldRow
@@ -37,7 +37,7 @@ export const HeaderSection: Story = {
           API="edit"
           fieldId=""
           editDelete="edit"
-          checked="true"
+          checked="on"
         />
 
         <FieldRow
@@ -48,7 +48,7 @@ export const HeaderSection: Story = {
           API="edit"
           fieldId=""
           editDelete="edit"
-          checked="false"
+          checked="off"
         />
       </SectionCard>
     </div>
@@ -58,7 +58,7 @@ export const HeaderSection: Story = {
 export const ContactSection: Story = {
   render: () => (
     <div className="w-200">
-      <SectionCard title="Contact information">
+      <SectionCard title="Contact information" checked="on">
         <FieldRow
           label="Email Address"
           status={false}
@@ -67,7 +67,7 @@ export const ContactSection: Story = {
           API="edit"
           fieldId=""
           editDelete="edit"
-          checked="true"
+          checked="on"
         />
 
         <FieldRow
@@ -78,7 +78,7 @@ export const ContactSection: Story = {
           API="edit"
           fieldId=""
           editDelete="delete"
-          checked="true"
+          checked="on"
         />
       </SectionCard>
     </div>
@@ -88,7 +88,7 @@ export const ContactSection: Story = {
 export const ApiSection: Story = {
   render: () => (
     <div className="w-200">
-      <SectionCard title="Affiliations">
+      <SectionCard title="Affiliations" checked="on">
         <FieldRow
           label="Organization"
           status={false}
@@ -97,7 +97,7 @@ export const ApiSection: Story = {
           API="api"
           fieldId="XF0AREC2PQFM"
           editDelete="edit"
-          checked="false"
+          checked="off"
         />
 
         <FieldRow

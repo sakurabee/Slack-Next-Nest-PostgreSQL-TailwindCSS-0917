@@ -1,34 +1,105 @@
 'use client';
 
 import { AdminHeader } from "@/components/ui/Admin/Element/adminHeader";
+import FieldRow from "@/components/ui/Admin/Element/FieldRow";
+import SectionCard from "@/components/ui/Admin/Element/SectionCard";
+import { Button } from "@/components/ui/Admin/Element/Button";
 
-const defaultFields = [
-  { label: 'Full name', hint: 'Required for all members', required: true },
-  { label: 'Display name', hint: 'Shown in messages and notifications', required: true },
-  { label: 'What I do', hint: 'Job title or role', required: false },
-  { label: 'Phone number', hint: 'Optional contact info', required: false },
-  { label: 'Time zone', hint: 'Auto-detected from browser', required: false },
+const sections = [
+  {
+    title: "Header",
+    checked: "",
+    fields: [
+      { label: "Profile Picture", img_src: "/images/MessageInput/image.png", type: "Image", API: "", fieldId: "", editDelete: "", checked: "" },
+      { label: "Name", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "edit", fieldId: "", editDelete: "", checked: "" },
+      { label: "Title", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "edit", fieldId: "", editDelete: "edit", checked: "" },
+      { label: "Pronouns", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "edit", fieldId: "", editDelete: "", checked: "off" },
+      { label: "Name Recording", img_src: "/images/MessageInput/LuMic.svg", type: "Audio Clip", API: "edit", fieldId: "", editDelete: "", checked: "on" },
+      { label: "Name Procunciation", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "edit", fieldId: "", editDelete: "edit", checked: "on" },
+      { label: "City", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "api", fieldId: "Xf0ARZL8S8TT", editDelete: "edit", checked: "off" },
+      { label: "State", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "edit", fieldId: "", editDelete: "edit", checked: "off" },
+      { label: "Country", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "edit", fieldId: "", editDelete: "edit", checked: "off" }
+    ]
+  },
+  {
+    title: "Contact information",
+    checked: "",
+    fields: [
+      { label: "Email Address", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "edit", fieldId: "", editDelete: "", checked: "on" },
+      { label: "Phone", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "edit", fieldId: "", editDelete: "delete", checked: "on" }
+    ]
+  },
+  {
+    title: "People",
+    checked: "on",
+    fields: [
+      { label: "Manager", img_src: "/images/MessageInput/person.png", type: "Person", API: "api", fieldId: "Xf0AR5A2R1JT", editDelete: "edit", checked: "off" }
+    ],
+    button: "+ Add people"
+  },
+  {
+    title: "Affiliations",
+    checked: "on",
+    fields: [
+      { label: "Organization", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "api", fieldId: "Xf0AREC2PQFM", editDelete: "edit", checked: "off" },
+      { label: "Division", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "api", fieldId: "Xf0ARHBB3SFP", editDelete: "edit", checked: "off" },
+      { label: "Department", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "api", fieldId: "Xf0ARQBCB004", editDelete: "edit", checked: "off" },
+      { label: "Cost Center", img_src: "/images/MessageInput/Aa.svg", type: "Short Text", API: "api", fieldId: "Xf0ARZL8L9FB", editDelete: "edit", checked: "off" }
+    ]
+  },
+  {
+    title: "About me",
+    checked: "on",
+    fields: [
+      { label: "Start Date", img_src: "/images/MessageInput/date.png", type: "Date", API: "api", fieldId: "Work anniversary and new hire events are enabled", editDelete: "edit", checked: "on" }
+    ],
+    button: "+ Add data element"
+  }
 ];
 
 export default function ProfilesPage() {
   return (
-    <div className="m-auto px-8 py-8 max-w-4xl">
+    <div className="m-auto max-w-4xl">
 
-      <AdminHeader title="Configure Profile" description="" linkText="" buttonLabel="Publish Changes" />
-      
+      <AdminHeader
+        title="Configure Profile"
+        description=""
+        linkText=""
+        buttonLabel="Publish Changes"
+      />
 
-      <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
-        {defaultFields.map((f) => (
-          <div key={f.label} className="flex items-center justify-between px-5 py-4">
-            <div>
-              <p className="text-sm font-medium text-gray-900">{f.label}</p>
-              <p className="text-xs text-gray-500 mt-0.5">{f.hint}</p>
-            </div>
-            <span className={`text-xs px-2 py-0.5 rounded-full ${f.required ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-              {f.required ? 'Required' : 'Optional'}
-            </span>
-          </div>
+      <div className="px-8 py-8">
+
+        {sections.map((section, index) => (
+          <SectionCard key={index} title={section.title} checked={section.checked}>
+
+            {section.fields.map((field, i) => (
+              <FieldRow
+                key={i}
+                label={field.label}
+                status={false}
+                img_src={field.img_src}
+                type={field.type}
+                API={field.API}
+                fieldId={field.fieldId}
+                editDelete={field.editDelete}
+                checked={field.checked}
+              />
+            ))}
+
+            {section.button && (
+              <button className="text-[#1264A3] text-[18px] pl-8 p-5 cursor-pointer hover:underline font-bold">
+                {section.button}
+              </button>
+            )}
+
+          </SectionCard>
         ))}
+
+        <div className="flex justify-end">
+          <Button>Publish Changes</Button>
+        </div>
+
       </div>
     </div>
   );
