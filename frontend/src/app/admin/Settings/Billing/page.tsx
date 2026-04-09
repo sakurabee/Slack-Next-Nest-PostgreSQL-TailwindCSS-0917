@@ -1,34 +1,60 @@
 'use client';
 
+import { useState } from 'react';
+import { CreditCard } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { BillingOverviewTab } from '@/components/ui/Admin/Element/BillingOverviewTab';
+
+const TABS = ['Overview', 'History', 'Settings', 'Contacts', 'Member Changes', 'Payment Methods'];
+
 export default function BillingPage() {
+  const [tab, setTab] = useState('Overview');
+
   return (
-    <div className="px-8 py-8 max-w-3xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Billing</h1>
-      <p className="text-sm text-gray-500 mb-6">Manage your subscription and payment details.</p>
-
-      <div className="bg-white border border-gray-200 rounded-lg p-6 mb-4">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <p className="text-sm font-semibold text-gray-900">Current plan</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">Pro <span className="text-sm font-normal text-gray-500">(Free trial)</span></p>
-          </div>
-          <button className="px-4 py-2 bg-green-700 text-white text-sm rounded-md font-medium hover:bg-green-800">
-            Upgrade To Pro
-          </button>
-        </div>
-        <p className="text-sm text-gray-500">Your free trial ends on April 26th. Add payment details to keep Pro features.</p>
+    <div className="px-8 py-6 max-w-4xl">
+      {/* Header */}
+      <div className="flex items-center gap-2 mb-4">
+        <CreditCard size={20} className="text-[#1a7a4a]" />
+        <h1 className="text-2xl font-bold text-gray-900">Billing</h1>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
-        {['Payment method', 'Billing history', 'Invoices'].map((item) => (
-          <div key={item} className="flex items-center justify-between px-5 py-4">
-            <p className="text-sm font-medium text-gray-900">{item}</p>
-            <button className="px-3 py-1.5 border border-gray-300 text-sm rounded-md text-gray-700 hover:bg-gray-50">
-              Manage
+      {/* Tab bar */}
+      <div className="flex">
+        {TABS.map((t) => {
+          const isActive = tab === t;
+          return (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={cn(
+                'px-4 py-2 text-sm font-medium border -mb-px transition-colors whitespace-nowrap relative z-10',
+                isActive
+                  ? 'border-gray-300 border-b-white bg-white text-gray-900 font-semibold rounded-t'
+                  : 'border-transparent bg-transparent text-blue-600 hover:text-blue-700'
+              )}
+            >
+              {t}
             </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
+
+      {/* Content box */}
+      <div className="border border-gray-300 rounded-b-lg rounded-tr-lg bg-white min-h-64 px-8 py-2">
+        {tab === 'Overview' && <BillingOverviewTab />}
+        {tab !== 'Overview' && (
+          <div className="py-16 text-center text-gray-400 text-sm">{tab} coming soon.</div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <p className="text-sm text-gray-500 text-center mt-6">
+        Questions? Visit our{' '}
+        <a href="#" className="text-blue-600 font-semibold hover:underline">
+          Guide to billing at Slack
+        </a>
+        .
+      </p>
     </div>
   );
 }
