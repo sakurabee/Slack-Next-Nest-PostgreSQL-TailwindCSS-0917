@@ -24,8 +24,22 @@ type InputSetting = BaseSetting & {
   type: 'input';
   placeholder?: string;
 };
+type SelectSetting = BaseSetting & {
+  type: 'select';
+  options: {
+    value: string
+  }[];
+};
 
 export type SettingItemType =
   | CheckboxSetting
   | RadioSetting
+  | SelectSetting
   | InputSetting;
+
+export type InfoBanner = {
+  id : string ;
+  text: string;
+  linkText: string;
+  linkHref: string;
+};
