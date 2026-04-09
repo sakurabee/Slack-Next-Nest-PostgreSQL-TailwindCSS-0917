@@ -8,6 +8,7 @@ import { BillingHistoryTab } from '@/components/ui/Admin/Element/BillingHistoryT
 import { BillingSettingsTab } from '@/components/ui/Admin/Element/BillingSettingsTab';
 import { BillingContactsTab } from '@/components/ui/Admin/Element/BillingContactsTab';
 import { BillingMemberChangesTab } from '@/components/ui/Admin/Element/BillingMemberChangesTab';
+import { BillingPaymentMethodsTab } from '@/components/ui/Admin/Element/BillingPaymentMethodsTab';
 
 const TABS = ['Overview', 'History', 'Settings', 'Contacts', 'Member Changes', 'Payment Methods'];
 
@@ -22,7 +23,7 @@ export default function BillingPage() {
         <h1 className="text-2xl font-bold text-gray-900">Billing</h1>
       </div>
 
-      {/* Tab bar */}
+      {/* Tab bar sits above the content box, active tab merges into it */}
       <div className="flex">
         {TABS.map((t) => {
           const isActive = tab === t;
@@ -31,11 +32,12 @@ export default function BillingPage() {
               key={t}
               onClick={() => setTab(t)}
               className={cn(
-                'px-4 py-2 text-sm font-medium border -mb-px transition-colors whitespace-nowrap relative z-10',
+                'max-w-[130px] px-4 py-2 text-sm font-medium border -mb-px transition-colors relative z-10 overflow-hidden text-ellipsis whitespace-nowrap',
                 isActive
                   ? 'border-gray-300 border-b-white bg-white text-gray-900 font-semibold rounded-t'
                   : 'border-transparent bg-transparent text-blue-600 hover:text-blue-700'
               )}
+              title={t}
             >
               {t}
             </button>
@@ -44,15 +46,13 @@ export default function BillingPage() {
       </div>
 
       {/* Content box */}
-      <div className="border border-gray-300 rounded-b-lg rounded-tr-lg bg-white min-h-64 px-8 py-2">
+      <div className="border border-gray-300 rounded-b-lg rounded-tr-lg bg-white px-8 py-4">
         {tab === 'Overview' && <BillingOverviewTab />}
         {tab === 'History' && <BillingHistoryTab />}
         {tab === 'Settings' && <BillingSettingsTab />}
         {tab === 'Contacts' && <BillingContactsTab />}
         {tab === 'Member Changes' && <BillingMemberChangesTab />}
-        {tab !== 'Overview' && tab !== 'History' && tab !== 'Settings' && tab !== 'Contacts' && tab !== 'Member Changes' && (
-          <div className="py-16 text-center text-gray-400 text-sm">{tab} coming soon.</div>
-        )}
+        {tab === 'Payment Methods' && <BillingPaymentMethodsTab onTabChange={setTab} />}
       </div>
 
       {/* Footer */}

@@ -36,8 +36,7 @@ export function BillingHistoryTab() {
           <span>Item</span>
           <span>Charges</span>
           <span>Status</span>
-        </div>
-        <hr className="border-gray-300 mb-0" />
+        </div>        <hr className="border-gray-300 mb-0" />
 
         {/* Empty state */}
         {rows.length === 0 ? (
