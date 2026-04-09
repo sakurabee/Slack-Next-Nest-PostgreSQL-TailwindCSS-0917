@@ -17,7 +17,7 @@ export default function SecurityRow({
   action,
 }: Props) {
   return (
-    <div className="flex items-start justify-between px-5 py-4 gap-4">
+    <div className="flex items-start justify-between px-5 py-4 gap-4 border-t border-gray-300">
       {/* Left */}
       <div className="w-56 shrink-0">
         <p className="text-sm font-medium text-gray-900">{label}</p>

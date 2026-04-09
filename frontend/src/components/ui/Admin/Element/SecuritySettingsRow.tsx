@@ -31,7 +31,7 @@ const signInRows = [
 
 export default function SecuritySettingsRow() {
   return (
-    <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100 mb-8">
+    <div className="bg-white mb-8">
       {signInRows.map((row) => (
         <SecurityRow
           key={row.label}
