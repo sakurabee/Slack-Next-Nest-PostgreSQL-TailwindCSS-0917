@@ -144,3 +144,61 @@ export function SelectDropdown({ groups, value, onChange, className }: SelectDro
     </div>
   );
 }
+
+// ── Info row (label | value) ──────────────────────────────────────────────────
+// Used by: AboutWorkspacePage overview table, and any key-value display row.
+
+type InfoRowProps = {
+  label: string;
+  children: React.ReactNode;
+};
+
+export function InfoRow({ label, children }: InfoRowProps) {
+  return (
+    <div className="flex items-start gap-8 py-4 border-b border-gray-200 last:border-0">
+      <span className="w-40 shrink-0 text-sm font-bold text-gray-900">{label}</span>
+      <span className="text-sm text-gray-800">{children}</span>
+    </div>
+  );
+}
+
+// ── Admin tab shell (connected-box style) ─────────────────────────────────────
+// Active tab merges into the content box below via border-b-white trick.
+// Used by: AboutWorkspacePage, and any future admin tabbed pages.
+
+type AdminTab = { label: string; value: string };
+
+type AdminTabShellProps = {
+  tabs: AdminTab[];
+  active: string;
+  onChange: (value: string) => void;
+  children: React.ReactNode;
+};
+
+export function AdminTabShell({ tabs, active, onChange, children }: AdminTabShellProps) {
+  return (
+    <div>
+      <div className="flex">
+        {tabs.map((tab) => (
+          <button
+            key={tab.value}
+            onClick={() => onChange(tab.value)}
+            title={tab.label}
+            className={cn(
+              'max-w-[180px] px-4 py-2 text-sm font-medium border -mb-px transition-colors',
+              'relative z-10 overflow-hidden text-ellipsis whitespace-nowrap',
+              active === tab.value
+                ? 'border-gray-300 border-b-white bg-white text-gray-900 font-semibold rounded-t'
+                : 'border-transparent bg-transparent text-blue-600 hover:text-blue-700'
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <div className="border border-gray-300 rounded-b-lg rounded-tr-lg bg-white p-6">
+        {children}
+      </div>
+    </div>
+  );
+}
