@@ -20,7 +20,7 @@ const navItems = [
     ],
   },
   { label: 'Profiles', href: '/admin/Profiles', icon: UserCircle },
-  { label: 'Integrations', href: '/admin/Integrations', icon: Grid, external: true },
+  { label: 'Integrations', href: '/integrations', icon: Grid, external: true },
   {
     label: 'Slack Connect', href: '/admin/SlackConnect', icon: Link2,
     sub: [
