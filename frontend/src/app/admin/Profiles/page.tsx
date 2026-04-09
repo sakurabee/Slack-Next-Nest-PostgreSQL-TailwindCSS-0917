@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { AdminHeader } from "@/components/ui/Admin/Element/adminHeader";
 
 const defaultFields = [
   { label: 'Full name', hint: 'Required for all members', required: true },
@@ -12,16 +12,10 @@ const defaultFields = [
 
 export default function ProfilesPage() {
   return (
-    <div className="px-8 py-8 max-w-3xl">
-      <div className="flex items-center justify-between mb-2">
-        <h1 className="text-2xl font-bold text-gray-900">Profile fields</h1>
-        <button className="flex items-center gap-1 px-4 py-2 bg-green-700 text-white text-sm rounded-md font-medium hover:bg-green-800">
-          <Plus size={14} /> Add field
-        </button>
-      </div>
-      <p className="text-sm text-gray-500 mb-6">
-        Customize the profile fields that members fill out in your workspace.
-      </p>
+    <div className="m-auto px-8 py-8 max-w-4xl">
+
+      <AdminHeader title="Configure Profile" description="" linkText="" buttonLabel="Publish Changes" />
+      
 
       <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
         {defaultFields.map((f) => (
