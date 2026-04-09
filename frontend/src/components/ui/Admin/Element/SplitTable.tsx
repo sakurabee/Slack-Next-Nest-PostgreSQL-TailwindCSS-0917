@@ -58,7 +58,7 @@ export function SplitTable<T>({
 
       {/* RIGHT TABLE */}
       <div className="h-[810px] overflow-x-auto scrollbar w-full bg-white">
-        <table className="min-w-[1800px] text-sm">
+        <table className="min-w-[1400px] text-sm">
           <thead>
             <tr>
               {columns.map((col) => (
