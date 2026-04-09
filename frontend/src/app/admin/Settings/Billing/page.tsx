@@ -3,16 +3,29 @@
 import { useState } from 'react';
 import { CreditCard } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { BillingOverviewTab } from '@/components/ui/Admin/Element/BillingOverviewTab';
-import { BillingHistoryTab } from '@/components/ui/Admin/Element/BillingHistoryTab';
-import { BillingSettingsTab } from '@/components/ui/Admin/Element/BillingSettingsTab';
-import { BillingContactsTab } from '@/components/ui/Admin/Element/BillingContactsTab';
-import { BillingMemberChangesTab } from '@/components/ui/Admin/Element/BillingMemberChangesTab';
 
-const TABS = ['Overview', 'History', 'Settings', 'Contacts', 'Member Changes', 'Payment Methods'];
+import { BILLING_TABS } from '@/temp/billingConstants';
+import type { BillingTab } from '@/types/billingTypes';
+
+import { BillingOverviewTab }       from '@/components/ui/Admin/Element/BillingOverviewTab';
+import { BillingHistoryTab }        from '@/components/ui/Admin/Element/BillingHistoryTab';
+import { BillingSettingsTab }       from '@/components/ui/Admin/Element/BillingSettingsTab';
+import { BillingContactsTab }       from '@/components/ui/Admin/Element/BillingContactsTab';
+import { BillingMemberChangesTab }  from '@/components/ui/Admin/Element/BillingMemberChangesTab';
+import { BillingPaymentMethodsTab } from '@/components/ui/Admin/Element/BillingPaymentMethodsTab';
 
 export default function BillingPage() {
-  const [tab, setTab] = useState('Overview');
+  const [tab, setTab] = useState<BillingTab>('Overview');
+
+  // Tab → component map keeps the JSX clean and makes adding new tabs trivial
+  const tabContent: Record<BillingTab, React.ReactNode> = {
+    'Overview':        <BillingOverviewTab />,
+    'History':         <BillingHistoryTab />,
+    'Settings':        <BillingSettingsTab />,
+    'Contacts':        <BillingContactsTab />,
+    'Member Changes':  <BillingMemberChangesTab />,
+    'Payment Methods': <BillingPaymentMethodsTab onTabChange={setTab} />,
+  };
 
   return (
     <div className="px-8 py-6 max-w-4xl">
@@ -22,37 +35,29 @@ export default function BillingPage() {
         <h1 className="text-2xl font-bold text-gray-900">Billing</h1>
       </div>
 
-      {/* Tab bar */}
+      {/* Tab bar — active tab merges into the content box below */}
       <div className="flex">
-        {TABS.map((t) => {
-          const isActive = tab === t;
-          return (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={cn(
-                'px-4 py-2 text-sm font-medium border -mb-px transition-colors whitespace-nowrap relative z-10',
-                isActive
-                  ? 'border-gray-300 border-b-white bg-white text-gray-900 font-semibold rounded-t'
-                  : 'border-transparent bg-transparent text-blue-600 hover:text-blue-700'
-              )}
-            >
-              {t}
-            </button>
-          );
-        })}
+        {BILLING_TABS.map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            title={t}
+            className={cn(
+              'max-w-[130px] px-4 py-2 text-sm font-medium border -mb-px transition-colors',
+              'relative z-10 overflow-hidden text-ellipsis whitespace-nowrap',
+              tab === t
+                ? 'border-gray-300 border-b-white bg-white text-gray-900 font-semibold rounded-t'
+                : 'border-transparent bg-transparent text-blue-600 hover:text-blue-700'
+            )}
+          >
+            {t}
+          </button>
+        ))}
       </div>
 
       {/* Content box */}
-      <div className="border border-gray-300 rounded-b-lg rounded-tr-lg bg-white min-h-64 px-8 py-2">
-        {tab === 'Overview' && <BillingOverviewTab />}
-        {tab === 'History' && <BillingHistoryTab />}
-        {tab === 'Settings' && <BillingSettingsTab />}
-        {tab === 'Contacts' && <BillingContactsTab />}
-        {tab === 'Member Changes' && <BillingMemberChangesTab />}
-        {tab !== 'Overview' && tab !== 'History' && tab !== 'Settings' && tab !== 'Contacts' && tab !== 'Member Changes' && (
-          <div className="py-16 text-center text-gray-400 text-sm">{tab} coming soon.</div>
-        )}
+      <div className="border border-gray-300 rounded-b-lg rounded-tr-lg bg-white px-8 py-4">
+        {tabContent[tab]}
       </div>
 
       {/* Footer */}
