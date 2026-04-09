@@ -7,6 +7,7 @@ import { BillingOverviewTab } from '@/components/ui/Admin/Element/BillingOvervie
 import { BillingHistoryTab } from '@/components/ui/Admin/Element/BillingHistoryTab';
 import { BillingSettingsTab } from '@/components/ui/Admin/Element/BillingSettingsTab';
 import { BillingContactsTab } from '@/components/ui/Admin/Element/BillingContactsTab';
+import { BillingMemberChangesTab } from '@/components/ui/Admin/Element/BillingMemberChangesTab';
 
 const TABS = ['Overview', 'History', 'Settings', 'Contacts', 'Member Changes', 'Payment Methods'];
 
@@ -48,7 +49,8 @@ export default function BillingPage() {
         {tab === 'History' && <BillingHistoryTab />}
         {tab === 'Settings' && <BillingSettingsTab />}
         {tab === 'Contacts' && <BillingContactsTab />}
-        {tab !== 'Overview' && tab !== 'History' && tab !== 'Settings' && tab !== 'Contacts' && (
+        {tab === 'Member Changes' && <BillingMemberChangesTab />}
+        {tab !== 'Overview' && tab !== 'History' && tab !== 'Settings' && tab !== 'Contacts' && tab !== 'Member Changes' && (
           <div className="py-16 text-center text-gray-400 text-sm">{tab} coming soon.</div>
         )}
       </div>
