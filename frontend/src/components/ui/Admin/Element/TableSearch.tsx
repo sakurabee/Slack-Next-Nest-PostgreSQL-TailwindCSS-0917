@@ -7,10 +7,10 @@ type Props = {
   memberCount?: number;
   label?: string;
   linkLabel?: string;
-  filterIcon?: string;
   onExport?: () => void;
 
   filterLabel?: string;
+  filterIcon?: string;
   onFilterClick?: () => void;
 
   searchPlaceholder?: string;
@@ -18,12 +18,12 @@ type Props = {
 };
 
 export function TableSearch({
-  memberCount,
-  label,
+  memberCount = 0,
+  label ,
   linkLabel,
-  filterIcon,
   onExport,
   filterLabel,
+  filterIcon,
   onFilterClick,
   searchPlaceholder = "Filter by name, email, or ID...",
   onSearchChange,
@@ -34,28 +34,33 @@ export function TableSearch({
       {/* Left */}
       <div className="flex items-center gap-4 text-sm">
         <span className="text-gray-800 font-medium">
-          {memberCount} {label}{memberCount > 1 ? "s" : ""}
+          {memberCount} {label}
+          {memberCount !== 1 ? "s" : ""}
         </span>
 
-        <button
-          onClick={onExport}
-          className="text-blue-900 cursor-pointer hover:underline"
-        >
-          {linkLabel}
-        </button>
+        {linkLabel && (
+          <button
+            onClick={onExport}
+            className="text-blue-900 cursor-pointer hover:underline"
+          >
+            {linkLabel}
+          </button>
+        )}
       </div>
 
       {/* Right */}
       <div className="flex items-center gap-3">
 
         {/* Filter */}
-        <button
-          onClick={onFilterClick}
-          className="flex items-center gap-1 text-sm text-gray-700 hover:text-gray-900"
-        >
-          {filterLabel}
-          {filterIcon && <FiSliders className="text-gray-500 cursor-pointer" />}
-        </button>
+        {(filterLabel || onFilterClick) && (
+          <button
+            onClick={onFilterClick}
+            className="flex items-center gap-1 text-sm text-gray-700 hover:text-gray-900"
+          >
+            {filterLabel}
+            <FiSliders className="text-gray-500" />
+          </button>
+        )}
 
         {/* Search */}
         <div className="relative">
@@ -78,11 +83,3 @@ export function TableSearch({
     </div>
   );
 }
-
-// Usage
-{/* <MemberToolbar
-  memberCount={1}
-  onExport={() => console.log("export")}
-  onFilterClick={() => console.log("filter")}
-  onSearchChange={(v) => console.log(v)}
-/> */}

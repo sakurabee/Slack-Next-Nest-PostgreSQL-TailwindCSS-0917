@@ -8,17 +8,6 @@ import { SplitTable } from '@/components/ui/Admin/Element/SplitTable'
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch'
 import { FilterIcon } from 'lucide-react';
 
-type TableData = {
-  left: { id: string; name: string }[];
-  right: {
-    id: string;
-    email: string;
-    role: string;
-    status: string;
-    auth: string;
-    joined: string;
-  }[];
-};
 
 export default function PeoplePage() {
   const [tab, setTab] = useState('Members');
@@ -36,43 +25,22 @@ export default function PeoplePage() {
   );
   console.log(members);
 
-
-  const tableData = {
-    left: [
-      { id: "1", name: "jeans.torre14" },
-      { id: "2", name: "alice.dev" },
-      { id: "3", name: "bob.smith" },
-    ],
-    right: [
-      {
-        id: "UOARDBF795Z",
-        email: "jeans.torre14@gmail.com",
-        role: "Primary Workspace Owner",
-        status: "Active",
-        auth: "Default",
-        joined: "2024-01-01",
-      },
-      {
-        id: "UOARDBF123A",
-        email: "alice@gmail.com",
-        role: "Member",
-        status: "Active",
-        auth: "Google",
-        joined: "2024-02-10",
-      },
-      {
-        id: "UOARDBF456B",
-        email: "bob@gmail.com",
-        role: "Admin",
-        status: "Inactive",
-        auth: "Default",
-        joined: "2024-03-05",
-      },
-    ],
-  };
+  const users = [
+    {
+      id: "U123",
+      name: "John",
+      username: "asas",
+      email: "john@gmail.com",
+      account_type: "Admin",
+      billing_status: "Active",
+      authentication: "Google",
+      expiration_date: "2024-01-01",
+      date_joined: "2024-01-01",
+    },
+  ];
 
   return (
-    <>
+    <div>
       <div className='px-8 bg-white py-2'>
         <AdminHeader
           title="Manage members"
@@ -88,12 +56,28 @@ export default function PeoplePage() {
           linkLabel='Export full member list'
           filterIcon='Filter'
           filterLabel='Filter'
-           />
+        />
       </div>
-      <div className='px-10 bg-white'>
-        <SplitTable data={tableData} />
+      <div className='w-full h-full px-14 bg-white'>
+        <SplitTable
+          data={users}
+          leftColumn={{
+            key: "name",
+            title: "Full name",
+          }}
+          columns={[
+            { key: "id", title: "Member ID" },
+            { key: "username", title: "Display name" },
+            { key: "email", title: "Email address" },
+            { key: "account_type", title: "Account type" },
+            { key: "billing_status", title: "Billing Status" },
+            { key: "authentication", title: "Authentication" },
+            { key: "expiration_date", title: "Expiration Date" },
+            { key: "date_joined", title: "Date Joined" },
+          ]}
+        />
 
       </div>
-    </>
+    </div>
   );
 }
