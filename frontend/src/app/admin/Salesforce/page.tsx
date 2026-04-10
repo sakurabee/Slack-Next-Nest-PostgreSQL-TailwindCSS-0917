@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader';
+import { AdminHeader } from '@/components/Layout/admin/adminHeader';
 import { NoData } from '@/components/ui/Admin/Element/NoData';
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 
@@ -46,7 +46,7 @@ export default function SalesforceOrgsPage() {
   return (
     <div>
       <div className='relative px-4 py-4 bg-white'>
-        <AdminHeader title='Salesforce organizations' linkText='' description='Manage and monitor Salesforce orgs connected to Slack' bgColor='bg-white' buttonShow={false}/>
+        <AdminHeader title='Salesforce organizations' linkText='' description='Manage and monitor Salesforce orgs connected to Slack' bgColor='bg-white' buttonShow={false} />
         <button className='absolute top-8 right-10 min-w-45 h-9 px-1 py-1 border border-gray-400 hover:bg-gray-100 rounded-lg cursor-pointer font-bold text-[14px]'>
           Connect Salesforce Org
         </button>

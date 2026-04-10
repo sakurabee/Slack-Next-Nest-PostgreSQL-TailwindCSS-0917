@@ -10,8 +10,8 @@ export default function ChannelsTab() {
 
     return (
         <>
-            <p className="text-xs text-gray-400 mb-3">Last updated 3 days ago</p>
-            <div className="flex items-center justify-between mb-3">
+            <p className="text-xs px-10 pt-5 text-gray-400 mb-3">Last updated 3 days ago</p>
+            <div className=" px-10 flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3 text-sm">
                     <span className="text-gray-600">{channels.length} channels</span>
                     <button className="text-green-700 hover:underline">Export CSV</button>
@@ -32,7 +32,7 @@ export default function ChannelsTab() {
                     </div>
                 </div>
             </div>
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
+            <div className="border px-10 border-gray-200 rounded-lg overflow-hidden">
                 <table className="w-full text-sm">
                     <thead className="bg-white border-b border-gray-200">
                         <tr>

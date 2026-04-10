@@ -3,14 +3,14 @@
 import { useState } from 'react';
 import { ChevronDown, Search, Info } from 'lucide-react';
 
-export default function MembersTab({ memberName }: { memberName: string }) {
+export default function MembersTab({ memberName }: { memberName?: string }) {
     const [memberSearch, setMemberSearch] = useState('');
-    const visible = memberName.toLowerCase().includes(memberSearch.toLowerCase());
+    const visible = (memberName ?? '').toLowerCase().includes(memberSearch.toLowerCase());
 
     return (
         <>
-            <p className="text-xs text-gray-400 mb-3">Last updated 5 hours ago</p>
-            <div className="flex items-center justify-between mb-3">
+            <p className="text-xs px-10 pt-10 text-gray-400 mb-3">Last updated 5 hours ago</p>
+            <div className="flex px-10 items-center justify-between mb-3">
                 <div className="flex items-center gap-3 text-sm">
                     <span className="text-gray-600">1 member</span>
                     <button className="text-green-700 hover:underline">Export CSV</button>
@@ -28,7 +28,7 @@ export default function MembersTab({ memberName }: { memberName: string }) {
                     </div>
                 </div>
             </div>
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
+            <div className="border px-10 border-gray-200 rounded-lg overflow-hidden">
                 <table className="w-full text-sm">
                     <thead className="bg-white border-b border-gray-200">
                         <tr>

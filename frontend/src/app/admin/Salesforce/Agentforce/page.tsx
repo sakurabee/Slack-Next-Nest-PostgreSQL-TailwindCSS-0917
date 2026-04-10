@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader';
+import { AdminHeader } from '@/components/Layout/admin/adminHeader';
 import { NoData } from '@/components/ui/Admin/Element/NoData';
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 
@@ -99,7 +99,7 @@ export default function AgentforcePage() {
           <tbody>
             <tr>
               <td colSpan={config.columns.length}>
-                <NoData img_url={config.img_url} emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} emptyLink='Learn how to set up Agentforce'/>
+                <NoData img_url={config.img_url} emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} emptyLink='Learn how to set up Agentforce' />
               </td>
             </tr>
           </tbody>

@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useAuth } from '@/hooks/useAuth';
 
-import { AdminHeader } from "@/components/ui/Admin/Element/AdminHeader"
+import { AdminHeader } from "@/components/Layout/admin/adminHeader"
 import { SplitTable } from "@/components/ui/Admin/Element/SplitTable"
 import { TableSearch } from "@/components/ui/Admin/Element/TableSearch"
 
@@ -24,7 +24,7 @@ export default function Roles() {
   );
   console.log(members);
 
-  const users = [
+  const roles = [
     {
       type: "Legacy",
       name: "Channel Email Admin",
@@ -36,8 +36,8 @@ export default function Roles() {
       description: "Manages connections to Salesforce orgs",
     },
     {
-      type: "Workflow Admin",
-      name: "System",
+      type: "System",
+      name: "Workflow Admin",
       description: "Can view and manage published workflows in the admin dashboard",
     },
   ];
@@ -51,7 +51,7 @@ export default function Roles() {
       <TableSearch memberCount={3} label="role" />
       <div className="bg-white px-8">
         <SplitTable
-          data={users}
+          data={roles}
           leftColumn={{
             key: "name",
             title: "Name",

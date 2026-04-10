@@ -2,12 +2,13 @@
 
 import { useAuth } from '@/hooks/useAuth';
 import { UserAvatar, Divider } from './AdminUI';
+import { resolveMediaUrl } from '@/lib/utils';
 
 export function BillingContactsTab() {
   const { user } = useAuth();
   const email    = user?.email || '';
   const username = user?.name  || '';
-  const avatar   = user?.avatar || null;
+  const avatar   = resolveMediaUrl(user?.avatar) || null;
 
   return (
     <div className="space-y-5 py-2">

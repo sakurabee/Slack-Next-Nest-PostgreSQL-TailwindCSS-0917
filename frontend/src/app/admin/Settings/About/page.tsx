@@ -19,7 +19,7 @@ export default function AboutWorkspacePage() {
   const [tab, setTab] = useState<AboutTab>('overview');
 
   return (
-    <div className="px-8 py-6 max-w-3xl">
+    <div className="px-8 py-6 max-w-3xl mx-auto">
       <div className="flex items-center gap-2 mb-4">
         <Info size={20} className="text-gray-500" />
         <h1 className="text-2xl font-bold text-gray-900">About This Workspace</h1>

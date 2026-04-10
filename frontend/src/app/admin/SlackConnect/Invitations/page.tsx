@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader';
+import { AdminHeader } from '@/components/Layout/admin/adminHeader';
 import { NoData } from '@/components/ui/Admin/Element/NoData';
 
 type TabType =
@@ -81,7 +81,7 @@ export default function SlackConnectInvitationsPage() {
   return (
     <div>
       <div className='p-4 bg-white'>
-        <AdminHeader title='Invitations' description='Manage and review Slack Connect invitation requests from members of your workspace.' buttonShow={false} bgColor='bg-white'/>
+        <AdminHeader title='Invitations' description='Manage and review Slack Connect invitation requests from members of your workspace.' buttonShow={false} bgColor='bg-white' />
       </div>
 
       {/* Tabs */}
@@ -143,7 +143,7 @@ export default function SlackConnectInvitationsPage() {
           <tbody>
             <tr>
               <td colSpan={7}>
-                <NoData img_url='/images/admin/invitations.svg' emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc}/>
+                <NoData img_url='/images/admin/invitations.svg' emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} />
               </td>
             </tr>
           </tbody>

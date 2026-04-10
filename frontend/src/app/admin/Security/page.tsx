@@ -1,24 +1,32 @@
 'use client';
 
-import SecurityDeviceSettings from "@/components/ui/Admin/Element/SecurityDeviceSettings";
-import SecuritySettingsRow from "@/components/ui/Admin/Element/SecuritySettingsRow";
-
+import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import SecurityDeviceSettings from '@/components/ui/Admin/Element/SecurityDeviceSettings';
+import SecuritySettingsRow from '@/components/ui/Admin/Element/SecuritySettingsRow';
 
 export default function SecuritySettingsPage() {
   return (
-    <div className="px-8 py-8 font-sans">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Security Settings</h1>
+    <div className="flex justify-center">
+      <div className="flex flex-col h-full bg-white font-sans">
+        <AdminHeader
+          title="Security"
+          description="Manage sign-in settings and device access controls for your workspace."
+          buttonShow={false}
+        />
+        <div className="px-8 py-6 max-w-4xl">
+          <h2 className="text-[15px] font-semibold text-gray-900 mb-1">Sign in Settings</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Choose how you want to secure users' sign in experience.
+          </p>
+          <SecuritySettingsRow />
 
-      {/* Sign in Settings */}
-      <h2 className="text-base font-semibold text-gray-900 mb-1">Sign in Settings</h2>
-      <p className="text-sm text-gray-500 mb-4">Choose how you want to secure users' sign in experience.</p>
-
-      <SecuritySettingsRow />
-
-      {/* Device Settings */}
-      <h2 className="text-base font-semibold text-gray-900 mb-1">Device Settings</h2>
-      <p className="text-sm text-gray-500 mb-4">Configure settings for access to Slack and files from unmanaged devices.</p>
-      <SecurityDeviceSettings />
+          <h2 className="text-[15px] font-semibold text-gray-900 mt-8 mb-1">Device Settings</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Configure settings for access to Slack and files from unmanaged devices.
+          </p>
+          <SecurityDeviceSettings />
+        </div>
+      </div>
     </div>
   );
 }

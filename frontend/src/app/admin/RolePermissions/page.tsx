@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader'
+import { AdminHeader } from '@/components/Layout/admin/adminHeader'
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 import { SplitTable } from '@/components/ui/Admin/Element/SplitTable';
 
-const users = [
+const permissions = [
   {
     permissions: "Add and edit custom emoji",
     col_1: 'false',
@@ -41,13 +41,13 @@ export default function RolePermissionsPage() {
     <div>
       <div className="bg-white p-3 w-full">
         <AdminHeader title='Account Types' description='Below you can seet the permissions for each of the basic Slack account types.'
-          bgColor='bg-white' linkText='Learn more'  buttonShow={false}/>
+          linkText='Learn more' buttonShow={false} />
 
       </div>
       <TableSearch memberCount={27} label='permission' />
       <div className='w-full h-full bg-white px-8'>
         <SplitTable
-          data={users}
+          data={permissions}
           leftColumn={{
             key: "permissions",
             title: "Permissions",
