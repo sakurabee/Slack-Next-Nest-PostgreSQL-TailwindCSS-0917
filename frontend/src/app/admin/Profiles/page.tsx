@@ -3,7 +3,7 @@
 import { AdminHeader } from "@/components/ui/Admin/Element/AdminHeader";
 import FieldRow from "@/components/ui/Admin/Element/FieldRow";
 import SectionCard from "@/components/ui/Admin/Element/SectionCard";
-import { Button } from "@/components/ui/Admin/Element/Button";
+import {  Button } from "@/components/ui/Admin/Element/Button";
 
 const sections = [
   {
@@ -60,9 +60,8 @@ const sections = [
 export default function ProfilesPage() {
   return (
     <div className="m-auto max-w-4xl">
-      <div className='flex justify-between px-6 pt-6 pb-5'>
-        <h1 className="text-3xl font-bold text-gray-900">Configure Profile</h1>
-        <Button className="bg-gray-400 hover:bg-gray-400">Publish Changes</Button>
+      <div className='flex justify-between pt-6 pb-5'>
+        <AdminHeader title="Configure Profile" buttonLabel="Publish Changes"/>
       </div>
 
       <div className="px-6 py-8">
@@ -94,7 +93,7 @@ export default function ProfilesPage() {
         ))}
 
         <div className="flex justify-end">
-          <Button className="bg-gray-400 hover:bg-gray-400">Publish Changes</Button>
+          <Button>Publish Changes</Button>
         </div>
 
       </div>
