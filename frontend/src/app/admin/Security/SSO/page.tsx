@@ -1,50 +1,48 @@
 'use client';
 
+import AuthList from "@/components/ui/Admin/Element/AuthList";
+
+
 const rows = [
   {
-    label: 'Sign in with Slack',
-    status: 'Enabled',
-    desc: 'Members can sign in using their Slack credentials.',
+    label: 'Google Auth',
+    lines: ["Members can sign in with their Google account",
+      "Sync email addresses and display names"],
     action: 'Edit',
   },
   {
-    label: 'SAML authentication',
-    status: 'Not configured',
-    desc: 'Connect an identity provider to enable SAML-based single sign-on.',
-    action: 'Configure',
-  },
-  {
-    label: 'Google OAuth',
-    status: 'Disabled',
-    desc: 'Allow members to sign in with their Google account.',
+    label: 'An identity provider or custom SAML',
+    lines: ["Members can sign in through SSO",
+      "Sync additional profile fields, including custom ones you’ve created",
+      "Automatically provision and use rule-based access in your identity provider"],
     action: 'Edit',
   },
 ];
 
 export default function SSOPage() {
   return (
-    <div className="px-8 py-8 max-w-4xl">
+    <div className="px-8 py-8 font-sans flex flex-col gap-4">
       <h1 className="text-2xl font-bold text-gray-900 mb-6">SSO & Authentication</h1>
 
-      <h2 className="text-base font-semibold text-gray-900 mb-1">Authentication methods</h2>
-      <p className="text-sm text-gray-500 mb-4">
-        Configure how members authenticate to your workspace.
-      </p>
+      <div className="flex gap-3 text-sm bg-[#f5edc9] rounded-xl p-3">
+        <div>
+          <img src="/alert.svg" alt="Alert!!!" width={22} height={22} />
+        </div>
+        <div>
+          <p><strong>Re-authentication is required to set up SSO.</strong></p>
+          <p>To help maintain security, you will be prompted to re-authenticate before you configure your authentication provider.</p>
+        </div>
+      </div>
 
-      <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
+      <h2 className="text-base font-semibold text-gray-900 mb-1">Choose an authentication method</h2>
+
+      <div className="bg-white ">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-start justify-between px-5 py-4 gap-4">
-            <div className="w-56 shrink-0">
-              <p className="text-sm font-medium text-gray-900">{row.label}</p>
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-medium text-gray-900">{row.status}</p>
-              <p className="text-sm text-gray-500">{row.desc}</p>
-            </div>
-            <button className="shrink-0 px-3 py-1.5 border border-gray-300 text-sm rounded-md text-gray-700 hover:bg-gray-50">
-              {row.action}
-            </button>
-          </div>
+          <AuthList
+            label = {row.label}
+            lines = {row.lines}
+            action = {row.action}
+          />
         ))}
       </div>
     </div>

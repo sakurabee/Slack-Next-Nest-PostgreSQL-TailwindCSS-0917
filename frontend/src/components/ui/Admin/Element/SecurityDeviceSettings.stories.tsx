@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import SecurityDeviceSettings from "./SecurityDeviceSettings";
 
 const meta: Meta<typeof SecurityDeviceSettings> = {
-  title: "Components/SecurityDeviceSettings",
+  title: "Components/ui/admin/element/SecurityDeviceSettings",
   component: SecurityDeviceSettings,
   tags: ["autodocs"],
   parameters: {
