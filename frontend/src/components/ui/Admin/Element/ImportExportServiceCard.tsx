@@ -20,8 +20,8 @@ export default function ImportExportServiceCard({ title, description, src }: Pro
         </div>
       </div>
 
-      <button className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
-        Import
+      <button className="flex  bg-green-600 text-white text-sm justify-center font-bold w-35 px-2 py-2 rounded-md hover:bg-green-700">
+        <img src="/import-white.svg" alt="" width={25} height={25} />Import
       </button>
     </div>
   );
