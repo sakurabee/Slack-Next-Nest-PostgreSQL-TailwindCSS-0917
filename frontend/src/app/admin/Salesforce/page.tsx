@@ -73,11 +73,11 @@ export default function SalesforceOrgsPage() {
           <tbody>
             <tr>
               <td colSpan={config.columns.length}>
+                <NoData imgShow={false} img_url='' emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} emptyDesc1={config.emptyDesc1} emptyButton='Get started'/>
               </td>
             </tr>
           </tbody>
         </table>
-                <NoData imgShow={false} img_url='' emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} emptyDesc1={config.emptyDesc1} emptyButton='Get started'/>
       </div>
     </div>
   );
