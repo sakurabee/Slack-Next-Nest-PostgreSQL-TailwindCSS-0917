@@ -14,7 +14,7 @@ const SIDEBAR_ITEMS = [
     { label: 'Workflow steps, triggers, & integrations' },
     { label: 'Workflows' },
     { label: 'Recommended Apps' },
-    { label: 'Custom Integrations' },
+    { label: 'Custom Inte   grations' },
     { label: 'Deactivated Apps' },
     { label: 'Connected Accounts' },
     { label: 'Muted Apps' },
@@ -86,7 +86,7 @@ export default function IntegrationsPage() {
             <div className="flex flex-1 pt-25 pl-10 overflow-hidden">
                 {/* Left sidebar */}
                 <aside className="w-[225px]  mr-10  border-gray-200  shrink-0 overflow-y-auto">
-                    <p className="px-2 text-[18px] font-[Slack-Lato Slack-Fractions appleLogo sans-serif] font-bold text-gray-500 tracking-wide ">Manage</p>
+                    <p className="px-2 text-[18px] font-[Slack-Lato Slack-Fractions appleLogo sans-serif] font-bold text-gray-700 tracking-wide ">Manage</p>
                     {SIDEBAR_ITEMS.map((item) => (
                         <button
                             key={item.label}
