@@ -51,8 +51,9 @@ export default function SalesforceOrgsPage() {
           Connect Salesforce Org
         </button>
       </div>
-
-      <TableSearch label={config.countText} searchPlaceholder='Filter by name'/>
+      <div className='px-4'>
+        <TableSearch label={config.countText} searchPlaceholder='Filter by name'/>
+      </div>
 
       {/* Table */}
       <div className="bg-white border-b pl-10 border-white overflow-hidden">
