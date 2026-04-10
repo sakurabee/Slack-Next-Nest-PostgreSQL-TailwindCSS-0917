@@ -3,6 +3,7 @@
 import { useAuth } from '@/hooks/useAuth';
 import { UserAvatar } from './AdminUI';
 import type { MemberChange } from '../../../../types/billing.types';
+import { resolveMediaUrl } from '@/lib/utils';
 
 export function BillingMemberChangesTab() {
   const { user } = useAuth();
@@ -12,7 +13,7 @@ export function BillingMemberChangesTab() {
       id: '1',
       date: 'April 8, 2026',
       username: user?.name   || '',
-      avatar:   user?.avatar || null,
+      avatar:   resolveMediaUrl(user?.avatar) || null,
       action:      'joined the workspace',
       accountType: 'regular account',
     },
