@@ -19,7 +19,7 @@ const AnalyticsContent: Record<AnalyticsTab, React.ReactNode> = {
 
 export default function AnalyticsPage() {
     const { user } = useAuth();
-    // const    memberName = user?.display_name || user?.name || 'User';
+    // const     memberName = user?.display_name || user?.name || 'User';
     const [tabview,setTabview] = useState<AnalyticsTab>('overview')
 
     return (
