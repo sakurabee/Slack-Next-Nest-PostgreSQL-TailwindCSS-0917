@@ -26,7 +26,7 @@ export default function DeprecationsPage() {
   );
 
   return (
-    <div className="px-8 py-6 max-w-4xl">
+    <div className="px-8 h-[450px] py-6 max-w-4xl mx-auto ">
       <h1 className="text-2xl font-bold text-gray-900 mb-4">
         Apps &amp; Custom Integrations Impacted by Deprecations
       </h1>

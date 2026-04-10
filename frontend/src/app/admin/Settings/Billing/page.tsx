@@ -27,7 +27,7 @@ export default function BillingPage() {
   };
 
   return (
-    <div className="px-8 py-6 max-w-4xl">
+    <div className="px-8 py-6 max-w-4xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
         <CreditCard size={20} className="text-[#1a7a4a]" />

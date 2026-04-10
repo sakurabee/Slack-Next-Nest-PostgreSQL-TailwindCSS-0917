@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { UserAvatar, SortSelect, SearchInput } from './AdminUI';
 import { ADMIN_SORT_OPTIONS } from '../../../../temp/about.constants';
 import type { AdminSortOption } from '../../../../temp/about.constants';
+import { resolveMediaUrl } from '@/lib/utils';
 
 export function AboutAdminsTab() {
   const { user } = useAuth();
@@ -16,7 +17,7 @@ export function AboutAdminsTab() {
       id:     '1',
       name:   user?.name  || '',
       email:  user?.email || '',
-      avatar: user?.avatar || null,
+      avatar: resolveMediaUrl(user?.avatar) || null,
       role:   'Primary Owner',
     },
   ], [user]);

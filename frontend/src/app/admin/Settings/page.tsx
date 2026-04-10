@@ -24,7 +24,7 @@ export default function SettingsPermissionsPage() {
   const workspaceName = user?.display_name || user?.name || 'your workspace';
 
   return (
-    <div className="px-8 py-6 max-w-4xl">
+    <div className="px-8 py-6 max-w-4xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">

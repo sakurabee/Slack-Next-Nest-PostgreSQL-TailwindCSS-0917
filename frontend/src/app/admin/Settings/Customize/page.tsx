@@ -22,7 +22,7 @@ export default function CustomizePage() {
   const [tab, setTab] = useState<CustomizeTab>('emoji');
 
   return (
-    <div className="px-8 py-6 max-w-4xl">
+    <div className="px-8 py-6 max-w-4xl mx-auto">
       <h1 className="text-2xl font-bold text-gray-900 mb-2">Customize Your Workspace</h1>
       <p className="text-sm text-gray-600 mb-6">
         Use these settings to make Slack your own. Let your imagination run wild and free! As an
