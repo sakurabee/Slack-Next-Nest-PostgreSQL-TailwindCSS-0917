@@ -14,7 +14,7 @@ const SIDEBAR_ITEMS = [
     { label: 'Workflow steps, triggers, & integrations' },
     { label: 'Workflows' },
     { label: 'Recommended Apps' },
-    { label: 'Custom Integrations' },
+    { label: 'Custom Inte   grations' },
     { label: 'Deactivated Apps' },
     { label: 'Connected Accounts' },
     { label: 'Muted Apps' },
@@ -86,7 +86,7 @@ export default function IntegrationsPage() {
             <div className="flex flex-1 pt-25 pl-10 overflow-hidden">
                 {/* Left sidebar */}
                 <aside className="w-[225px]  mr-10  border-gray-200  shrink-0 overflow-y-auto">
-                    <p className="px-2 text-[18px] font-[Slack-Lato Slack-Fractions appleLogo sans-serif] font-bold text-gray-500 tracking-wide ">Manage</p>
+                    <p className="px-2 text-[18px] font-[Slack-Lato Slack-Fractions appleLogo sans-serif] font-bold text-gray-700 tracking-wide ">Manage</p>
                     {SIDEBAR_ITEMS.map((item) => (
                         <button
                             key={item.label}
@@ -102,16 +102,18 @@ export default function IntegrationsPage() {
                 </aside>
 
                 {/* Main content */}
-                <main className="flex-1 overflow-y-auto px-8 py-6">
-                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Installed apps</h1>
-                    <p className="text-sm text-gray-500 mb-4">
-                        Manage the apps and services that are available to people in your organization.{' '}
-                        <a href="#" className="text-blue-600 hover:underline">Learn more</a>
-                    </p>
+                <main className="flex-1 overflow-y-auto pr-10">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900 mb-1">Installed apps</h1>
+                        <p className="text-sm text-gray-500 mb-15">
+                            Manage the apps and services that are available to people in your organization.{' '}
+                            <a href="#" className="text-blue-600 hover:underline">Learn more</a>
+                        </p>
+                    </div>
 
                     {/* PRO banner */}
-                    <div className="flex items-center gap-3 bg-gray-100 rounded-md px-4 py-3 mb-6 text-sm text-gray-700">
-                        <span className="bg-purple-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">PRO</span>
+                    <div className="flex border border-gray-300  gap-3 w-full h-[48px] bg-[#F4EDE4] rounded-xl px-4 py-3 mb-6 text-sm text-gray-700">
+                        <span className="bg-[#83388A] h-4 flex items-center mt-0.5 text-white text-[11px] font-bold px-1.5 rounded">PRO</span>
                         <span>
                             Adding unlimited apps, including AI apps, is a paid feature available with your free trial through{' '}
                             <strong>April 26th.</strong>{' '}
@@ -122,24 +124,24 @@ export default function IntegrationsPage() {
                     {/* Filters */}
                     <div className="flex items-end gap-4 mb-4">
                         <div>
-                            <label className="block text-xs text-gray-600 mb-1">Description includes</label>
+                            <label className="block text-[16px] text-gray-900 font-bold mb-1">Description includes</label>
                             <div className="relative">
-                                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-700" />
                                 <input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="e.g. GitHub"
-                                    className="pl-8 pr-3 py-1.5 border border-gray-300 rounded-md text-sm w-52 focus:outline-none focus:ring-1 focus:ring-gray-400"
+                                    className="pl-8 pr-3 py-1.5 border border-gray-500 rounded-md text-sm w-61 h-9 focus:outline-none focus:ring-1 focus:ring-gray-400"
                                 />
                             </div>
                         </div>
                         <div>
-                            <label className="block text-xs text-gray-600 mb-1">Access type</label>
+                            <label className="block text-[16px] text-gray-900 font-bold mb-1">Access type</label>
                             <div className="relative">
                                 <select
                                     value={accessType}
                                     onChange={(e) => setAccessType(e.target.value)}
-                                    className="appearance-none pl-3 pr-8 py-1.5 border border-gray-300 rounded-md text-sm w-36 focus:outline-none focus:ring-1 focus:ring-gray-400 bg-white"
+                                    className="appearance-none pl-3 pr-8 py-1.5 border border-gray-500 rounded-md text-sm w-40 h-9 focus:outline-none focus:ring-1 focus:ring-gray-400 bg-white"
                                 >
                                     <option>All</option>
                                     <option>Public</option>
@@ -149,12 +151,12 @@ export default function IntegrationsPage() {
                             </div>
                         </div>
                         <div>
-                            <label className="block text-xs text-gray-600 mb-1">Installed by</label>
+                            <label className="block text-[16px] text-gray-900 font-bold mb-1">Installed by</label>
                             <div className="relative">
                                 <select
                                     value={installedBy}
                                     onChange={(e) => setInstalledBy(e.target.value)}
-                                    className="appearance-none pl-3 pr-8 py-1.5 border border-gray-300 rounded-md text-sm w-36 focus:outline-none focus:ring-1 focus:ring-gray-400 bg-white"
+                                    className="appearance-none pl-3 pr-8 py-1.5 border border-gray-500 rounded-md text-sm w-40 h-9 focus:outline-none focus:ring-1 focus:ring-gray-400 bg-white"
                                 >
                                     <option>Anyone</option>
                                     <option>Me</option>
@@ -166,7 +168,7 @@ export default function IntegrationsPage() {
 
                     {/* Table */}
                     <div className="border-t border-gray-200">
-                        <div className="grid grid-cols-[1fr_120px_180px] py-2 px-2 text-xs font-medium text-gray-600 border-b border-gray-200">
+                        <div className="grid grid-cols-[2fr_1fr_1fr] py-2 px-2 text-xs font-bold text-gray-800 border-b border-gray-200">
                             <span>Name</span>
                             <span>Steps</span>
                             <span>Date steps added</span>
