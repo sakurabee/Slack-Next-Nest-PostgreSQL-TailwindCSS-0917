@@ -202,3 +202,80 @@ export function AdminTabShell({ tabs, active, onChange, children }: AdminTabShel
     </div>
   );
 }
+
+// ── Sort select ───────────────────────────────────────────────────────────────
+// Labeled native select with chevron. Used by: AboutAdminsTab, and any sortable list.
+
+const CHEVRON_STYLE: React.CSSProperties = {
+  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E")`,
+  backgroundRepeat: 'no-repeat',
+  backgroundPosition: 'right 8px center',
+};
+
+type SortSelectProps = {
+  label?: string;
+  options: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+};
+
+export function SortSelect({ label = 'Sort by', options, value, onChange }: SortSelectProps) {
+  return (
+    <div>
+      {label && <p className="text-xs text-gray-600 mb-1">{label}</p>}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-800 bg-white appearance-none pr-7 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400"
+        style={CHEVRON_STYLE}
+      >
+        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+    </div>
+  );
+}
+
+// ── Search input (rounded pill style) ────────────────────────────────────────
+// Used by: AboutAdminsTab, AutomatedMessagesTab, and any searchable list.
+
+type SearchInputProps = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  className?: string;
+};
+
+export function SearchInput({ value, onChange, placeholder = 'Search...', className }: SearchInputProps) {
+  return (
+    <div className={cn('relative', className)}>
+      {/* inline SVG to avoid lucide import in AdminUI */}
+      <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+      </svg>
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={cn(
+          'w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-full text-sm',
+          'focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400'
+        )}
+      />
+    </div>
+  );
+}
+
+// ── Retention item (left-bordered block) ─────────────────────────────────────
+// Used by: AboutRetentionTab. Renders a bold title + body inside a left-bar block.
+
+type RetentionItemProps = { title: string; body: string };
+
+export function RetentionItem({ title, body }: RetentionItemProps) {
+  return (
+    <div>
+      <p className="text-sm font-bold text-gray-900 mb-0.5">{title}</p>
+      <p className="text-sm text-gray-700 leading-relaxed">{body}</p>
+    </div>
+  );
+}
