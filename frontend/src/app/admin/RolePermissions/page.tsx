@@ -5,7 +5,7 @@ import { AdminHeader } from '@/components/Layout/admin/adminHeader'
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 import { SplitTable } from '@/components/ui/Admin/Element/SplitTable';
 
-const users = [
+const permissions = [
   {
     permissions: "Add and edit custom emoji",
     col_1: 'false',
@@ -47,7 +47,7 @@ export default function RolePermissionsPage() {
       <TableSearch memberCount={27} label='permission' />
       <div className='w-full h-full bg-white px-8'>
         <SplitTable
-          data={users}
+          data={permissions}
           leftColumn={{
             key: "permissions",
             title: "Permissions",

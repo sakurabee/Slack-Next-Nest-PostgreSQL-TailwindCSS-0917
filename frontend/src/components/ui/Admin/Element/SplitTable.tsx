@@ -39,9 +39,6 @@ export function SplitTable<T>({
                 <td className="px-3 py-2 border-b border-gray-200">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      {!leftColumn.render && (
-                        <div className="w-6 h-6 rounded-md bg-[#4a154b]" />
-                      )}
                       <span className="font-medium">
                         {leftColumn.render
                           ? leftColumn.render(row)
