@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { COUNTRIES } from './billing.constants';
-import { GreenButton, FormField, Divider, inputCls } from './AdminUI';
+import { GreenButton, FormField, Divider, inputCls, RadioOption, Checkbox } from './AdminUI';
 import type { PurchaseRole } from './billing.types';
 
 export function BillingSettingsTab() {
@@ -59,36 +59,25 @@ export function BillingSettingsTab() {
             { value: 'any',    label: 'Any Full Member of this workspace' },
             { value: 'owners', label: 'Only Workspace Owners' },
           ] as const).map(({ value, label }) => (
-            <label key={value} className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name="purchaseRole"
-                checked={purchaseRole === value}
-                onChange={() => setPurchaseRole(value)}
-                className="accent-blue-600 w-4 h-4"
-              />
-              <span className="text-sm text-gray-800">{label}</span>
-            </label>
+            <RadioOption
+              key={value}
+              name="purchaseRole"
+              value={value}
+              checked={purchaseRole === value}
+              onChange={() => setPurchaseRole(value)}
+              label={label}
+            />
           ))}
         </div>
 
         <div className="space-y-1">
           <p className="text-sm font-semibold text-gray-800">Free trial enrollment</p>
-          <label className="flex items-start gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={freeTrial}
-              onChange={(e) => setFreeTrial(e.target.checked)}
-              className="accent-[#1a7a4a] w-4 h-4 mt-0.5 shrink-0"
-            />
-            <div>
-              <p className="text-sm text-gray-800">Allow free trials to start automatically</p>
-              <p className="text-xs text-gray-500 leading-relaxed">
-                Slack occasionally provides free trials to teams we believe would benefit from
-                premium features. You won&apos;t be charged when the trial ends.
-              </p>
-            </div>
-          </label>
+          <Checkbox
+            checked={freeTrial}
+            onChange={setFreeTrial}
+            label="Allow free trials to start automatically"
+            description="Slack occasionally provides free trials to teams we believe would benefit from premium features. You won't be charged when the trial ends."
+          />
         </div>
 
         <GreenButton>Save Settings</GreenButton>

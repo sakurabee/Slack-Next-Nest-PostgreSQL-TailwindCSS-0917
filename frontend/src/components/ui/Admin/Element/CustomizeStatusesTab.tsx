@@ -1,12 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  CLEAR_OPTIONS,
-  INITIAL_STATUSES,
-  SELECT_CHEVRON_STYLE,
-  STATUS_TIPS,
-} from './customize.constants';
+import { NativeSelect, GrayButton } from './AdminUI';
+import { CLEAR_OPTIONS, INITIAL_STATUSES, STATUS_TIPS } from './customize.constants';
 import type { StatusRow } from './customize.types';
 
 export function CustomizeStatusesTab() {
@@ -48,23 +44,19 @@ export function CustomizeStatusesTab() {
                   className="flex-1 text-sm text-gray-800 outline-none bg-transparent"
                 />
               </div>
-              <select
+              <NativeSelect
+                options={CLEAR_OPTIONS}
                 value={s.clearAfter}
                 onChange={(e) => updateField(s.id, 'clearAfter', e.target.value)}
-                className="border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-800 bg-white appearance-none pr-7 bg-no-repeat cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400"
-                style={SELECT_CHEVRON_STYLE}
-              >
-                {CLEAR_OPTIONS.map((opt: string) => <option key={opt} value={opt}>{opt}</option>)}
-              </select>
+                className="rounded-md py-2"
+              />
             </div>
           ))}
         </div>
       </div>
 
       <div className="flex justify-end">
-        <button className="px-5 py-2 text-sm bg-gray-200 hover:bg-gray-300 text-gray-700 rounded transition-colors font-medium">
-          Save
-        </button>
+        <GrayButton>Save</GrayButton>
       </div>
 
       <div>
