@@ -24,7 +24,7 @@ export default function SettingsPermissionsPage() {
   const workspaceName = user?.display_name || user?.name || 'your workspace';
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-white max-w-4xl  mx-auto w-full">
       <AdminHeader
         title="Settings & Permissions"
         description={`Adjust workspace-wide settings and preferences for ${workspaceName}.`}
@@ -33,7 +33,7 @@ export default function SettingsPermissionsPage() {
         buttonShow={false}
         secondaryActions={<GrayButton>Import/Export Data ▾</GrayButton>}
       />
-      <div className="px-8 py-6 max-w-4xl">
+      <div className="px-8 py-6 max-w-4xl mx-auto w-full">
         <AdminTabShell
           tabs={PERMISSIONS_TABS}
           active={tab}
