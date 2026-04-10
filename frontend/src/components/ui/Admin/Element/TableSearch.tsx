@@ -29,7 +29,7 @@ export function TableSearch({
   onSearchChange,
 }: Props) {
   return (
-    <div className="w-full flex items-center justify-between px-6 py-1 bg-[#f8f8f8]">
+    <div className="w-full flex items-center justify-between px-10 py-1 bg-[#f8f8f8]">
 
       {/* Left */}
       <div className="flex items-center gap-4 text-sm">
@@ -63,7 +63,7 @@ export function TableSearch({
         )}
 
         {/* Search */}
-        <div className="relative">
+        <div className="relative py-0.5">
           <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-900" />
 
           <input
@@ -73,8 +73,8 @@ export function TableSearch({
               "w-[220px] h-7",
               "pl-9 pr-3 py-2",
               "rounded-lg border bg-white border-gray-300",
-              "text-sm",
-              "focus:outline-none focus:ring-3 focus:ring-blue-200 focus:border-blue-500",
+              "text-sm","transition-all duration-200",
+              "focus:outline-none focus:ring-3 focus:ring-blue-200 focus:border-blue-800",
               "placeholder:text-gray-400"
             )}
           />

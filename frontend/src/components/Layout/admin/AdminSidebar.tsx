@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useEffect, useState } from 'react';
 import { api } from '@/services/api';
 import { resolveMediaUrl } from '@/lib/utils';
+import { ChevronLeft } from 'lucide-react';
 import {
   Home, Users, UserCircle, Grid, Link2, Cloud,
   BarChart2, Shield, Settings, ChevronDown, ExternalLink, Lock,
@@ -110,16 +111,24 @@ export default function AdminSidebar() {
   return (
     <aside className="w-[240px] shrink-0 bg-white border-r border-gray-200 flex flex-col h-screen overflow-hidden">
 
-        {/* Workspace logo / name */}
-        <div className="px-4 w-[full] h-[230px] pt-[40px] pb-[25px] flex items-center flex-col gap-2 mb-1">
-          <div className="w-[78px] h-[78px] rounded bg-linear-to-br from-green-400 to-teal-500 flex items-center justify-center">
-            <span className="text-white  font-bold text-6xl">S</span>
+      {/* ── Workspace header ── */}
+      <div className="px-4 pt-8 pb-5 flex flex-col items-center gap-2 border-b border-gray-100">
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt={displayName}
+            className="w-16 h-16 rounded-lg object-cover"
+          />
+        ) : (
+          <div className="w-16 h-16 rounded-lg bg-linear-to-br from-[#4a154b] to-[#7c3085] flex items-center justify-center shrink-0">
+            <span className="text-white font-bold text-3xl">{wsInitial}</span>
           </div>
-          <span className=" text-gray-800 text-[20px] font-bold truncate">
-            {displayName}
-          </span>
-          <Link href="/chat" className='text-[13px] text-gray-700 hover:text-gray-900 flex items-center gap-1' >Open in Slack<ExternalLink size={10}  /> </Link>
-        </div>
+        )}
+        <span className="text-[15px] font-bold text-gray-900 truncate max-w-[180px] text-center">
+          {displayName || displayName}
+        </span>
+        <span className="text-[12px] text-gray-500">Admin console</span>
+      </div>
 
       {/* ── Nav ── */}
       <nav className="flex-1 overflow-y-auto py-3 px-2">

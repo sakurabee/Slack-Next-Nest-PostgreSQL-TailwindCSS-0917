@@ -85,7 +85,7 @@ export default function PeoplePage() {
           Loading members…
         </div>
       ) : (
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 px-8 overflow-hidden">
           <SplitTable
             data={rows}
             leftColumn={{

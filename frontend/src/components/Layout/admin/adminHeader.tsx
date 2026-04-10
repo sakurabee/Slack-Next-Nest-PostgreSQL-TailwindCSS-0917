@@ -38,11 +38,11 @@ export function AdminHeader({
       {/* Left — title + description */}
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <h1 className="text-[22px] font-bold text-gray-900 leading-tight">{title}</h1>
+          <h1 className="text-[27px] font-bold text-gray-900 leading-tight">{title}</h1>
           {badge}
         </div>
         {description && (
-          <p className="mt-1 text-[14px] text-gray-500 leading-relaxed max-w-2xl">
+          <p className="mt-1 text-[15px] text-gray-600 leading-relaxed max-w-2xl">
             {description}
             {linkText && (
               <button
