@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { LuGauge } from 'react-icons/lu';
 import { useAuth } from '@/hooks/useAuth';
+import { AdminHeader } from '@/components/Layout/admin/adminHeader';
 import { TABS } from './components/data';
 import OverviewTab from './components/OverviewTab';
 import ChannelsTab from './components/ChannelsTab';

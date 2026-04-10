@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useState } from 'react';
-import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader'
+import { AdminHeader } from '@/components/Layout/admin/adminHeader'
 import { InviteTabs } from '@/components/ui/Admin/Element/InviteTabs'
 
 const TABS = ['Pending', 'Accepted', 'Invite Links'];
