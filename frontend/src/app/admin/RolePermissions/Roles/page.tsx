@@ -45,7 +45,8 @@ export default function Roles() {
   return (
     <>
       <div className="w-full bg-white">
-        <AdminHeader title="Roles" description="You can assign roles to members who need additional permissions, like taking administrative actions or viewing dashboards." />
+        <AdminHeader title="Roles" buttonShow={false}
+          description="You can assign roles to members who need additional permissions, like taking administrative actions or viewing dashboards." />
       </div>
       <TableSearch memberCount={3} label="role" />
       <div className="bg-white px-8">

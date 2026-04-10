@@ -41,7 +41,7 @@ export default function RolePermissionsPage() {
     <div>
       <div className="bg-white p-3 w-full">
         <AdminHeader title='Account Types' description='Below you can seet the permissions for each of the basic Slack account types.'
-          bgColor='bg-white' linkText='Learn more' />
+          bgColor='bg-white' linkText='Learn more'  buttonShow={false}/>
 
       </div>
       <TableSearch memberCount={27} label='permission' />

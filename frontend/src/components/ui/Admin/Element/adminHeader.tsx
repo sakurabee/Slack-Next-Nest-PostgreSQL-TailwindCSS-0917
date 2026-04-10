@@ -11,6 +11,7 @@ type AdminHeaderProps = {
   bgColor?: string;
   buttonLabel?: string;
   buttonIcon?: ReactNode;
+  buttonShow?: boolean;
   onButtonClick?: () => void;
 };
 
@@ -22,11 +23,12 @@ export function AdminHeader({
   bgColor,
   buttonLabel,
   buttonIcon,
+  buttonShow = true,
   onButtonClick,
 }: AdminHeaderProps) {
   return (
     <div className={`w-full ${bgColor} px-6 py-4 flex items-center justify-between`}>
-      
+
       {/* Left */}
       <div className="max-w-[70%]">
         <h1 className="text-3xl font-sans font-bold text-gray-800">
@@ -47,9 +49,10 @@ export function AdminHeader({
       </div>
 
       {/* Right */}
-      <Button icon={buttonIcon} onClick={onButtonClick}>
-        {buttonLabel}
-      </Button>
+      {buttonShow &&
+        <Button icon={buttonIcon} onClick={onButtonClick}>
+          {buttonLabel}
+        </Button>}
     </div>
   );
 }
