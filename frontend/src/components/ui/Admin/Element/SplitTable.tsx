@@ -23,10 +23,10 @@ export function SplitTable<T>({
     <div className="flex w-full bg-[#f8f8f8]">
 
       {/* LEFT TABLE */}
-      <div className="min-w-[350px] bg-white border-r border-gray-200">
+      <div className="min-w-[350px] bg-white">
         <table className="w-full text-sm">
           <thead>
-            <tr className="h-6.5">
+            <tr className="h-6.5 border-r border-gray-200">
               <th className="px-3 py-2 text-xs text-left text-blue-900 border-b border-gray-200">
                 {leftColumn.title}
               </th>
@@ -35,7 +35,7 @@ export function SplitTable<T>({
 
           <tbody>
             {data.map((row, i) => (
-              <tr key={i} className="h-[45px] hover:bg-gray-50">
+              <tr key={i} className="h-[45px] border-r border-gray-200 hover:bg-gray-50">
                 <td className="px-3 py-2 border-b border-gray-200">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
