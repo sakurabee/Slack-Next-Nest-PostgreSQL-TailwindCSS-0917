@@ -112,8 +112,8 @@ export default function AdminSidebar() {
                       <Link
                         key={s.href}
                         href={s.href}
-                        className={`block px-2 py-1 text-xs rounded transition-colors ${pathname === s.href
-                          ? 'text-gray-900 font-medium'
+                        className={`block px-2 py-1 text-[14px] rounded transition-colors ${pathname === s.href
+                          ? 'text-gray-900 font-bold'
                           : 'text-gray-500 hover:text-gray-800'
                           }`}
                       >

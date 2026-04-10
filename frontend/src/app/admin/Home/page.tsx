@@ -41,7 +41,7 @@ export default function AdminHomePage() {
   const name = user?.display_name || user?.name || 'there';
 
   return (
-    <div className="max-w-3xl mx-auto px-8 py-10">
+    <div className="w-full px-10 pt-[32px] pb-20">
       <h1 className="text-2xl font-bold text-gray-900 mb-6">Hey there {name}!</h1>
 
       <div className="space-y-3">
