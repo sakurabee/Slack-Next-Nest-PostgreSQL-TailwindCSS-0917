@@ -80,14 +80,12 @@ export default function AdminHomePage() {
 
       </div>
 
-      <div className='bg-white border h-[130px] border-gray-200 p-4 rounded-lg mb-10 
-      divide-y divide-gray-100 inset-ring-yellow-950 '>
+      <div className="bg-white border h-[130px] border-gray-200 p-4 rounded-lg mb-10 divide-y divide-gray-100">
   
           <Link
             key='Account Settings'
             href='/admin/Settings'
-            className="flex items-start w-auto hover:bg-gray-50 border border-white
-            m-1 hover:border-gray-300 rounded-lg gap-4 p-5 transition-colors group"
+            className="flex items-start w-auto hover:bg-gray-50 border border-white m-1 hover:border-gray-300 rounded-lg gap-4 p-5 transition-colors group"
           >
             <div className={` w-12 bg-blue-500 h-12 rounded-lg flex items-center justify-center shrink-0`}>
               <Settings size={20} className="text-white" />
