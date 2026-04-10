@@ -4,9 +4,9 @@ export default function ImportExportHeader() {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold flex items-center gap-2">
-        ⬆️ Import Data
+        <img src="/import_orange.svg" alt="" width={50} height={50} />  Import Data
       </h1>
-
+      
       <p className="mt-3">
         You can import data from other services or Slack workspaces into JeailDocker.
         To begin your import, select a service from the options below.
