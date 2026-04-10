@@ -1,6 +1,6 @@
 "use client";
 
- import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 // Admin Tools hover panel — shown when hovering the Admin button in the sidebar
 
@@ -22,7 +22,7 @@ const adminMenuItems = [
 
 
 export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Props) {
-    const router= useRouter();
+    const router = useRouter();
     return (
         <div className="w-[350px] p-3 font-sans rounded-xl bg-white shadow-2xl border border-gray-200 overflow-hidden py-3">
             {/* Header */}
@@ -33,7 +33,7 @@ export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Pr
 
             {/* Current plan row */}
             <div className="mx-3 mb-2 flex items-center justify-between rounded-lg px-1 py-2"
-                onClick={()=>router.push("/admin")}
+                onClick={() => router.push("/admin")}
             >
                 <div className="flex items-center gap-2">
                     <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#ffffff] shadow-lg">
@@ -53,7 +53,10 @@ export default function AdminToolsPanel({ onManageMembers, onEditWorkspace }: Pr
             <div className="my-1 border-t border-[#e2e2e2]" />
 
             {/* Static items */}
-            <button className="flex w-full items-center gap-2 px-4 py-1.5 text-[15px] font-medium text-[#1D1C1D] hover:bg-gray-100">
+            <button
+                onClick={() => router.push('/admin')}
+                className="flex w-full items-center gap-2 px-4 py-1.5 text-[15px] font-medium text-[#1D1C1D] hover:bg-gray-100"
+            >
                 <img src="/sidebar/workspace.svg" alt="" width={16} height={16} className="opacity-70" />
                 Workspace settings
             </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import ChannelDirectMessage from "@/components/ui/Channel/ChannelDirectMessage";
 import MoreActionPannel from "@/components/ui/Menu/MoreActionPannel";
 import AdminToolsPanel from "@/components/ui/Admin/AdminToolsPanel";
@@ -28,10 +28,9 @@ export function SidebarNav({ activeMenu, setActiveMenu, isWorkspaceAdmin, onMana
     const { sidebarPanel, openSidebarPanel, closeSidebarPanel } = usePanel();
     const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const adminHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const showTimer = useRef<ReturnType<typeof setTimeout> | null > (null)
+    const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const justClickedKey = useRef<MenuKey | null>(null);
-    const { useState } = require("react");
-    const [hoveredMenu, setHoveredMenu] = useState(null);
+    const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
     const [showAdmin, setShowAdmin] = useState(false);
     const hoverKeyRef = useRef<MenuKey | null>(null);
 
@@ -40,24 +39,24 @@ export function SidebarNav({ activeMenu, setActiveMenu, isWorkspaceAdmin, onMana
         if (hideTimer.current) clearTimeout(hideTimer.current);
         if (showTimer.current) clearTimeout(showTimer.current);
 
-        showTimer.current=setTimeout(()=>{
+        showTimer.current = setTimeout(() => {
             setHoveredMenu(key);
-        },1000)
-        
+        }, 1000)
+
     };
     const handleMouseLeave = (key?: MenuKey) => {
-    if (key && justClickedKey.current === key) {
-        justClickedKey.current = null;
-    }
+        if (key && justClickedKey.current === key) {
+            justClickedKey.current = null;
+        }
 
-    hoverKeyRef.current = null; // 
+        hoverKeyRef.current = null; // 
 
-    if (showTimer.current) clearTimeout(showTimer.current);
+        if (showTimer.current) clearTimeout(showTimer.current);
 
-    hideTimer.current = setTimeout(() => {
-        setHoveredMenu(null);
-    }, 100);
-};
+        hideTimer.current = setTimeout(() => {
+            setHoveredMenu(null);
+        }, 100);
+    };
 
     const renderPanel = (key: MenuKey) => {
         if (key === "dm") return <ChannelDirectMessage variant="dm" />;

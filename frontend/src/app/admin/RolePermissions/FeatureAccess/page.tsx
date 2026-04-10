@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader'
+import { AdminHeader } from '@/components/Layout/admin/adminHeader'
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 import { SplitTable } from '@/components/ui/Admin/Element/SplitTable';
 
@@ -35,7 +35,7 @@ export default function FeatureAccess() {
     <div>
       <div className="bg-white p-3 w-full">
         <AdminHeader title='Feature Access' description='Manage who in your organization has access to specific features.'
-          bgColor='bg-white' linkText='Learn more'  buttonShow={false}/>
+          bgColor='bg-white' linkText='Learn more' buttonShow={false} />
 
       </div>
       <TableSearch memberCount={1} label='feature' />
