@@ -90,10 +90,8 @@ export default function AdminHomePage() {
   }, []);
 
   return (
-    <div className="max-w-[960px] mx-auto px-8 py-10">
-
-      {/* Greeting */}
-      <div className="flex items-center gap-3 mb-6">
+    <div className="max-w-[1040px] mx-auto  px-8 py-10">
+      <div className='flex mb-2 items-center'>
         {avatarUrl ? (
           <img
             src={avatarUrl}

@@ -288,7 +288,7 @@ export function AdminTabShell({ tabs, active, onChange, children, maxTabWidth = 
         {tabs.map((tab) => (
           <button key={tab.value} onClick={() => onChange(tab.value)} title={tab.label}
             className={cn(
-              maxTabWidth, 'px-4 py-2 text-sm font-medium border -mb-px transition-colors',
+              maxTabWidth, 'px-4 py-3 text-sm font-medium border -mb-px transition-colors',
               'relative z-10 overflow-hidden text-ellipsis whitespace-nowrap',
               active === tab.value
                 ? 'border-gray-300 border-b-white bg-white text-gray-900 font-semibold rounded-t'

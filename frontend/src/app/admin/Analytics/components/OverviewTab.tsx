@@ -10,7 +10,7 @@ export default function OverviewTab() {
     const [activePeriod, setActivePeriod] = useState('Monthly');
 
     return (
-        <div className="border border-gray-200 rounded-lg">
+        <div className="border border-gray-200 rounded-lg ">
             {/* Toolbar */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
                 <span className="text-xs text-gray-400">Last updated 1 day ago</span>
