@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader';
+import { NoData } from '@/components/ui/Admin/Element/NoData';
+import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 
 type TabType = 'Needs Review';
 
@@ -18,7 +20,7 @@ type TabConfig = {
 
 const TAB_CONFIG: Record<TabType, TabConfig> = {
   'Needs Review': {
-    countText: '0 organizations',
+    countText: 'organization',
     emptyTitle: 'Connect Slack with Salesforce orgs',
     emptyDesc:
       "When you connect Slack to Salesforce your team can view, edit and get notified about Salesforce records — right in Slack.",
@@ -26,7 +28,7 @@ const TAB_CONFIG: Record<TabType, TabConfig> = {
       "Start by submitting a connection request to your Salesforce admin.",
     columns: [
       'Salesforce orgs ↕',
-      'Connection status ↕',
+      'Connection status',
       'URL ↕',
       'Envoronment ↕',
       'Automatic user account mapping ↕',
@@ -50,20 +52,7 @@ export default function SalesforceOrgsPage() {
         </button>
       </div>
 
-      {/* Toolbar */}
-      <div className="flex items-center justify-between bg-gray-100 px-10 py-1.75">
-        <span className="text-sm text-gray-800">{config.countText}</span>
-
-        <div className="flex items-center gap-2">
-          <div className="relative">
-            <Search size={10} className="absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input
-              placeholder="Filter by name"
-              className="pl-7 py-0.75 border border-gray-400 rounded-md text-[14px] bg-white w-52 focus:outline-4 focus:border-[#1264a3] focus:outline-[#b7d0e3]"
-            />
-          </div>
-        </div>
-      </div>
+      <TableSearch label={config.countText} searchPlaceholder='Filter by name'/>
 
       {/* Table */}
       <div className="bg-white border-b pl-10 border-white overflow-hidden">
@@ -84,25 +73,11 @@ export default function SalesforceOrgsPage() {
           <tbody>
             <tr>
               <td colSpan={config.columns.length}>
-                <div className="flex flex-col items-center justify-center text-center">
-                  <p className="font-semibold text-gray-900 mb-1 text-[18px]">
-                    {config.emptyTitle}
-                  </p>
-
-                  <p className="text-[15px] text-black opacity-90 max-w-110">
-                    {config.emptyDesc}
-                  </p>
-                  <p className="text-[15px] text-black opacity-90 max-w-105 my-5">
-                    {config.emptyDesc1}
-                  </p>
-                  <button className='h-9 px-3 py-1 border border-gray-400 hover:bg-gray-100 rounded-lg cursor-pointer font-bold text-[15px]'>
-                    Get Started
-                  </button>
-                </div>
               </td>
             </tr>
           </tbody>
         </table>
+                <NoData imgShow={false} img_url='' emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} emptyDesc1={config.emptyDesc1} emptyButton='Get started'/>
       </div>
     </div>
   );
