@@ -35,7 +35,7 @@ export default function FeatureAccess() {
     <div>
       <div className="bg-white p-3 w-full">
         <AdminHeader title='Feature Access' description='Manage who in your organization has access to specific features.'
-          bgColor='bg-white' linkText='Learn more' />
+          bgColor='bg-white' linkText='Learn more'  buttonShow={false}/>
 
       </div>
       <TableSearch memberCount={1} label='feature' />

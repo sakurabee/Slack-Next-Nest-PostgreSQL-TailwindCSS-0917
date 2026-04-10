@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Admin/Element/Button'
 export default function UserGroupsPage() {
   return (
     <div className="px-8 py-8 w-full">
-      <AdminHeader title='User Groups' bgColor="bg-[#f8f8f8]" />
+      <AdminHeader title='User Groups' buttonShow={false} bgColor="bg-[#f8f8f8]" />
 
       <div className="flex flex-col items-center justify-center py-48 text-center border-t border-t-gray-100">
 
