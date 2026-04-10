@@ -3,14 +3,16 @@
 type Props = {
   title: string;
   description: string;
-  icon: string;
+  src: string;
 };
 
-export default function ImportExportServiceCard({ title, description, icon }: Props) {
+export default function ImportExportServiceCard({ title, description, src }: Props) {
   return (
     <div className="flex items-center justify-between p-2 hover:bg-gray-50 transition">
       <div className="flex items-center gap-4">
-        <div className="text-3xl">{icon}</div>
+        <div className="text-3xl">
+          <img src={src} alt="image" width={60} height={60} />
+        </div>
 
         <div>
           <h3 className="font-semibold">{title}</h3>

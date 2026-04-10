@@ -9,13 +9,13 @@ export default function ImportSection() {
       <ImportExportServiceCard
         title="Slack"
         description="Import your message history and files from another Slack workspace."
-        icon="💬"
+        src="/slack.png"
       />
 
       <ImportExportServiceCard
         title="CSV/Text File"
         description="Import messages in a custom format (such as from a database)."
-        icon="📄"
+        src="/csv.png"
       />
     </div>
   );
