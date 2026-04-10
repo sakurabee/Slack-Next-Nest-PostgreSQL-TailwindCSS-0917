@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader';
+import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { NoData } from '@/components/ui/Admin/Element/NoData';
 
 type TabType =
   | 'Channel invitations'
@@ -79,11 +80,8 @@ export default function SlackConnectInvitationsPage() {
 
   return (
     <div>
-      <div className="px-6 pt-6 pb-10 bg-white">
-        <h1 className="text-3xl font-bold text-gray-900">Invitations</h1>
-        <div className="text-[15px] max-w-160">
-          Manage and review Slack Connect invitation requests from members of your workspace.
-        </div>
+      <div className='p-4 bg-white'>
+        <AdminHeader title='Invitations' description='Manage and review Slack Connect invitation requests from members of your workspace.' buttonShow={false} bgColor='bg-white' />
       </div>
 
       {/* Tabs */}
@@ -93,10 +91,9 @@ export default function SlackConnectInvitationsPage() {
             key={t}
             onClick={() => setTab(t)}
             className={`pb-2 pt-5 mr-6 text-[12px] cursor-pointer font-bold border-b-2 transition-colors
-              ${
-                tab === t
-                  ? 'border-[#1264A3]'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              ${tab === t
+                ? 'border-[#1264A3]'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
           >
             {t}
@@ -145,23 +142,7 @@ export default function SlackConnectInvitationsPage() {
           <tbody>
             <tr>
               <td colSpan={7}>
-                <div className="flex flex-col items-center justify-center text-center">
-                  <div className="mb-5">
-                    <img
-                      src="/images/admin/invitations.svg"
-                      alt=""
-                      className="w-40"
-                    />
-                  </div>
-
-                  <p className="font-semibold text-gray-900 mb-1 text-[18px]">
-                    {config.emptyTitle}
-                  </p>
-
-                  <p className="text-sm text-black max-w-85">
-                    {config.emptyDesc}
-                  </p>
-                </div>
+                <NoData img_url='/images/admin/invitations.svg' emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} />
               </td>
             </tr>
           </tbody>

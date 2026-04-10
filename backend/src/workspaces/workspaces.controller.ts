@@ -89,6 +89,12 @@ export class WorkspacesController {
         return { ok: true, isDuplicate: await this.workspacesService.isEmailInvited(id, email) };
     }
 
+    @Get(':id/members')
+    async getMembers(@Param('id', ParseIntPipe) id: number) {
+        const members = await this.workspacesService.getMembers(id);
+        return { ok: true, members: members.map(mapMember) };
+    }
+
     @Post(':id/members')
     async addMember(@Param('id', ParseIntPipe) id: number, @Body('userId') userId: number) {
         return { ok: true, workspace: mapWorkspace(await this.workspacesService.addMember(id, userId)) };
