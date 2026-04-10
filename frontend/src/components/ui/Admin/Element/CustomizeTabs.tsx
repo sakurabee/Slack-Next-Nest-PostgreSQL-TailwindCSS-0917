@@ -6,7 +6,7 @@
 
 import { ReactNode } from 'react';
 import { AdminTabShell } from './AdminUI';
-import type { CustomizeTab } from './customize.types';
+import type { CustomizeTab } from '../../../../types/customize.types';
 
 type Tab = { label: string; value: CustomizeTab };
 

@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { Calendar } from 'lucide-react';
 import { NativeSelect, EmptyState } from './AdminUI';
-import { PAGE_SIZE_OPTIONS } from './billing.constants';
-import type { HistoryRow } from './billing.types';
+import { PAGE_SIZE_OPTIONS } from '../../../../temp/billing.constants';
+import type { HistoryRow } from '../../../../types/billing.types';
 
 const COLUMNS = ['Date', 'Item', 'Charges', 'Status'] as const;
 const COL_GRID = 'grid grid-cols-[160px_1fr_140px_120px]';

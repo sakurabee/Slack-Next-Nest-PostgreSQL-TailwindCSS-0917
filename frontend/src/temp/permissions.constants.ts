@@ -1,5 +1,5 @@
-import type { PermissionsTab } from './permissions.types';
-import type { SettingItemType, InfoBanner, AttachmentType } from './permissions.types';
+import type { PermissionsTab } from '../types/permissions.types';
+import type { SettingItemType, InfoBanner, AttachmentType } from '../types/permissions.types';
 
 export const PERMISSIONS_TABS: { label: string; value: PermissionsTab }[] = [
   { label: 'Settings',       value: 'settings'       },

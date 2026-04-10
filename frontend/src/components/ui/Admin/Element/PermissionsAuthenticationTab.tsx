@@ -1,4 +1,4 @@
-import { authenticationRows } from './permissions.constants';
+import { authenticationRows } from '../../../../temp/permissions.constants';
 import { InfoBanner } from './AdminUI';
 
 export function PermissionsAuthenticationTab() {

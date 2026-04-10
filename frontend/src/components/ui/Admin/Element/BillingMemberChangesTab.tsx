@@ -2,7 +2,7 @@
 
 import { useAuth } from '@/hooks/useAuth';
 import { UserAvatar } from './AdminUI';
-import type { MemberChange } from './billing.types';
+import type { MemberChange } from '../../../../types/billing.types';
 
 export function BillingMemberChangesTab() {
   const { user } = useAuth();

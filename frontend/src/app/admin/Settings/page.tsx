@@ -8,8 +8,8 @@ import { PermissionsSettingsTab }      from '@/components/ui/Admin/Element/Permi
 import { PermissionsPermissionsTab }   from '@/components/ui/Admin/Element/PermissionsPermissionsTab';
 import { PermissionsAuthenticationTab } from '@/components/ui/Admin/Element/PermissionsAuthenticationTab';
 import { PermissionsAttachmentsTab }   from '@/components/ui/Admin/Element/PermissionsAttachmentsTab';
-import { PERMISSIONS_TABS }            from '@/components/ui/Admin/Element/permissions.constants';
-import type { PermissionsTab }         from '@/components/ui/Admin/Element/permissions.types';
+import { PERMISSIONS_TABS }            from '@/temp/permissions.constants';
+import type { PermissionsTab }         from '@/types/permissions.types';
 
 const TAB_CONTENT: Record<PermissionsTab, React.ReactNode> = {
   settings:       <PermissionsSettingsTab />,

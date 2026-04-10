@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { DEFAULT_REACTIONS, TOOLBAR_EXTRA } from './customize.constants';
+import { DEFAULT_REACTIONS, TOOLBAR_EXTRA } from '../../../../temp/customize.constants';
 import { GreenButton } from './AdminUI';
 
 export function CustomizeEmojiTab() {

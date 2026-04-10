@@ -1,4 +1,4 @@
-import type { AboutTab } from './about.types';
+import type { AboutTab } from '../types/about.types';
 
 export const ABOUT_TABS: { label: string; value: AboutTab }[] = [
   { label: 'Overview',            value: 'overview'  },

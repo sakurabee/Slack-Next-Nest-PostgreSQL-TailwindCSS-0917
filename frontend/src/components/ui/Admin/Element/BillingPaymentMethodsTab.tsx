@@ -1,4 +1,4 @@
-import type { BillingTab } from './billing.types';
+import type { BillingTab } from '../../../../types/billing.types';
 
 type Props = { onTabChange?: (tab: BillingTab) => void };
 
