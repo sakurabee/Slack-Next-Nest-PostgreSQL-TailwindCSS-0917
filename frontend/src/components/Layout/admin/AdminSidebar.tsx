@@ -113,9 +113,9 @@ export default function AdminSidebar() {
 
       {/* ── Workspace header ── */}
       <div className="px-4 pt-8 pb-5 flex flex-col items-center gap-2 border-b border-gray-100">
-        {avatarUrl ? (
+        {wsAvatarUrl ? (
           <img
-            src={avatarUrl}
+            src={wsAvatarUrl}
             alt={displayName}
             className="w-16 h-16 rounded-lg object-cover"
           />
@@ -125,7 +125,7 @@ export default function AdminSidebar() {
           </div>
         )}
         <span className="text-[15px] font-bold text-gray-900 truncate max-w-[180px] text-center">
-          {displayName || displayName}
+          {wsInitial || displayName}
         </span>
         <span className="text-[12px] text-gray-500">Admin console</span>
       </div>
