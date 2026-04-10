@@ -39,15 +39,16 @@ export function SplitTable<T>({
                 <td className="px-3 py-2 border-b border-gray-200">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-6 h-6 rounded-md bg-green-500" />
+                      {!leftColumn.render && (
+                        <div className="w-6 h-6 rounded-md bg-[#4a154b]" />
+                      )}
                       <span className="font-medium">
-                        {console.log(data, leftColumn, columns)}
                         {leftColumn.render
                           ? leftColumn.render(row)
                           : (row as any)[leftColumn.key]}
                       </span>
                     </div>
-                    <FiMoreHorizontal className="cursor-pointer"/>
+                    <FiMoreHorizontal className="cursor-pointer" />
                   </div>
                 </td>
               </tr>

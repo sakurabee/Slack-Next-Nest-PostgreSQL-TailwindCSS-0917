@@ -2,7 +2,7 @@
 import React from 'react'
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader'
+import { AdminHeader } from '@/components/Layout/admin/adminHeader'
 import { Button } from '@/components/ui/Admin/Element/Button'
 
 export default function UserGroupsPage() {
