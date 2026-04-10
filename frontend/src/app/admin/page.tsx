@@ -120,7 +120,7 @@ export default function AdminHomePage() {
         ))}
 
         {/* Billing row */}
-        <div className="p-5">
+        <div className="p-5 ">
           <div className="flex items-start gap-4">
             <div className="bg-green-600 w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
               <CreditCard size={20} className="text-white" />
