@@ -8,8 +8,8 @@ import {
   APP_TYPE_OPTIONS,
   DEPRECATION_DETAILS,
   TABLE_COLUMNS,
-} from '@/components/ui/Admin/Element/deprecations.constants';
-import type { ImpactedApp, DeprecationKey } from '@/components/ui/Admin/Element/deprecations.types';
+} from '@/temp/deprecations.constants';
+import type { ImpactedApp, DeprecationKey } from '@/types/deprecations.types';
 
 // Replace with API data when ready
 const MOCK_APPS: ImpactedApp[] = [];

@@ -1,7 +1,7 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { PRO_FEATURES } from './billing.constants';
+import { PRO_FEATURES } from '../../../../temp/billing.constants';
 import { GreenButton, Divider } from './AdminUI';
 
 function AiIcon() {

@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { NativeSelect, GrayButton } from './AdminUI';
-import { CLEAR_OPTIONS, INITIAL_STATUSES, STATUS_TIPS } from './customize.constants';
-import type { StatusRow } from './customize.types';
+import { CLEAR_OPTIONS, INITIAL_STATUSES, STATUS_TIPS } from '../../../../temp/customize.constants';
+import type { StatusRow } from '../../../../types/customize.types';
 
 export function CustomizeStatusesTab() {
   const [statuses, setStatuses] = useState<StatusRow[]>(INITIAL_STATUSES);

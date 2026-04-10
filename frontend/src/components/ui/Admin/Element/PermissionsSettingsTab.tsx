@@ -1,4 +1,4 @@
-import { settingsRows } from './permissions.constants';
+import { settingsRows } from '../../../../temp/permissions.constants';
 import SettingItem from '@/app/admin/Settings/Perimissions/SettingItem';
 
 export function PermissionsSettingsTab() {

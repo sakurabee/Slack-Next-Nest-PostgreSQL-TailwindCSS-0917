@@ -1,5 +1,5 @@
-import type { SelectGroup } from './AdminUI';
-import type { DeprecationItem, DeprecationKey } from './deprecations.types';
+import type { SelectGroup } from '../components/ui/Admin/Element/AdminUI';
+import type { DeprecationItem, DeprecationKey } from '../types/deprecations.types';
 
 export const DEPRECATION_OPTIONS: SelectGroup[] = [
   {

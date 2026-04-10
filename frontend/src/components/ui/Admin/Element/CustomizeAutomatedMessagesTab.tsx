@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
 import { GreenButton } from './AdminUI';
-import type { AutomatedMessage } from './customize.types';
+import type { AutomatedMessage } from '../../../../types/customize.types';
 const COLUMNS = ['When someone says', 'Automated message', 'Last edited by'] as const;
 const EMPTY: AutomatedMessage[] = [];
 

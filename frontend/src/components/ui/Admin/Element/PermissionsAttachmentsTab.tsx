@@ -1,4 +1,4 @@
-import { attachmentsData } from './permissions.constants';
+import { attachmentsData } from '../../../../temp/permissions.constants';
 
 export function PermissionsAttachmentsTab() {
   const { intro, title, description, overview } = attachmentsData;

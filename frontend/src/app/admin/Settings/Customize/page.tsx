@@ -7,8 +7,8 @@ import { CustomizeAutomatedMessagesTab } from '@/components/ui/Admin/Element/Cus
 import { CustomizeWorkspaceIconTab }    from '@/components/ui/Admin/Element/CustomizeWorkspaceIconTab';
 import { CustomizeStatusesTab }         from '@/components/ui/Admin/Element/CustomizeStatusesTab';
 import { CustomizeChannelPrefixesTab }  from '@/components/ui/Admin/Element/CustomizeChannelPrefixesTab';
-import { CUSTOMIZE_TABS }               from '@/components/ui/Admin/Element/customize.constants';
-import type { CustomizeTab }            from '@/components/ui/Admin/Element/customize.types';
+import { CUSTOMIZE_TABS }               from '@/temp/customize.constants';
+import type { CustomizeTab }            from '@/types/customize.types';
 
 const TAB_CONTENT: Record<CustomizeTab, React.ReactNode> = {
   emoji:     <CustomizeEmojiTab />,

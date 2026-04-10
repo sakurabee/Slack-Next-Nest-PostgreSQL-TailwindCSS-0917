@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { ICON_TIPS } from './customize.constants';
+import { ICON_TIPS } from '../../../../temp/customize.constants';
 
 export function CustomizeWorkspaceIconTab() {
   const { user } = useAuth();

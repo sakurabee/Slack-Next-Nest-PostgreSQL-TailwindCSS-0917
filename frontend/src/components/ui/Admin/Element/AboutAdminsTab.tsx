@@ -3,8 +3,8 @@
 import { useState, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { UserAvatar, SortSelect, SearchInput } from './AdminUI';
-import { ADMIN_SORT_OPTIONS } from './about.constants';
-import type { AdminSortOption } from './about.constants';
+import { ADMIN_SORT_OPTIONS } from '../../../../temp/about.constants';
+import type { AdminSortOption } from '../../../../temp/about.constants';
 
 export function AboutAdminsTab() {
   const { user } = useAuth();

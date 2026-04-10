@@ -1,4 +1,4 @@
-import type { CustomizeTab, Reaction, StatusRow, Prefix } from './customize.types';
+import type { CustomizeTab, Reaction, StatusRow, Prefix } from '../types/customize.types';
 
 export const CUSTOMIZE_TABS: { label: string; value: CustomizeTab }[] = [
   { label: 'Emoji',              value: 'emoji'     },

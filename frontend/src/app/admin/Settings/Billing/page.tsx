@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { CreditCard } from 'lucide-react';
 import { AdminTabShell } from '@/components/ui/Admin/Element/AdminUI';
-import { BILLING_TABS } from '@/components/ui/Admin/Element/billing.constants';
-import type { BillingTab } from '@/components/ui/Admin/Element/billing.types';
+import { BILLING_TABS } from '@/temp/billing.constants';
+import type { BillingTab } from '@/types/billing.types';
 
 import { BillingOverviewTab }       from '@/components/ui/Admin/Element/BillingOverviewTab';
 import { BillingHistoryTab }        from '@/components/ui/Admin/Element/BillingHistoryTab';

@@ -1,5 +1,5 @@
 import { RetentionItem, Divider } from './AdminUI';
-import { RETENTION_ITEMS } from './about.constants';
+import { RETENTION_ITEMS } from '../../../../temp/about.constants';
 
 export function AboutRetentionTab() {
   return (

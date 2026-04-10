@@ -6,8 +6,8 @@ import { AdminTabShell } from '@/components/ui/Admin/Element/AdminUI';
 import { AboutOverviewTab }   from '@/components/ui/Admin/Element/AboutOverviewTab';
 import { AboutAdminsTab }     from '@/components/ui/Admin/Element/AboutAdminsTab';
 import { AboutRetentionTab }  from '@/components/ui/Admin/Element/AboutRetentionTab';
-import { ABOUT_TABS }         from '@/components/ui/Admin/Element/about.constants';
-import type { AboutTab }      from '@/components/ui/Admin/Element/about.types';
+import { ABOUT_TABS }         from '@/temp/about.constants';
+import type { AboutTab }      from '@/types/about.types';
 
 const TAB_CONTENT: Record<AboutTab, React.ReactNode> = {
   overview:  <AboutOverviewTab />,
