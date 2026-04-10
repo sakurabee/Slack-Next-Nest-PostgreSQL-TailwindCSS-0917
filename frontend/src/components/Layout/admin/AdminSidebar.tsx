@@ -6,7 +6,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { resolveMediaUrl } from '@/lib/utils';
 import {
   Home, Users, UserCircle, Grid, Link2, Cloud,
-  BarChart2, Shield, Settings, ChevronDown, ExternalLink, Lock
+  BarChart2, Shield, Settings, ChevronDown, ExternalLink, Lock,
+  Icon
 } from 'lucide-react';
 
 const navItems = [
@@ -75,13 +76,14 @@ export default function AdminSidebar() {
       <div>
 
         {/* Workspace logo / name */}
-        <div className="px-4 w-[full] h-[190px] pt-[40px] pb-[32px] flex items-center flex-col gap-2 mb-1">
+        <div className="px-4 w-[full] h-[230px] pt-[40px] pb-[25px] flex items-center flex-col gap-2 mb-1">
           <div className="w-[78px] h-[78px] rounded bg-linear-to-br from-green-400 to-teal-500 flex items-center justify-center">
             <span className="text-white  font-bold text-6xl">S</span>
           </div>
-          <span className=" text-gray-800 text-[18px] font-bold truncate">
+          <span className=" text-gray-800 text-[20px] font-bold truncate">
             {displayName}
           </span>
+          <Link href="/chat" className='text-[13px] text-gray-700 hover:text-gray-900 flex items-center gap-1' >Open in Slack<ExternalLink size={10}  /> </Link>
         </div>
 
         {/* Nav */}
