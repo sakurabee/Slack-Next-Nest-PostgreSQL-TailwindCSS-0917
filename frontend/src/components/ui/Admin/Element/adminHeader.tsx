@@ -35,15 +35,15 @@ export function AdminHeader({
           {title}
         </h1>
 
-        <p className="text-[15px] text-gray-600 mt-2 leading-relaxed">
+        <p className=" text-[15px]  max-w-160 text-gray-800 mt-2 leading-relaxed">
           {description}{" "}
           {linkText && (
-            <button
+            <label
               onClick={onLinkClick}
-              className="text-blue-700 hover:underline hover:cursor-pointer ml-1"
+              className="text-[#1264A3] hover:underline hover:cursor-pointer ml-1"
             >
               {linkText}
-            </button>
+            </label>
           )}
         </p>
       </div>

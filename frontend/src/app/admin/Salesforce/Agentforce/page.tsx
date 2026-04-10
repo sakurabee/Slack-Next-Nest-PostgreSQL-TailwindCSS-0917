@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Search } from 'lucide-react';
+import { AdminHeader } from '@/components/ui/Admin/Element/AdminHeader';
 
 type TabType = 'Needs Review' | 'Active Agents';
 
@@ -53,15 +54,9 @@ export default function AgentforcePage() {
 
   return (
     <div>
-      <div className="px-6 pt-6 pb-10 bg-white">
-        <h1 className="text-3xl font-bold text-gray-900">Agentforce</h1>
-        <div className="text-[15px] max-w-160">
-          Manage your organization’s Agentforce. View agent requests, install agents for your organization,
-          add agents to workspaces for use, and manage installed agents.
-          <label className="text-[#1264A3] hover:underline cursor-pointer">
-            {" "}Learn how to set up Agentforce.
-          </label>
-        </div>
+      <div className='bg-white p-4'>
+        <AdminHeader title='Agentforce' description='Manage your organization’s Agentforce. View agent requests, install agents for your organization,
+          add agents to workspaces for use, and manage installed agents.' linkText='Learn how to set up Agentforce.' buttonShow={false} bgColor='bg-white' />
       </div>
 
       {/* Tabs */}
