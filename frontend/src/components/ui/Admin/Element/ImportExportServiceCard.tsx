@@ -8,7 +8,7 @@ type Props = {
 
 export default function ImportExportServiceCard({ title, description, icon }: Props) {
   return (
-    <div className="flex items-center justify-between border rounded-lg p-4 hover:bg-gray-50 transition">
+    <div className="flex items-center justify-between p-2 hover:bg-gray-50 transition">
       <div className="flex items-center gap-4">
         <div className="text-3xl">{icon}</div>
 

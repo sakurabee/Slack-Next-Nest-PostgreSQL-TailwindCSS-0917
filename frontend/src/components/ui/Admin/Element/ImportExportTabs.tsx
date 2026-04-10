@@ -7,11 +7,11 @@ type Props = {
 
 export default function ImportExportTabs({ activeTab, setActiveTab }: Props) {
   return (
-    <div className="border-b px-6">
+    <div className="px-6">
       <div className="flex gap-6">
         <button
           onClick={() => setActiveTab("import")}
-          className={`py-3 border-b-2 ${
+          className={`py-3 border-b-1 border-gray-500 ${
             activeTab === "import"
               ? "border-black font-semibold"
               : "border-transparent text-gray-500"
@@ -22,7 +22,7 @@ export default function ImportExportTabs({ activeTab, setActiveTab }: Props) {
 
         <button
           onClick={() => setActiveTab("export")}
-          className={`py-3 border-b-2 ${
+          className={`py-3 border-b-1 border-gray-500 ${
             activeTab === "export"
               ? "border-black font-semibold"
               : "border-transparent text-gray-500"

@@ -10,8 +10,8 @@ export default function Page() {
   const [activeTab, setActiveTab] = useState("import");
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-5xl mx-auto bg-white">
+    <div className="min-h-screen bg-gray-50 p-6 font-sans">
+      <div className="max-w-4xl mx-auto bg-white">
         
         <ImportExportHeader />
 

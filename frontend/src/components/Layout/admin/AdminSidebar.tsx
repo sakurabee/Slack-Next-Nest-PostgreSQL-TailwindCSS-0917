@@ -50,7 +50,6 @@ const navItems = [
       { label: 'Security settings', href: '/admin/Security' },
       { label: 'SSO & Authentication', href: '/admin/Security/SSO' },
       { label: 'Import & export data', href: '/admin/Security/ImportExport' },
-      { label: 'Access logs', href: '/admin/Security/AccessLogs' },
     ],
   },
   {
