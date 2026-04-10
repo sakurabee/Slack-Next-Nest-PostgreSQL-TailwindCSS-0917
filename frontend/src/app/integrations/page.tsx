@@ -341,7 +341,7 @@ export default function IntegrationsPage() {
                 </aside>
 
                 {/* Main content */}
-                <main className="flex-1 overflow-y-auto px-8 py-6">
+                <main className="flex-1 overflow-y-auto px-8 ">
                     {activeSidebar === 'Workflow steps, triggers, & integrations' && <WorkflowStepsView />}
                     {activeSidebar === 'Workflows' && <WorkflowsView />}
                     {activeSidebar === 'Recommended Apps' && <RecommendedAppsView displayName={displayName} />}
