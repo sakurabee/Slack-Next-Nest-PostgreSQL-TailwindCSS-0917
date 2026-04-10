@@ -62,7 +62,7 @@ export default function ProfilesPage() {
     <div className="m-auto max-w-4xl">
       <div className='flex justify-between px-6 pt-6 pb-5'>
         <h1 className="text-3xl font-bold text-gray-900">Configure Profile</h1>
-        <Button>Publish Changes</Button>
+        <Button className="bg-gray-400 hover:bg-gray-400">Publish Changes</Button>
       </div>
 
       <div className="px-6 py-8">
@@ -94,7 +94,7 @@ export default function ProfilesPage() {
         ))}
 
         <div className="flex justify-end">
-          <Button>Publish Changes</Button>
+          <Button className="bg-gray-400 hover:bg-gray-400">Publish Changes</Button>
         </div>
 
       </div>
