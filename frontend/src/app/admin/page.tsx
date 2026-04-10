@@ -67,7 +67,7 @@ export default function AdminHomePage() {
   const displayName = user?.display_name || user?.name || 'User';
 
   return (
-    <div className=" max-w-[1040px] mx-auto   px-8 py-10">
+    <div className="max-w-[1040px] mx-auto  px-8 py-10">
       <div className='flex mb-2 items-center'>
         {avatarUrl ? (
           <img src={avatarUrl} alt={displayName} className="w-10 h-10 rounded-full object-cover" />
