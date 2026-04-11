@@ -1,8 +1,33 @@
 'use client';
 
 import { useState } from 'react';
-import { DEFAULT_REACTIONS, TOOLBAR_EXTRA } from '../../../../temp/customize.constants';
+import { DEFAULT_REACTIONS } from '../../../../temp/customize.constants';
 import { GreenButton } from './AdminUI';
+
+// Static toolbar — mirrors MessageActionToolbar visually, no event props needed
+const TOOLBAR_ICONS = [
+  { src: "/images/MessageActionToolbar/check.png", label: "Mark as done" },
+  { src: "/images/MessageActionToolbar/eyes.png", label: "Taking a look..."},
+  { src: "/images/MessageActionToolbar/reaction.png", label: "Nicely done"},
+  { src: '/images/MessageActionToolbar/smile.svg',     label: 'Find another reaction' },
+  { src: '/images/MessageActionToolbar/reply.svg',     label: 'Reply in thread'       },
+  { src: '/images/MessageActionToolbar/forward.svg',   label: 'Forward message'       },
+  { src: '/images/MessageActionToolbar/savelater.svg', label: 'Save for later'        },
+  { src: '/images/MessageActionToolbar/more.svg',      label: 'More actions'          },
+];
+
+function StaticToolbar({ reactions }: { reactions: typeof DEFAULT_REACTIONS }) {
+  return (
+    <div className="flex items-center bg-white border border-[#d1cfcf] rounded-[13.5px] px-1 py-1.5 shadow-[0_2px_6px_rgba(0,0,0,0.06)] w-fit h-10">
+      
+      {TOOLBAR_ICONS.map((icon) => (
+        <div key={icon.label} title={icon.label} className="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 mx-0.5 cursor-default">
+          <img src={icon.src} alt={icon.label} className="w-4 h-4 object-contain" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function CustomizeEmojiTab() {
   const [selected, setSelected] = useState<string[]>(
@@ -13,6 +38,8 @@ export function CustomizeEmojiTab() {
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
+
+  const selectedReactions = DEFAULT_REACTIONS.filter((r) => selected.includes(r.id));
 
   return (
     <div className="space-y-6">
@@ -27,13 +54,13 @@ export function CustomizeEmojiTab() {
             <button
               key={r.id}
               onClick={() => toggle(r.id)}
-              className={`w-10 h-10 rounded border text-lg flex items-center justify-center transition-colors ${
+              className={`w-8 h-8 rounded border text-lg flex items-center justify-center transition-colors ${
                 selected.includes(r.id)
                   ? 'border-gray-300 bg-white shadow-sm'
                   : 'border-gray-200 bg-gray-50 opacity-40'
               }`}
             >
-              {r.emoji}
+              <img src={r.emoji} alt="" />
             </button>
           ))}
         </div>
@@ -41,18 +68,9 @@ export function CustomizeEmojiTab() {
         <p className="text-xs text-gray-500 mb-2">Here&apos;s an example:</p>
 
         <div className="relative max-w-lg">
-          {/* Floating reaction toolbar */}
-          <div className="absolute -top-4 right-2 z-10 flex items-center gap-0.5 bg-white border border-gray-200 rounded-lg shadow-md px-2 py-1">
-            {DEFAULT_REACTIONS.map((r) => (
-              <span key={r.id} className="w-7 h-7 flex items-center justify-center text-base rounded border border-gray-200 bg-white">
-                {r.emoji}
-              </span>
-            ))}
-            {TOOLBAR_EXTRA.map((icon) => (
-              <span key={icon} className="w-7 h-7 flex items-center justify-center text-gray-500 text-base hover:bg-gray-100 rounded cursor-pointer">
-                {icon}
-              </span>
-            ))}
+          {/* Static toolbar floating above the message — UI only */}
+          <div className="absolute -top-5 right-2 z-10">
+            <StaticToolbar reactions={selectedReactions} />
           </div>
 
           {/* Message preview */}

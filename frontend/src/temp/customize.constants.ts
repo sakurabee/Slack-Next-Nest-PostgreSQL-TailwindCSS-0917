@@ -9,9 +9,9 @@ export const CUSTOMIZE_TABS: { label: string; value: CustomizeTab }[] = [
 ];
 
 export const DEFAULT_REACTIONS: Reaction[] = [
-  { id: 'check',        emoji: '✅' },
-  { id: 'eyes',         emoji: '👀' },
-  { id: 'raised_hands', emoji: '🙌' },
+  { id: 'check',        emoji:  "/images/MessageActionToolbar/check.png"},
+  { id: 'eyes',         emoji: "/images/MessageActionToolbar/eyes.png" },
+  { id: 'raised_hands', emoji: "/images/MessageActionToolbar/reaction.png" },
 ];
 
 export const TOOLBAR_EXTRA = ['😄', '😊', '↩️', '🔖', '⋮'] as const;
