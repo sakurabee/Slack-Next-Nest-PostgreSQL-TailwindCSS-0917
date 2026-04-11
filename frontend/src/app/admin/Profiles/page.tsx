@@ -60,8 +60,11 @@ const sections = [
 export default function ProfilesPage() {
   return (
     <div className="m-auto max-w-4xl">
-      <div className='flex justify-between pt-6 pb-5'>
-        <AdminHeader title="Configure Profile" buttonLabel="Publish Changes" />
+      <div className='flex justify-between py-2'>
+        <AdminHeader title="Configure Profile" buttonShow={false} />
+        <div className="pt-4 pr-8 ">
+          <button className="w-35 h-9 rounded p-1 text-[14px] font-bold text-gray-700 bg-gray-200">Publish Changes</button>
+        </div>
       </div>
 
       <div className="px-6 py-8">
@@ -93,7 +96,7 @@ export default function ProfilesPage() {
         ))}
 
         <div className="flex justify-end">
-          <Button>Publish Changes</Button>
+          <button className="w-35 h-9 rounded p-1 text-[14px] font-bold text-gray-700 bg-gray-200">Publish Changes</button>
         </div>
 
       </div>

@@ -67,7 +67,7 @@ export default function AgentforcePage() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`pb-2 pt-5 mr-6 text-[12px] cursor-pointer font-bold border-b-2 transition-colors
+            className={`pb-1 pt-5 mr-6 text-[12px] cursor-pointer font-bold border-b-2 transition-colors
               ${tab === t
                 ? 'border-[#1264A3]'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -82,7 +82,7 @@ export default function AgentforcePage() {
       </div>
       {/* Table */}
       <div className="bg-white border-b pl-10 border-white overflow-hidden">
-        <table className="w-full text-sm h-[72vh]">
+        <table className="w-full text-sm h-[74vh]">
           <thead className="border-b border-gray-200">
             <tr>
               {config.columns.map((col, index) => (
