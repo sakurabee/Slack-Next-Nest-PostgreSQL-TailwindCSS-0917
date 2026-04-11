@@ -80,7 +80,7 @@ export default function SlackConnectInvitationsPage() {
 
   return (
     <div>
-      <div className='p-4 bg-white'>
+      <div className='p-2 bg-white'>
         <AdminHeader title='Invitations' description='Manage and review Slack Connect invitation requests from members of your workspace.' buttonShow={false} bgColor='bg-white' />
       </div>
 
@@ -90,7 +90,7 @@ export default function SlackConnectInvitationsPage() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`pb-1 pt-5 mr-6 text-[12px] cursor-pointer font-bold border-b-2 transition-colors
+            className={`pb-2 pt-5 mr-6 text-[12px] cursor-pointer font-bold border-b-2 transition-colors
               ${
                 tab === t
                   ? 'border-[#1264A3]'
@@ -126,7 +126,7 @@ export default function SlackConnectInvitationsPage() {
 
       {/* Table */}
       <div className="bg-white border-b pl-10 border-white overflow-hidden">
-        <table className="w-full text-sm h-[77vh]">
+        <table className="w-full text-sm h-[78vh]">
           <thead className="border-b border-gray-200">
             <tr>
               {config.columns.map((col, index) => (

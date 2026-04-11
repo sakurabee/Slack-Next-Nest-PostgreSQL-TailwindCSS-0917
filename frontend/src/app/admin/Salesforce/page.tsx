@@ -45,7 +45,7 @@ export default function SalesforceOrgsPage() {
 
   return (
     <div>
-      <div className='relative px-4 py-4 bg-white'>
+      <div className='relative p-2 bg-white'>
         <AdminHeader title='Salesforce organizations' linkText='' description='Manage and monitor Salesforce orgs connected to Slack' bgColor='bg-white' buttonShow={false} />
         <button className='absolute top-8 right-10 min-w-45 h-9 px-1 py-1 border border-gray-400 hover:bg-gray-100 rounded-lg cursor-pointer font-bold text-[14px]'>
           Connect Salesforce Org
@@ -57,7 +57,7 @@ export default function SalesforceOrgsPage() {
 
       {/* Table */}
       <div className="bg-white border-b pl-10 border-white overflow-hidden">
-        <table className="w-full text-sm h-[80vh]">
+        <table className="w-full text-sm h-[83vh]">
           <thead className="border-b border-gray-200">
             <tr>
               {config.columns.map((col, index) => (
