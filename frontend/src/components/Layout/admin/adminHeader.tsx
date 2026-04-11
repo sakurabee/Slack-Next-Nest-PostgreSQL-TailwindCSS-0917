@@ -34,7 +34,7 @@ export function AdminHeader({
   secondaryActions,
 }: AdminHeaderProps) {
   return (
-    <div className={`w-full px-8 pt-6 pb-4 flex items-start justify-between gap-6 ${bgColor} border-b border-gray-200`}>
+    <div className={`w-full px-8 pt-6 pb-4 flex items-start justify-between gap-6 ${bgColor} `}>
       {/* Left — title + description */}
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
