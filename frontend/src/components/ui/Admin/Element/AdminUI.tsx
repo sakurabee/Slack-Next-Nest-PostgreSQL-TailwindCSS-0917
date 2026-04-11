@@ -292,7 +292,7 @@ export function AdminTabShell({ tabs, active, onChange, children, maxTabWidth = 
               'relative z-10 overflow-hidden text-ellipsis whitespace-nowrap',
               active === tab.value
                 ? 'border-gray-300 border-b-white bg-white text-gray-900 font-semibold rounded-t'
-                : 'border-transparent bg-transparent text-blue-600 hover:text-blue-700'
+                : 'border-transparent bg-transparent text-[#1264a3]  font-semibold hover:text-[#1264a3]'
             )}
           >
             {tab.label}
