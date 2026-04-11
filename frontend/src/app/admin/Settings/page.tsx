@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import { AdminTabShell, GrayButton } from '@/components/ui/Admin/Element/AdminUI';
 import { PermissionsSettingsTab } from '@/components/ui/Admin/Element/PermissionsSettingsTab';
 import { PermissionsPermissionsTab } from '@/components/ui/Admin/Element/PermissionsPermissionsTab';

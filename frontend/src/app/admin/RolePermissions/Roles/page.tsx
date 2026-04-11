@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useAuth } from '@/hooks/useAuth';
 
-import { AdminHeader } from "@/components/Layout/admin/adminHeader"
+import { AdminHeader } from "@/components/Layout/admin/AdminHeader"
 import { SplitTable } from "@/components/ui/Admin/Element/SplitTable"
 import { TableSearch } from "@/components/ui/Admin/Element/TableSearch"
 

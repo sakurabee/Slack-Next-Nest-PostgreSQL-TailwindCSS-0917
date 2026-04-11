@@ -1,6 +1,6 @@
 'use client';
 
-import { AdminHeader } from "@/components/Layout/admin/adminHeader";
+import { AdminHeader } from "@/components/Layout/admin/AdminHeader";
 import FieldRow from "@/components/ui/Admin/Element/FieldRow";
 import SectionCard from "@/components/ui/Admin/Element/SectionCard";
 import { Button } from "@/components/ui/Admin/Element/Button";

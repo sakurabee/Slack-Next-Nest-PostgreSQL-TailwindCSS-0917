@@ -85,7 +85,7 @@ export function SidebarNav({ activeMenu, setActiveMenu, isWorkspaceAdmin, onMana
                         <div className={`w-8.5 h-8.5 p-2 flex items-center justify-center rounded-lg ${isActive ? "bg-[#5e345f]" : "group-hover:bg-[#5e345f]"}`}>
                             <Image src={isActive ? activeIcon : icon} alt={label} width={20} height={20} className="group-hover:size-6.75" />
                         </div>
-                        <span className="text-[10px] text-gray-400 mt-1 font-bold">{label}</span>
+                        <span className="text-xs text-gray-200 mt-1 font-bold">{label}</span>
                         {hoveredMenu === key && panel && (
                             <div className="absolute left-full top-0 ml-2 z-50" onMouseEnter={() => handleMouseEnter(key)} onMouseLeave={() => handleMouseLeave(key)}>{panel}</div>
                         )}

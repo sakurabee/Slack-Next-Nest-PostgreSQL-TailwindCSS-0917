@@ -2,19 +2,20 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import { TABS } from './components/data';
 import OverviewTab from './components/OverviewTab';
 import ChannelsTab from './components/ChannelsTab';
 import MembersTab from './components/MembersTab';
-import { AdminTabShell} from '@/components/ui/Admin/Element/AdminUI';
+import { AdminTabShell } from '@/components/ui/Admin/Element/AdminUI';
 import type { AnalyticsTab } from '@/types/permissions.types';
 import { analytics_tab } from '@/temp/analytics';
+import { LuGauge } from 'react-icons/lu';
 
 const AnalyticsContent: Record<AnalyticsTab, React.ReactNode> = {
-  overview: <OverviewTab />,
-  channels: <ChannelsTab />,
-  members:  <MembersTab/>,
+    overview: <OverviewTab />,
+    channels: <ChannelsTab />,
+    members: <MembersTab />,
 };
 
 export default function AnalyticsPage() {
@@ -34,7 +35,7 @@ export default function AnalyticsPage() {
                 onChange={(v) => setTabview(v as AnalyticsTab)}
                 contentPadding="p-0"
             >
-                { AnalyticsContent[tabview]}
+                {AnalyticsContent[tabview]}
             </AdminTabShell>
         </div>
     );
