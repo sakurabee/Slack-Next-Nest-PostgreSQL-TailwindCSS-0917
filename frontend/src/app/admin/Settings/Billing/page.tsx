@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import { AdminTabShell } from '@/components/ui/Admin/Element/AdminUI';
 import { BILLING_TABS } from '@/temp/billing.constants';
 import type { BillingTab } from '@/types/billing.types';

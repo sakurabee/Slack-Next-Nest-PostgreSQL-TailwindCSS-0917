@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/services/api';
 import { resolveMediaUrl } from '@/lib/utils';
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 import { SplitTable } from '@/components/ui/Admin/Element/SplitTable';
 

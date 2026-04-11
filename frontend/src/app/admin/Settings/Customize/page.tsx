@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import { CustomizeTabs } from '@/components/ui/Admin/Element/CustomizeTabs';
 import { CustomizeEmojiTab } from '@/components/ui/Admin/Element/CustomizeEmojiTab';
 import { CustomizeAutomatedMessagesTab } from '@/components/ui/Admin/Element/CustomizeAutomatedMessagesTab';

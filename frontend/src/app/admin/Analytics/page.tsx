@@ -2,25 +2,25 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import { TABS } from './components/data';
 import OverviewTab from './components/OverviewTab';
 import ChannelsTab from './components/ChannelsTab';
 import MembersTab from './components/MembersTab';
-import { AdminTabShell} from '@/components/ui/Admin/Element/AdminUI';
+import { AdminTabShell } from '@/components/ui/Admin/Element/AdminUI';
 import type { AnalyticsTab } from '@/types/permissions.types';
 import { analytics_tab } from '@/temp/analytics';
 
 const AnalyticsContent: Record<AnalyticsTab, React.ReactNode> = {
-  overview: <OverviewTab />,
-  channels: <ChannelsTab />,
-  members:  <MembersTab/>,
+    overview: <OverviewTab />,
+    channels: <ChannelsTab />,
+    members: <MembersTab />,
 };
 
 export default function AnalyticsPage() {
     const { user } = useAuth();
     // const  memberName = user?.display_name || user?.name || 'User';
-    const [tabview,setTabview] = useState<AnalyticsTab>('overview')
+    const [tabview, setTabview] = useState<AnalyticsTab>('overview')
 
     return (
         <div className="flex flex-col w-full h-screen  py-8 bg-white px-10">
@@ -34,7 +34,7 @@ export default function AnalyticsPage() {
                 onChange={(v) => setTabview(v as AnalyticsTab)}
                 contentPadding="p-0"
             >
-                { AnalyticsContent[tabview]}
+                {AnalyticsContent[tabview]}
             </AdminTabShell>
         </div>
     );

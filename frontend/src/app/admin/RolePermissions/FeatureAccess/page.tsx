@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AdminHeader } from '@/components/Layout/admin/adminHeader'
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader'
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 import { SplitTable } from '@/components/ui/Admin/Element/SplitTable';
 

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import { NoData } from '@/components/ui/Admin/Element/NoData';
 
 type TabType =

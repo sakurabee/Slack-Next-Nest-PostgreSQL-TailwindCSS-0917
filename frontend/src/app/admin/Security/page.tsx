@@ -1,6 +1,6 @@
 'use client';
 
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import SecurityDeviceSettings from '@/components/ui/Admin/Element/SecurityDeviceSettings';
 import SecuritySettingsRow from '@/components/ui/Admin/Element/SecuritySettingsRow';
 

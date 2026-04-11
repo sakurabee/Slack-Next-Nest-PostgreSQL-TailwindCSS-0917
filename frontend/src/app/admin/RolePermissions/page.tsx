@@ -1,6 +1,6 @@
 'use client';
 
-import { AdminHeader } from '@/components/Layout/admin/adminHeader';
+import { AdminHeader } from '@/components/Layout/admin/AdminHeader';
 import { TableSearch } from '@/components/ui/Admin/Element/TableSearch';
 import { ToggleTable } from '@/components/ui/Admin/Element/ToggleTable';
 

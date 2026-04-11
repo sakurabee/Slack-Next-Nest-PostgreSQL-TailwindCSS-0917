@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { AdminHeader } from './adminHeader';
+import { AdminHeader } from './AdminHeader';
 
 const meta: Meta<typeof AdminHeader> = {
   title: 'Components/ui/Admin/Element/AdminHeader',
