@@ -45,26 +45,23 @@ export function InviteTabs({
       <div className="flex gap-6 px-6 pt-3">
         {tabs.map((tab) => {
           const isActive = active === tab.value;
-
           return (
-            <div>
-              <button
-                key={tab.value}
-                onClick={() => handleTab(tab.value)}
-                className={cn(
-                  "pb-1 text-[13px] font-sans cursor-pointer transition",
-                  isActive
-                    ? "text-gray-800 font-sans font-semibold border-b-2 border-blue-800"
-                    : "text-gray-600 font-sans font-semibold hover:text-gray-800"
-                )}
-              >
-                {tab.label}
-              </button>
-            </div>
+            <button
+              key={tab.value}
+              onClick={() => handleTab(tab.value)}
+              className={cn(
+                "pb-1 text-[13px] cursor-pointer transition",
+                isActive
+                  ? "text-gray-800 font-semibold border-b-2 border-blue-800"
+                  : "text-gray-600 font-semibold hover:text-gray-800"
+              )}
+            >
+              {tab.label}
+            </button>
           );
         })}
       </div>
-        <hr className="w-full border-gray-300" />
+      <hr className="w-full border-gray-300" />
 
       {/* Search */}
       <div className="px-6 py-3">
