@@ -45,7 +45,7 @@ export default function ChatDashboard() {
   const initial   = (user?.display_name || user?.name || 'U')[0].toUpperCase();
 
   const hour     = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? 'Good morning' : hour < 20 ? 'Good afternoon' : 'Good evening';
 
   return (
     <div className="h-full overflow-y-auto bg-white">
