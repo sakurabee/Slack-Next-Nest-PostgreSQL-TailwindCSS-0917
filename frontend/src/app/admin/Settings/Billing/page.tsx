@@ -26,13 +26,13 @@ export default function BillingPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-white max-w-4xl  mx-auto w-full" >
       <AdminHeader
         title="Billing"
         description="Manage your plan, payment methods, and billing contacts."
         buttonShow={false}
       />
-      <div className="px-8 py-6 max-w-4xl">
+      <div className="px-8 py-6 ">
         <AdminTabShell
           tabs={BILLING_TABS.map((t) => ({ label: t, value: t }))}
           active={tab}

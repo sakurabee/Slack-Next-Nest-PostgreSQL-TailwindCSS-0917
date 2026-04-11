@@ -23,7 +23,7 @@ export default function CustomizePage() {
   const [tab, setTab] = useState<CustomizeTab>('emoji');
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-white  max-w-4xl  mx-auto w-full">
       <AdminHeader
         title="Customize Your Workspace"
         description="Use these settings to make Slack your own."
@@ -31,7 +31,7 @@ export default function CustomizePage() {
         onLinkClick={() => window.location.href = '/admin/Settings/Perimissions'}
         buttonShow={false}
       />
-      <div className="px-8 py-6 max-w-4xl">
+      <div className="px-8 py-6 max-w-4xl mx-auto w-full">
         <CustomizeTabs tabs={CUSTOMIZE_TABS} active={tab} onChange={setTab}>
           {TAB_CONTENT[tab]}
         </CustomizeTabs>

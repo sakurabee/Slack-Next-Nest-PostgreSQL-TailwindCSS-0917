@@ -51,8 +51,9 @@ export default function SalesforceOrgsPage() {
           Connect Salesforce Org
         </button>
       </div>
-
-      <TableSearch label={config.countText} searchPlaceholder='Filter by name' />
+      <div className='px-4'>
+        <TableSearch label={config.countText} searchPlaceholder='Filter by name'/>
+      </div>
 
       {/* Table */}
       <div className="bg-white border-b pl-10 border-white overflow-hidden">
@@ -73,11 +74,11 @@ export default function SalesforceOrgsPage() {
           <tbody>
             <tr>
               <td colSpan={config.columns.length}>
+                <NoData imgShow={false} img_url='' emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} emptyDesc1={config.emptyDesc1} emptyButton='Get started'/>
               </td>
             </tr>
           </tbody>
         </table>
-        <NoData imgShow={false} img_url='' emptyTitle={config.emptyTitle} emptyDesc={config.emptyDesc} emptyDesc1={config.emptyDesc1} emptyButton='Get started' />
       </div>
     </div>
   );

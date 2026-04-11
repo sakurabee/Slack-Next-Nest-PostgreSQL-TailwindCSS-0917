@@ -20,8 +20,8 @@ const AnalyticsContent: Record<AnalyticsTab, React.ReactNode> = {
 
 export default function AnalyticsPage() {
     const { user } = useAuth();
-    // const  memberName = user?.display_name || user?.name || 'User';
-    const [tabview, setTabview] = useState<AnalyticsTab>('overview')
+    // const      memberName = user?.display_name || user?.name || 'User';
+    const [tabview,setTabview] = useState<AnalyticsTab>('overview')
 
     return (
         <div className="flex flex-col w-full h-screen  py-8 bg-white px-10">

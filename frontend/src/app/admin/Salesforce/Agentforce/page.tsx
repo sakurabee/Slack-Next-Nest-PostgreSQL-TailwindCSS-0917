@@ -62,7 +62,7 @@ export default function AgentforcePage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b px-6 bg-white border-gray-200">
+      <div className="flex gap-1 border-b px-10 bg-white border-gray-200">
         {TABS.map((t) => (
           <button
             key={t}
@@ -77,12 +77,12 @@ export default function AgentforcePage() {
           </button>
         ))}
       </div>
-
-      <TableSearch label={config.countText} searchPlaceholder='Search agents...' />
-
+      <div className='px-4'>
+        <TableSearch label={config.countText} searchPlaceholder='Search agents...'/>
+      </div>
       {/* Table */}
       <div className="bg-white border-b pl-10 border-white overflow-hidden">
-        <table className="w-full text-sm h-[80vh]">
+        <table className="w-full text-sm h-[72vh]">
           <thead className="border-b border-gray-200">
             <tr>
               {config.columns.map((col, index) => (

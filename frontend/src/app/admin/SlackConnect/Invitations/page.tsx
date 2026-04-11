@@ -85,15 +85,16 @@ export default function SlackConnectInvitationsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b px-6 bg-white border-gray-200">
+      <div className="flex gap-1 border-b px-10 bg-white border-gray-200">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`pb-2 pt-5 mr-6 text-[12px] cursor-pointer font-bold border-b-2 transition-colors
-              ${tab === t
-                ? 'border-[#1264A3]'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+            className={`pb-1 pt-5 mr-6 text-[12px] cursor-pointer font-bold border-b-2 transition-colors
+              ${
+                tab === t
+                  ? 'border-[#1264A3]'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
           >
             {t}
@@ -125,7 +126,7 @@ export default function SlackConnectInvitationsPage() {
 
       {/* Table */}
       <div className="bg-white border-b pl-10 border-white overflow-hidden">
-        <table className="w-full text-sm h-[80vh]">
+        <table className="w-full text-sm h-[77vh]">
           <thead className="border-b border-gray-200">
             <tr>
               {config.columns.map((col, index) => (
