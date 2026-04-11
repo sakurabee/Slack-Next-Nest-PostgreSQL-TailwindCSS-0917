@@ -10,6 +10,7 @@ import MembersTab from './components/MembersTab';
 import { AdminTabShell } from '@/components/ui/Admin/Element/AdminUI';
 import type { AnalyticsTab } from '@/types/permissions.types';
 import { analytics_tab } from '@/temp/analytics';
+import { LuGauge } from 'react-icons/lu';
 
 const AnalyticsContent: Record<AnalyticsTab, React.ReactNode> = {
     overview: <OverviewTab />,
